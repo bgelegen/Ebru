@@ -10,6 +10,7 @@ import { kutuIcerigi, el, ekle, yenile } from './kutular.js';
 import { ikon } from './ikonlar.js';
 import { Tekne, tohumlu, ozet, kenarEbrusu } from './desen.js';
 import { sesBaslat } from './ses.js';
+import { secenekUret } from './secenekler.js';
 
 const YAP = window.EBRU_YAPILANDIRMA ?? {};
 const $ = (s) => document.querySelector(s);
@@ -255,7 +256,7 @@ function kutularinKenariniYenile() {
 function kutuKabugu(k, { onizleme = false } = {}) {
   const baslikId = `${k.id}-baslik`;
   const kabuk = el('article', {
-    sinif: `kutu${onizleme ? ' kutu-onizleme' : ''}${k.sabit ? ' sabit' : ''}`, 'data-renk': k.renk, 'data-tur': k.tur,
+    sinif: `kutu${onizleme ? ' kutu-onizleme' : ''}${k.sabit ? ' sabit' : ''}`, 'data-renk': k.renk, 'data-tur': k.tur, 'data-gorunum': k.gorunum ?? 'ebru',
     'aria-labelledby': baslikId, tabindex: onizleme ? null : '0'
   });
   const kenar = el('div', { sinif: 'kutu-kenar', 'aria-hidden': 'true' });
@@ -518,36 +519,57 @@ function izSatiri(iz) {
   return el('p', { sinif: `iz iz-${iz.katman}` }, el('span', { sinif: 'iz-damla', 'aria-hidden': 'true' }), ...parcalar);
 }
 
+const teknikAcik = () => { try { return localStorage.getItem('ebru:teknik') === '1'; } catch { return false; } };
+const tanimMetni = (t) => JSON.stringify({ tur: t.tur, baslik: t.baslik, renk: t.renk, gorunum: t.gorunum, w: t.w, h: t.h, ayar: t.ayar }, null, 2);
+
 function oneriGoster(oneri) {
   oneriKapat(true);
   S.oneri = oneri;
   istekDurumu('');
   const { tanim, onceki } = oneri;
-  const gecici = { ...tanim, id: 'onizleme-' + Math.random().toString(36).slice(2, 8), kaynak: oneri.iz.katman === 'gemini' ? 'gemini' : 'kural', durum: onceki?.durum ?? {}, olusturma: Date.now() };
-  if (onceki) gecici.id = onceki.id;
+  const kaynak = oneri.iz.katman === 'gemini' ? 'gemini' : 'kural';
+  const geciciId = 'onizleme-' + Math.random().toString(36).slice(2, 8);
+  const gecici = (t, ek = '') => ({ ...t, id: onceki ? onceki.id : geciciId + ek, kaynak, durum: onceki?.durum ?? {}, olusturma: Date.now() });
+  // Yeni kutuda üç tasarım seçeneği; düzenlemede önce / sonra.
+  oneri.secenekler = onceki ? null : secenekUret(tanim);
+  oneri.secili = 0;
   const bolum = $('#onizleme');
-  const kartlar = el('div', { sinif: `onizleme-kartlar${onceki ? ' iki' : ''}` });
-  const kart = (k, etiket) => {
+  const cok = !!oneri.secenekler && oneri.secenekler.length > 1;
+  const kartlar = el('div', { sinif: `onizleme-kartlar${onceki ? ' iki' : ''}${cok ? ' secenekli' : ''}`, role: cok ? 'radiogroup' : null, 'aria-label': cok ? 'Tasarım seçenekleri' : null });
+  const kart = (k, etiket, sira = null) => {
     const { kabuk, temizle } = kutuKabugu(k, { onizleme: true });
     S.oneri.temizleyiciler = [...(S.oneri.temizleyiciler ?? []), temizle];
-    kabuk.style.setProperty('--w', Math.min(k.w, 6));
     kabuk.style.setProperty('--h', Math.min(k.h, 5));
-    return el('figure', { sinif: 'onizleme-kart' }, etiket ? el('figcaption', { metin: etiket }) : null, kabuk);
+    if (sira === null) return el('figure', { sinif: 'onizleme-kart' }, etiket ? el('figcaption', { metin: etiket }) : null, kabuk);
+    const s = oneri.secenekler[sira];
+    return el('figure', {
+      sinif: `onizleme-kart secenek${sira === 0 ? ' secili' : ''}`, role: 'radio', tabindex: sira === 0 ? '0' : '-1',
+      'aria-checked': String(sira === 0), 'aria-label': `Seçenek ${sira + 1}: ${s.ad}, ${s.aciklama}`, 'data-sira': String(sira),
+      onclick: () => secenekSec(sira)
+    }, el('figcaption', {}, el('span', { sinif: 'secenek-no', 'aria-hidden': 'true', metin: String(sira + 1) }), el('strong', { metin: s.ad }), el('span', { metin: s.aciklama })), kabuk);
   };
-  if (onceki) kartlar.append(kart({ ...onceki, id: `${onceki.id}` }, 'Önce'), kart(gecici, 'Sonra'));
-  else kartlar.append(kart(gecici, null));
+  if (onceki) kartlar.append(kart({ ...onceki }, 'Önce'), kart(gecici(tanim), 'Sonra'));
+  else if (cok) oneri.secenekler.forEach((s, i) => kartlar.append(kart(gecici(s.tanim, `-s${i}`), null, i)));
+  else kartlar.append(kart(gecici(tanim), null));
+  kartlar.addEventListener('keydown', (e) => {
+    if (!cok || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const yon = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    secenekSec((S.oneri.secili + yon + S.oneri.secenekler.length) % S.oneri.secenekler.length, true);
+  });
 
   const notlar = [...(oneri.iz.notlar ?? []), ...(oneri.iz.degisiklikler?.length ? [`Değişiklik: ${oneri.iz.degisiklikler.join(', ')}.`] : []), ...(oneri.iz.aciklama ? [oneri.iz.aciklama] : [])];
-  const jsonAc = el('details', { sinif: 'tanim' }, el('summary', {}, ikon('kod', { boyut: 14 }), 'Kutu tanımı (JSON)'),
-    el('pre', { metin: JSON.stringify({ tur: tanim.tur, baslik: tanim.baslik, renk: tanim.renk, w: tanim.w, h: tanim.h, ayar: tanim.ayar }, null, 2) }));
+  const jsonAc = teknikAcik() ? el('details', { sinif: 'tanim' }, el('summary', {}, ikon('kod', { boyut: 14 }), 'Kutu tanımı (JSON)'), el('pre', { id: 'tanim-json', metin: tanimMetni(tanim) })) : null;
   const evet = el('button', { type: 'button', sinif: 'dugme dugme-renkli', id: 'evet', onclick: oneriyiSakla }, ikon('tamam', { boyut: 16 }), onceki ? 'Evet, uygula' : 'Evet, sakla');
   const hayir = el('button', { type: 'button', sinif: 'dugme', id: 'hayir', onclick: oneriyiReddet }, 'Hayır');
+  const soru = onceki ? 'Değişikliği uygulayayım mı?' : cok ? 'Birini seç. Saklayayım mı?' : 'Saklayayım mı?';
   yenile(bolum,
-    el('div', { sinif: 'onizleme-ust' }, izSatiri(oneri.iz)),
+    el('div', { sinif: 'onizleme-ust' }, izSatiri(oneri.iz), cok ? el('p', { sinif: 'iz-ek', metin: '3 seçenek · ek sorgu yok · 1, 2, 3 ile seç' }) : null),
     kartlar,
     notlar.length ? el('ul', { sinif: 'onizleme-notlar' }, notlar.map((n) => el('li', { metin: n }))) : null,
-    el('div', { sinif: 'karar' }, el('p', { sinif: 'karar-soru', id: 'karar-soru', metin: onceki ? 'Değişikliği uygulayayım mı?' : 'Saklayayım mı?' }), el('div', { sinif: 'karar-dugmeler', role: 'group', 'aria-labelledby': 'karar-soru' }, hayir, evet)),
+    el('div', { sinif: 'karar' }, el('p', { sinif: 'karar-soru', id: 'karar-soru', metin: soru }), el('div', { sinif: 'karar-dugmeler', role: 'group', 'aria-labelledby': 'karar-soru' }, hayir, evet)),
     jsonAc);
+  document.querySelector('.istek-kati').classList.toggle('genis', cok);
   bolum.hidden = false;
   bolum.classList.remove('kapaniyor');
   bolum.classList.add('aciliyor');
@@ -555,10 +577,25 @@ function oneriGoster(oneri) {
   evet.focus({ preventScroll: true });
 }
 
+function secenekSec(sira, odakla = false) {
+  const o = S.oneri;
+  if (!o?.secenekler?.[sira]) return;
+  o.secili = sira;
+  document.querySelectorAll('.onizleme-kart.secenek').forEach((k, i) => {
+    k.classList.toggle('secili', i === sira);
+    k.setAttribute('aria-checked', String(i === sira));
+    k.tabIndex = i === sira ? 0 : -1;
+    if (i === sira && odakla) k.focus({ preventScroll: true });
+  });
+  const pre = document.getElementById('tanim-json');
+  if (pre) pre.textContent = tanimMetni(o.secenekler[sira].tanim);
+}
+
 function oneriKapat(hemen = false) {
   const bolum = $('#onizleme');
   S.oneri?.temizleyiciler?.forEach((t) => t());
   S.oneri = null;
+  document.querySelector('.istek-kati').classList.remove('genis');
   if (hemen || azHareket()) { bolum.hidden = true; bolum.replaceChildren(); return; }
   bolum.classList.add('kapaniyor');
   setTimeout(() => { if (!S.oneri) { bolum.hidden = true; bolum.replaceChildren(); bolum.classList.remove('kapaniyor'); } }, 380);
@@ -568,7 +605,7 @@ function oneriyiSakla() {
   const o = S.oneri;
   if (!o) return;
   const kaynak = o.iz.katman === 'gemini' ? 'gemini' : 'kural';
-  const { aciklama, ...tanim } = o.tanim;
+  const { aciklama, ...tanim } = o.secenekler?.[o.secili]?.tanim ?? o.tanim;
   if (o.onceki) {
     const id = o.onceki.id;
     const k = S.kutular.find((x) => x.id === id);
@@ -635,6 +672,7 @@ function ayarBagla() {
     try { anahtar = localStorage.getItem('ebru:gemini-anahtar') ?? ''; model = localStorage.getItem('ebru:gemini-model') ?? ''; } catch { /* yok */ }
     f.anahtar.value = anahtar;
     f.model.value = model || MODEL;
+    f.teknik.checked = teknikAcik();
     $('#ayar-yol').textContent = anahtar ? 'Şu an: kendi anahtarınla doğrudan Gemini.'
       : YAP.araciUrl && kimlik.kipi() === 'firebase' ? 'Şu an: Ebru sunucu aracısı (anahtar sunucuda, oturumun doğrulanır).'
         : 'Şu an: yalnızca kural katmanı. Yapay zekâ için anahtar ekle.';
@@ -646,6 +684,7 @@ function ayarBagla() {
         const a = f.anahtar.value.trim();
         if (a) localStorage.setItem('ebru:gemini-anahtar', a); else localStorage.removeItem('ebru:gemini-anahtar');
         localStorage.setItem('ebru:gemini-model', f.model.value.trim() || MODEL);
+        localStorage.setItem('ebru:teknik', f.teknik.checked ? '1' : '0');
         bildir(a ? 'Anahtar bu tarayıcıya kaydedildi.' : 'Ayarlar kaydedildi.');
       } else if (p.returnValue === 'sil') {
         localStorage.removeItem('ebru:gemini-anahtar');
@@ -736,6 +775,7 @@ async function baslat() {
       else if (S.duzenlenen) duzenlemeyiBirak();
     }
     if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); g.focus(); }
+    if (S.oneri?.secenekler && /^[1-3]$/.test(e.key) && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)) { e.preventDefault(); secenekSec(Number(e.key) - 1, true); }
   });
   $('#cikis-dugme').addEventListener('click', async () => { await S.depo?.simdiYaz(); kimlik.cikis(); });
   addEventListener('beforeunload', () => { S.depo?.simdiYaz(); });

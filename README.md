@@ -36,7 +36,7 @@ yayılır ve ortaya her seferinde başka bir desen çıkar. Bu sayfadaki fikir d
 | Z1 | Giriş, herkes yalnızca kendi tuvalini görür | Ebru’ya ayrılmış `ebru-tuval` Firebase projesi: Authentication (Google ya da e-posta/şifre). Tuval `ebru_tuvaller/{uid}` belgesinde durur. Firestore kuralı belgeyi yalnızca sahibine açar ([firestore.rules](firestore.rules)). |
 | Z2 | İlk girişte tuval boş | Yeni kullanıcıda belge yoktur. “Tuvalin boş.” ekranı ve dört başlangıç önerisi görünür. |
 | Z3 | Niyetten kutu (sesli giriş artı puan) | Yazıyla ya da mikrofonla (Web Speech API, `tr-TR`). Ayrıntı: [Niyet motoru](#niyet-motoru-iki-katman). |
-| Z4 | Önce önizleme, sonra “Saklayayım mı?” | Öneri tuvale eklenmeden ayrı bir kâğıtta açılır. **Evet** saklar, **Hayır** atar. `Esc` de Hayır demektir. |
+| Z4 | Önce önizleme, sonra “Saklayayım mı?” | Öneri tuvale eklenmeden önizlemede açılır, yan yana **üç tasarım seçeneğiyle** ([aşağıda](#tasarım-seçenekleri)). Biri seçilir; **Evet** saklar, **Hayır** atar. `Esc` de Hayır demektir. |
 | Z5 | Sabitleme, sürükleme, boyutlandırma | gridstack.js ızgarası, serbest yerleşimle (kutu bırakıldığı yerde kalır); kutu başlığından sürüklenir, sağ alt köşeden büyütülür. Raptiye kutuyu kilitler. Klavyeyle de olur: kutuya odaklanıp `Alt + ok` taşır, `Alt + Shift + ok` boyutlandırır. |
 | Z6 | Var olan kutuyu geliştirme ve silme | Kalem simgesi kutuyu seçer, sonraki istek o kutuyu değiştirir. **Önce / Sonra** önizlemesiyle sorulur. Silme anında yapılır ve 7 saniye boyunca **Geri al** ile geri getirilebilir. |
 | Z7 | Yenileme ve yeniden girişte kalıcılık | Her değişiklik önce bu cihaza, 0,5 saniye sonra Firestore’a yazılır. Yenilemede önce cihazdaki kopya çizilir, ardından bulut sürümü gelir. Başka bir sekmede ya da cihazda yapılan değişiklik canlı yansır. |
@@ -79,6 +79,21 @@ milisaniyeler içinde çözer:
 
 **Karar izi.** Her önizlemenin üstünde kararı hangi katmanın verdiği, ne kadar sürdüğü ve yapay zekâ
 kullanıldıysa token sayısı ile tahmini maliyet yazar. “Kutu tanımı (JSON)” açılınca tanımın kendisi görünür.
+
+## Tasarım seçenekleri
+
+Her yeni öneri yan yana üç seçenekle gelir; fareyle, ok tuşlarıyla ya da `1`, `2`, `3` ile seçilir. Seçenekler yapay zekâya yeniden sorulmadan, tek tanımdan kurallarla türetilir ([js/secenekler.js](js/secenekler.js)), yani **üç seçenek bir sorgu maliyetindedir**.
+
+- **Birinci seçenek** isteğin kendisidir.
+- **Diğer ikisi** görünümü ve türe göre içeriği değiştirir. Örneğin hava kutusunda “yalnızca şu an” ve “haftalık”, grafikte çubuk ya da çizgi, geri sayımda ilerleme çubuklu ya da çubuksuz.
+- **Üç görünüm:**
+  - **Ebru:** kenar ebrulu kâğıt.
+  - **Mürekkep:** kutunun rengi zemine dolar. Yazı rengi her boya için karşıtlığı yeterli olacak şekilde ayrıca seçilmiştir; örneğin zerdeçalda koyu mürekkep kullanılır.
+  - **Sade:** kenar ve gölge yok, suya yakın yarı saydam kâğıt.
+- Kullanıcının verdiği bilgiler (şehir, tarih, maddeler, sayılar) hiçbir seçenekte değişmez. Bu, her altın set örneği için birim testiyle doğrulanır.
+- Görünüm sonradan da değiştirilebilir: kutuyu seçip “mürekkep yap” ya da “sade olsun” yazmak yeterli.
+
+Önizlemedeki tek satırlık karar izi (hangi katman, kaç ms, kaç token) her zaman görünür. Yapay zekânın ürettiği ham JSON tanımı ise varsayılan olarak gizlidir; **Ayarlar > Teknik ayrıntıları göster** ile açılır.
 
 ## Kutu kataloğu (14 tür)
 
@@ -142,6 +157,7 @@ js/sema.js            doğrulayıcı
 js/istem.js           Gemini istemi ve yanıt şeması
 js/zeka.js            yapay zekâ çağrısı, zaman aşımı, hata eşleme
 js/kutular.js         kutu çizicileri
+js/secenekler.js      üç tasarım seçeneği (ek sorgu yok)
 js/desen.js           ebru benzetimi (damla + tarak)
 js/kimlik.js          Firebase Auth / yerel mod
 js/depo.js            Firestore + cihaz kopyası
@@ -194,8 +210,8 @@ GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
 
 | Takım | Sonuç | Kapsam |
 |---|---|---|
-| Birim (`node:test`) | **77 / 77 geçti** (0,6 s; GitHub Actions’ta da) | Altın setin 28 niyeti ve uç durumlar; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
-| Uçtan uca (Playwright) | **17 / 17 geçti** (42 s) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi |
+| Birim (`node:test`) | **103 / 103 geçti** (0,7 s; GitHub Actions’ta da) | Altın setin 28 niyeti ve uç durumlar; 24 kutu için tasarım seçeneklerinin veri koruması; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
+| Uçtan uca (Playwright) | **20 / 20 geçti** (1 dk) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi; tasarım seçeneğinin klavye ve tıklamayla seçilip kaydedilmesi; JSON görünürlüğü ayarı |
 | Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
 | Yapay zekâ ölçümü (Gemini) | **Tür 26 / 26, tam eşleşme 18 / 26, belirlenimcilik 26 / 26** | Altın setin 26 niyeti kural katmanı atlanarak doğrudan Gemini’ye gönderildi, her biri iki kez. Ayrıntı aşağıda. |
 
@@ -255,7 +271,7 @@ Kalan farklar çoğunlukla biçimsel (başlıkta büyük harf, notun sonuna nokt
 
 ## Ekran görüntüleri
 
-| Boş tuval | Önizleme: “Saklayayım mı?” |
+| Boş tuval | Önizleme: üç tasarım seçeneği ve “Saklayayım mı?” |
 |---|---|
 | ![Boş tuval](docs/bos-tuval.png) | ![Önizleme](docs/onizleme.png) |
 

@@ -74,7 +74,7 @@
       <p class="kayit-durumu" id="kayit-durumu" role="status" aria-live="polite"></p>
       <div class="ust-sag">
         <button class="dugme-simge" id="tema-dugme" type="button" aria-label="Koyu temaya geç"></button>
-        <button class="dugme-simge" id="ayar-dugme" type="button" aria-label="Yapay zekâ ayarları"></button>
+        <button class="dugme-simge" id="ayar-dugme" type="button" aria-label="Ayarlar"></button>
         <details class="profil">
           <summary class="profil-ozet" aria-label="Hesap menüsü"><span class="profil-harf" id="profil-harf"></span></summary>
           <div class="profil-menu">
@@ -120,7 +120,7 @@
 
   <dialog class="pencere" id="ayar-penceresi" aria-labelledby="ayar-baslik">
     <form method="dialog" class="pencere-ic" id="ayar-formu">
-      <h2 id="ayar-baslik">Yapay zekâ</h2>
+      <h2 id="ayar-baslik">Ayarlar</h2>
       <p>Ebru isteklerin çoğunu kendi kural katmanıyla, internete çıkmadan çözer. Kuralların çözemediği isteklerde Google Gemini’ye sorar.</p>
       <p class="ayar-yol" id="ayar-yol"></p>
       <label class="alan">Kendi Gemini anahtarın (isteğe bağlı)
@@ -129,6 +129,10 @@
       <p class="ince">Anahtar yalnızca bu tarayıcıda saklanır ve doğrudan Google’a gönderilir. Sunucu aracısı kuruluysa anahtar gerekmez.</p>
       <label class="alan">Model
         <input name="model" spellcheck="false">
+      </label>
+      <label class="secim">
+        <input type="checkbox" name="teknik">
+        <span>Teknik ayrıntıları göster <small>Önerilerin altında yapay zekânın ürettiği kutu tanımı (JSON) görünür.</small></span>
       </label>
       <div class="pencere-dugmeler">
         <button class="dugme" value="sil" type="submit" id="anahtar-sil">Anahtarı sil</button>

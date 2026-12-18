@@ -1,6 +1,6 @@
 // Yapay zekâ katmanının istemi ve yanıt şeması. Hem tarayıcı (kendi anahtarınla) hem de
 // sunucu tarafındaki aracı (api/niyet.js) bu dosyayı kullanır; istem tek yerde durur.
-import { TURLER, RENK_ADLARI, GUN_KODLARI } from './katalog.js';
+import { TURLER, RENK_ADLARI, GORUNUM_ADLARI, GUN_KODLARI } from './katalog.js';
 import { PARA_KODLARI } from './sehirler.js';
 
 // Sabit model: aynı istek her seferinde aynı modele gider (belirlenimcilik). Ücretsiz katmanı var.
@@ -20,6 +20,7 @@ export const YANIT_SEMASI = S('OBJECT', {
     tur: S('STRING', { enum: Object.keys(TURLER) }),
     baslik: S('STRING'),
     renk: S('STRING', { enum: RENK_ADLARI }),
+    gorunum: S('STRING', { enum: GORUNUM_ADLARI }),
     w: S('INTEGER'),
     h: S('INTEGER'),
     ayar: S('OBJECT', {
@@ -55,7 +56,7 @@ export const YANIT_SEMASI = S('OBJECT', {
     })
   },
   required: ['anlasilmadi', 'aciklama'],
-  propertyOrdering: ['anlasilmadi', 'aciklama', 'tur', 'baslik', 'renk', 'w', 'h', 'ayar']
+  propertyOrdering: ['anlasilmadi', 'aciklama', 'tur', 'baslik', 'renk', 'gorunum', 'w', 'h', 'ayar']
 });
 
 function turlerMetni() {
@@ -85,6 +86,7 @@ Kurallar:
 10. Zorunlu bilgi istekte yoksa uydurma, anlasilmadi döndür (ör. tarihi olmayan geri sayım). Şiir, sohbet, soru-cevap gibi kutu olmayan istekler de anlasilmadi'dır.
 11. Renk kelimeleri: mavi/lacivert -> civit; turkuaz/camgöbeği/deniz mavisi -> lahor; yeşil -> toprak; sarı/turuncu/hardal -> zerdecal; kırmızı/bordo -> kokboya; pembe/mor -> gul.
 12. Ayrıntılar: hava'da şehir yoksa Ankara, "haftalık" 7 gün, varsayılan 3 gün; döviz'de çevrilecek tutarı "miktar"a yaz; hedef'te birimi ("kitap", "TL", "km") "birim"e yaz; not metnini ve liste maddelerini kullanıcının yazdığı gibi koru, yalnızca madde başlarını büyük harfle başlat; başlıkları cümle düzeninde yaz ("Alışveriş listesi"); bağlantılarda sitenin bilinen adresini (www dahil) kullan.
+14. gorunum: ebru (varsayılan, kenar ebrulu kâğıt), murekkep (renk zemine dolar), sade (yalın). Kullanıcı istemedikçe mevcut görünümü koru.
 13. Haftanın günü verilen tarihlerde ("cuma 14:00") bugünden sonraki ilk o günü kullan; bugün o günse bir hafta sonrasını al.`;
 
 export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOString(), tz = 'Europe/Istanbul' }) {
@@ -94,7 +96,7 @@ export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOStr
   const parcalar = [`Şimdi: ${simdi}${gun ? `, ${gun}` : ''} (saat dilimi ${tz})`];
   if (mevcut) {
     parcalar.push('GÖREV: Aşağıdaki MEVCUT kutuyu kullanıcının isteğine göre değiştir. Türü yalnızca kullanıcı açıkça isterse değiştir. İstenmeyen alanları ve kullanıcının girdiği verileri (maddeler, işaretler, sayılar) koru. Sonucun tamamını döndür.');
-    parcalar.push(`MEVCUT: ${JSON.stringify({ tur: mevcut.tur, baslik: mevcut.baslik, renk: mevcut.renk, w: mevcut.w, h: mevcut.h, ayar: mevcut.ayar })}`);
+    parcalar.push(`MEVCUT: ${JSON.stringify({ tur: mevcut.tur, baslik: mevcut.baslik, renk: mevcut.renk, gorunum: mevcut.gorunum ?? 'ebru', w: mevcut.w, h: mevcut.h, ayar: mevcut.ayar })}`);
     parcalar.push(`İSTEK: <<<${niyet}>>>`);
   } else {
     parcalar.push('GÖREV: Bu isteğe uyan yeni kutuyu tanımla.');

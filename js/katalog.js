@@ -12,6 +12,10 @@ export const RENKLER = {
 };
 export const RENK_ADLARI = Object.keys(RENKLER);
 
+// Kutunun görünümü: ebru (kenar ebrulu kâğıt), mürekkep (renk zemine dolar), sade (çizgisiz, yalın).
+export const GORUNUMLER = { ebru: 'Ebru', murekkep: 'Mürekkep', sade: 'Sade' };
+export const GORUNUM_ADLARI = Object.keys(GORUNUMLER);
+
 export const GUN_KODLARI = ['pzt', 'sal', 'car', 'per', 'cum', 'cmt', 'paz'];
 
 const metin = (max, ek = {}) => ({ tip: 'metin', max, ...ek });

@@ -25,7 +25,14 @@ function yaz(anahtar, veri) {
 }
 
 // Önbellek tazeyse onu, değilse ağı; ağ hata verirse eski önbelleği { eski: true } ile döndürür.
-async function onbellekli(anahtar, omurMs, uret) {
+// Aynı anda gelen aynı istekler (ör. üç seçenekli önizleme) tek ağ çağrısını paylaşır.
+const suren = new Map();
+function onbellekli(anahtar, omurMs, uret) {
+  if (!suren.has(anahtar)) suren.set(anahtar, onbellekliCalistir(anahtar, omurMs, uret).finally(() => suren.delete(anahtar)));
+  return suren.get(anahtar);
+}
+
+async function onbellekliCalistir(anahtar, omurMs, uret) {
   const o = oku(anahtar);
   if (o && Date.now() - o.zaman < omurMs) return { veri: o.veri, zaman: o.zaman, eski: false };
   try {

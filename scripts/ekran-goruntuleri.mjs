@@ -27,10 +27,15 @@ async function gir(p, ad = 'Batuhan') {
   await p.waitForSelector('#bos-tuval:not([hidden])');
 }
 
+// Bazı kutularda ikinci ya da üçüncü tasarım seçeneği seçilir (gerçek kullanımdaki gibi karışık görünümler).
+const SECIM = { 'Tokyo ve New York saatleri': 1, 'günün atasözü': 1, '50/10 pomodoro': 2, 'Final sınavıma geri sayım: 12 Ocak 09:00': 1 };
+
 async function doldur(p, istekler) {
   for (const [i, n] of istekler.entries()) {
     await p.fill('#niyet', n);
     await p.press('#niyet', 'Enter');
+    await p.waitForSelector('#evet');
+    if (SECIM[n]) await p.locator('.onizleme-kart.secenek').nth(SECIM[n]).click();
     await p.click('#evet');
     if (i === 3) {
       // Gerçek kullanımdaki gibi: listeden iki madde işaretlenir, alışkanlık günleri dolar.

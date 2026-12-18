@@ -52,7 +52,7 @@ test('Z1/Z2: ilk girişte tuval boş, her kullanıcı yalnızca kendi tuvalini g
 test('Z3/Z4: niyetten önizleme; Evet saklar, Hayır atar', async ({ page }) => {
   await girisYap(page, 'Deneme');
   await iste(page, "İzmir'de hava nasıl?");
-  await expect(page.locator('.karar-soru')).toHaveText('Saklayayım mı?');
+  await expect(page.locator('.karar-soru')).toContainText('Saklayayım mı?');
   await expect(page.locator('.iz')).toContainText('Kural katmanı');
   await expect(kutular(page)).toHaveCount(0); // önizleme tuvale eklenmez
   await page.click('#evet');
@@ -139,6 +139,61 @@ test('Z6: var olan kutuyu geliştir (önce/sonra) ve sil, geri al', async ({ pag
   await page.waitForTimeout(700);
   await page.reload();
   await expect(page.locator('#bos-tuval')).toBeVisible();
+});
+
+test('Tasarım seçenekleri: üç seçenek, klavye ve tıklamayla seçim, görünüm kaydedilir', async ({ page }) => {
+  await girisYap(page, 'Seçenek');
+  await iste(page, 'Günün atasözü');
+  const secenekler = page.locator('.onizleme-kart.secenek');
+  await expect(secenekler).toHaveCount(3);
+  await expect(secenekler.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.iz-ek')).toContainText('ek sorgu yok');
+  await page.locator('#evet').blur();
+  await page.keyboard.press('2');
+  await expect(secenekler.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await page.click('#evet');
+  await expect(page.locator('#izgara .kutu').first()).toHaveAttribute('data-gorunum', 'murekkep');
+
+  await iste(page, 'not: toplantı notları');
+  await page.locator('.onizleme-kart.secenek').nth(2).click();
+  await page.click('#evet');
+  await expect(kutu(page, 'Not')).toHaveAttribute('data-gorunum', 'sade');
+
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expect(kutu(page, 'Not')).toHaveAttribute('data-gorunum', 'sade');
+  expect(await page.evaluate(() => window.ebru.durum().map((k) => k.gorunum))).toEqual(['murekkep', 'sade']);
+});
+
+test('Görünüm geliştirme isteğiyle değişir', async ({ page }) => {
+  await girisYap(page, 'Görünüm');
+  await sakla(page, '50/10 pomodoro');
+  const p = kutu(page, 'Odak zamanı');
+  await expect(p).not.toHaveClass(/yeni/);
+  await p.hover();
+  await p.locator('[data-eylem=gelistir]').click();
+  await iste(page, 'mürekkep yap');
+  await expect(page.locator('.onizleme-kart.secenek')).toHaveCount(0);
+  await page.click('#evet');
+  await expect(kutu(page, 'Odak zamanı')).toHaveAttribute('data-gorunum', 'murekkep');
+});
+
+test('Kutu tanımı (JSON) varsayılan olarak gizli, ayarlardan açılır', async ({ page }) => {
+  await girisYap(page, 'Teknik');
+  await iste(page, 'Günün atasözü');
+  await expect(page.locator('.tanim')).toHaveCount(0);
+  await page.click('#hayir');
+  await expect(page.locator('#onizleme')).toBeHidden();
+  await page.click('#ayar-dugme');
+  await expect(page.locator('#ayar-penceresi')).toBeVisible();
+  await page.getByLabel('Teknik ayrıntıları göster').check();
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await expect(page.locator('#ayar-penceresi')).toBeHidden();
+  await iste(page, 'Günün atasözü');
+  await page.locator('.tanim summary').click();
+  await expect(page.locator('#tanim-json')).toContainText('"gorunum": "ebru"');
+  await page.locator('.onizleme-kart.secenek').nth(1).click();
+  await expect(page.locator('#tanim-json')).toContainText('"gorunum": "murekkep"');
 });
 
 test('Kutu içi etkileşim kalıcıdır (liste işaretleme, su sayacı)', async ({ page }) => {

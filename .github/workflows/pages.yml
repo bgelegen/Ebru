@@ -1,7 +1,7 @@
 name: GitHub Pages
+# Asıl yayın Vercel'dedir. GitHub Pages yedeği isteğe bağlıdır: Ayarlar > Pages > Kaynak: GitHub Actions
+# seçildikten sonra bu iş akışı elle çalıştırılır.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

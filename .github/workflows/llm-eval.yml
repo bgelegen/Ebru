@@ -2,6 +2,8 @@ name: Yapay zekâ ölçümü
 # Elle çalıştırılır. Anahtar depo sırrı GEMINI_API_KEY olarak verilir; kodda ya da çıktıda görünmez.
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   olc:
     runs-on: ubuntu-latest
@@ -15,7 +17,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TZ: Europe/Istanbul
         run: node scripts/llm-eval.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: llm-sonuc
-          path: tests/llm-sonuc.json
+      - name: Sonucu depoya yaz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/llm-sonuc.json
+          git commit -m "Yapay zekâ ölçüm sonucu" && git push || echo "değişiklik yok"

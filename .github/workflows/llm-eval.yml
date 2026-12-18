@@ -1,0 +1,21 @@
+name: Yapay zekâ ölçümü
+# Elle çalıştırılır. Anahtar depo sırrı GEMINI_API_KEY olarak verilir; kodda ya da çıktıda görünmez.
+on:
+  workflow_dispatch:
+jobs:
+  olc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Altın set üzerinde Gemini ölçümü
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TZ: Europe/Istanbul
+        run: node scripts/llm-eval.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llm-sonuc
+          path: tests/llm-sonuc.json

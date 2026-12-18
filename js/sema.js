@@ -121,6 +121,10 @@ export function dogrula(ham) {
   if (!tip) return { ok: false, kod: 'sema', hatalar: [`bilinmeyen kutu türü: ${String(ham.tur).slice(0, 30)}`] };
   const hatalar = [];
   const ayar = nesneDogrula(tip.alanlar, ham.ayar ?? {}, 'ayar', hatalar);
+  if (!hatalar.length && tur === 'harcama') {
+    const kisa = { TRY: 'TL', USD: '$', EUR: '€', GBP: '£' };
+    ayar.para = kisa[ayar.para.toUpperCase()] ?? ayar.para;
+  }
   if (!hatalar.length && tur === 'serbest') {
     ayar.bloklar.forEach((b, i) => {
       for (const alan of BLOK_KURALI[b.tip]) {

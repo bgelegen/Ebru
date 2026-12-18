@@ -77,3 +77,9 @@ test('kayıtlı kutu: bozuk kimlik ve aşırı büyük durum ayıklanır', () =>
   assert.deepEqual(k.durum, {});
   assert.equal(k.x, 0);
 });
+
+test('harcama: ISO para kodu kısa yazıma çevrilir', () => {
+  const r = dogrula({ tur: 'harcama', baslik: 'Harcamalar', ayar: { para: 'TRY', kalemler: [{ ad: 'Market', tutar: 450 }] } });
+  assert.equal(r.ok, true);
+  assert.equal(r.tanim.ayar.para, 'TL');
+});

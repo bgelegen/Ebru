@@ -8,7 +8,7 @@ geliştirebilir ya da silebilirsin. Tuvalin hesabına bağlıdır ve yalnızca s
 
 | | |
 |---|---|
-| **Canlı site** | _yayın adresi buraya_ |
+| **Canlı site** | https://ebru-tuval.vercel.app |
 | **Tanıtım videosu** | _YouTube bağlantısı buraya_ |
 | **Ders** | YZM301 · bonus ödev, 2. görev |
 
@@ -193,10 +193,10 @@ GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
 
 | Takım | Sonuç | Kapsam |
 |---|---|---|
-| Birim (`node:test`) | **77 / 77 geçti** (0,6 s) | Altın setin 28 niyeti ve uç durumlar; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
+| Birim (`node:test`) | **77 / 77 geçti** (0,6 s; GitHub Actions’ta da) | Altın setin 28 niyeti ve uç durumlar; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
 | Uçtan uca (Playwright) | **16 / 16 geçti** (38 s) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları |
 | Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
-| Yapay zekâ ölçümü | _anahtar eklenince doldurulacak_ | Altın setin 26 niyeti doğrudan Gemini’ye; tür doğruluğu, alan doğruluğu, iki çalıştırma arasında aynılık, gecikme, token |
+| Yapay zekâ ölçümü (Gemini) | **Tür 26 / 26, tam eşleşme 18 / 26, belirlenimcilik 26 / 26** | Altın setin 26 niyeti kural katmanı atlanarak doğrudan Gemini’ye gönderildi, her biri iki kez. Ayrıntı aşağıda. |
 
 [tests/golden.json](tests/golden.json), niyetleri ve beklenen kutu tanımlarını içerir: 24 kutu, 2 “belirsiz”
 ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
@@ -205,12 +205,33 @@ Uçtan uca testlerde hava, kur ve Gemini yanıtları [e2e/yardimci.mjs](e2e/yard
 örneklerden gelir; ekran görüntülerindeki hava ve kur değerleri de bu yüzden örnek veridir. Canlı sitede
 gerçek veriler görünür.
 
+### Yapay zekâ katmanının ölçümü
+
+[scripts/llm-eval.mjs](scripts/llm-eval.mjs), GitHub Actions’ta elle çalıştırılır ([llm-eval.yml](.github/workflows/llm-eval.yml)). Anahtar depo sırrı olarak verilir. İlk ölçümde görülen hatalara göre istemi bir kez düzelttim; iki sürümün sonuçları depoda duruyor:
+
+| | İstem v1 ([sonuç](tests/llm-sonuc-istem-v1.json)) | İstem v2 ([sonuç](tests/llm-sonuc.json)) |
+|---|---|---|
+| Doğru kutu türü | 24 / 24 | 24 / 24 |
+| Beklenen alanların tamamı doğru | 12 / 24 | 16 / 24 |
+| “Kutu değil” isteğini reddetme (şiir, tarihsiz geri sayım) | 0 / 2 | **2 / 2** |
+| İki çalıştırmada birebir aynı çıktı | 26 / 26 | 26 / 26 |
+| Gecikme (medyan / p90) | 923 / 1.082 ms | 942 / 1.141 ms |
+| Ortalama token (girdi / çıktı) | 1.142 / 134 | 1.437 / 145 |
+
+İstem v2’de şunlar eklendi:
+- Türkçe renk adlarının ebru boyalarına eşlenmesi;
+- “zorunlu bilgi yoksa uydurma, reddet” kuralı;
+- istemde bugünün gün adı;
+- alan ayrıntıları için birkaç kural.
+
+Kalan farklar çoğunlukla biçimsel (başlıkta büyük harf, notun sonuna nokta). Gerçek hatalar da var: haftanın gününden tarih hesaplama, döviz miktarı ve hedef birimi bazen eksik kalıyor. Bu yüzden bu tür istekleri, altın setin tamamını doğru çözen **kural katmanı** karşılıyor; Gemini kuralların tanımadığı ya da emin olamadığı isteklere bakıyor. Hibrit tasarımın gerekçesi bu ölçüm.
+
 ## Sorgu başına maliyet
 
 - **Kural katmanı:** Hiçbir ağ çağrısı yapmaz, maliyeti sıfırdır. Altın setteki isteklerin %86’sını (24/28) bu katman çözer.
-- **Yapay zekâ katmanı:** Bir istekte sistem istemi, kutu kataloğu ve yanıt şeması birlikte yaklaşık 5.900 karakter tutar. Bu, tahminen 1.600–2.000 girdi tokeni ve 100 civarı çıktı tokeni eder. Ücretli katman fiyatıyla ($0,25 girdi / $1,50 çıktı, 1M token başına) hesap şöyle:
+- **Yapay zekâ katmanı:** Ölçümde bir istek ortalama **1.437 girdi** ve **145 çıktı** tokeni kullandı (istem v2, `gemini-3.1-flash-lite`). Ücretli katman fiyatıyla ($0,25 girdi / $1,50 çıktı, 1M token başına) hesap şöyle:
 
-  2.000 × 0,25 / 10⁶ + 100 × 1,50 / 10⁶ ≈ **$0,00065**. Bu, 1 dolara yaklaşık 1.500 sorgu demektir. Ölçülen değerler yapay zekâ ölçümünden sonra buraya yazılacak.
+  1.437 × 0,25 / 10⁶ + 145 × 1,50 / 10⁶ ≈ **$0,00058**. Bu, 1 dolara yaklaşık 1.730 sorgu demektir.
 
   Gemini API’nin ücretsiz katmanında bu tutar ödenmez. Uygulama her yapay zekâ çağrısında gerçek token sayısını ve tahmini maliyeti karar izinde gösterir.
 

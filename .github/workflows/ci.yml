@@ -19,7 +19,7 @@ jobs:
         run: cp js/yapilandirma.ornek.js js/yapilandirma.js
       - run: npx playwright install --with-deps chromium
       - name: Uçtan uca ve ekran görüntüsü testleri
-        run: npx playwright test
+        run: npx playwright test --reporter=github,list
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

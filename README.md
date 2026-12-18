@@ -269,7 +269,7 @@ Gerçek bir Google hesabıyla https://ebru-tuval.vercel.app üzerinde denendi:
 | Firestore kuralları, tarayıcı konsolundan | Başkasının tuvalini okuma ve yazma, kendi belgesine fazladan alan ekleme ve başka koleksiyonu okuma `permission-denied`; kendi tuvalini okuma izinli |
 | “İzmir namaz vakitleri”, “Türkiye son depremler” | Kural katmanı 1–20 ms’de karar verdi; Aladhan (Diyanet yöntemi) ve USGS verisi geldi |
 | “satranç oynamak istiyorum” | Gemini oyunun kutu olamayacağını söyledi; yönlendirme panelinde “Satranç açılışları kopya kâğıdı”, “Satranç çalışma programı” ve “Zar at” önerildi |
-| “Satranç açılışları kopya kâğıdı” | Gemini serbest kutu kurdu (1,6 s, 2.407 token, ≈ $0,00085): İtalyan, Sicilya, Fransız, İspanyol açılışları ve Vezir Gambiti |
+| “Satranç açılışları kopya kâğıdı” | Gemini serbest kutu kurdu (1,6 s, 2.407 token, ≈ $0,00085): İtalyan, Sicilya, Fransız, İspanyol açılışları ve Kraliçe Gambiti |
 
 Bu denemede yapay zekâ “haftalık” sözünü atlayıp 3 günlük tahmin önerdi. Bunun üzerine iki katmanı birleştirdim: kural katmanı isteğin bir kısmını kesin olarak anladıysa, o alanlar modelin önerisinin üstüne yazılıyor ve önizlemede bu birleşim not olarak gösteriliyor (uçtan uca testi de var).
 

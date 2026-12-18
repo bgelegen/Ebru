@@ -187,6 +187,7 @@ test('Kutu tanımı (JSON) varsayılan olarak gizli, ayarlardan açılır', asyn
   await page.click('#ayar-dugme');
   await expect(page.locator('#ayar-penceresi')).toBeVisible();
   await page.getByLabel('Teknik ayrıntıları göster').check();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ebru:teknik'))).toBe('1');
   await page.getByRole('button', { name: 'Kaydet' }).click();
   await expect(page.locator('#ayar-penceresi')).toBeHidden();
   await iste(page, 'Günün atasözü');

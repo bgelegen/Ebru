@@ -667,6 +667,8 @@ function ayarBagla() {
   const p = $('#ayar-penceresi');
   const f = $('#ayar-formu');
   $('#ayar-dugme').replaceChildren(ikon('ayar'));
+  // Görünümle ilgili tercih anında uygulanır; Kaydet'e basmayı beklemez.
+  f.teknik.addEventListener('change', () => { try { localStorage.setItem('ebru:teknik', f.teknik.checked ? '1' : '0'); } catch { /* yok */ } });
   $('#ayar-dugme').addEventListener('click', () => {
     let anahtar = '', model = '';
     try { anahtar = localStorage.getItem('ebru:gemini-anahtar') ?? ''; model = localStorage.getItem('ebru:gemini-model') ?? ''; } catch { /* yok */ }

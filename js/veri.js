@@ -85,6 +85,23 @@ export async function kurSerisi({ karsi, para }) {
     getir(`https://api.frankfurter.dev/v1/${bas}..?base=${para}&symbols=${karsi}`));
 }
 
+// Namaz vakitleri: Aladhan API, Diyanet İşleri Başkanlığı yöntemi (method=13).
+export async function namazGetir(ayar, gun = new Date()) {
+  const k = await konumBul(ayar);
+  const { enlem, boylam } = k.veri;
+  const t = `${String(gun.getDate()).padStart(2, '0')}-${String(gun.getMonth() + 1).padStart(2, '0')}-${gun.getFullYear()}`;
+  return onbellekli(`namaz:${enlem.toFixed(2)},${boylam.toFixed(2)}:${t}`, 12 * 3600e3, () =>
+    getir(`https://api.aladhan.com/v1/timings/${t}?latitude=${enlem}&longitude=${boylam}&method=13`));
+}
+
+// Son depremler: USGS deprem kataloğu (GeoJSON). Türkiye için yaklaşık sınır kutusu.
+export async function depremGetir({ en_az, adet, bolge }) {
+  const bas = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const p = new URLSearchParams({ format: 'geojson', orderby: 'time', limit: String(adet), minmagnitude: String(en_az), starttime: bas });
+  if (bolge === 'turkiye') Object.entries({ minlatitude: 35, maxlatitude: 43, minlongitude: 25, maxlongitude: 45 }).forEach(([a, v]) => p.set(a, String(v)));
+  return onbellekli(`deprem:${p}`, 5 * 6e4, () => getir(`https://earthquake.usgs.gov/fdsnws/event/1/query?${p}`));
+}
+
 // WMO hava kodu -> Türkçe açıklama ve simge adı.
 export function havaKodu(kod) {
   if (kod === 0) return ['Açık', 'gunes'];

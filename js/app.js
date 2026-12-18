@@ -1,11 +1,11 @@
 // Ebru — uygulama akışı: giriş, tuval, istek -> önizleme -> "Saklayayım mı?" -> kalıcılık.
 import * as kimlik from './kimlik.js';
 import { depoOlustur } from './depo.js';
-import { coz, duzenle } from './niyet.js';
+import { coz, duzenle, oneriBul } from './niyet.js';
 import { dogrula } from './sema.js';
 import { sor, ZekaHatasi, hataMesaji } from './zeka.js';
 import { MODEL } from './istem.js';
-import { TURLER, RENKLER } from './katalog.js';
+import { TURLER, RENKLER, ORNEKLER } from './katalog.js';
 import { kutuIcerigi, el, ekle, yenile } from './kutular.js';
 import { ikon } from './ikonlar.js';
 import { Tekne, tohumlu, ozet, kenarEbrusu } from './desen.js';
@@ -461,7 +461,12 @@ async function isle(niyet) {
   const yol = yapayZekaYolu(!!token);
   if (yol?.tur === 'araci') yol.token = token;
   if (!yol) {
-    istekDurumu(`${kural.neden ?? ''} ${hataMesaji('anahtar-yok')}`.trim(), 'hata');
+    if (mevcut) { istekDurumu(`${kural.neden ?? ''} ${hataMesaji('anahtar-yok')}`.trim(), 'hata'); return; }
+    yonlendir({
+      niyet,
+      neden: `${kural.neden ?? 'Bu isteği tanıyamadım.'} Yapay zekâ bağlı olmadığı için yalnızca hazır kutu türlerini anlayabiliyorum.`,
+      oneriler: oneriBul(niyet, { yzVar: false })
+    });
     return;
   }
   S.mesgul = true;
@@ -487,7 +492,10 @@ async function isle(niyet) {
     oneriGoster({ tanim: r.tanim, niyet, onceki: mevcut, iz: { katman: 'gemini', sure: r.sure, model: r.model, kullanim: r.kullanim, maliyet: r.maliyet, kuralNedeni: kural.neden, aciklama: r.tanim.aciklama, notlar: birlesen.length ? [`Kural katmanının kesin anladığı kısım (${birlesen.join(', ')}) yapay zekânın önerisine eklendi.`] : [] } });
   } catch (e) {
     const mesaj = e instanceof ZekaHatasi ? e.message : 'Beklenmeyen bir hata oluştu. Yeniden dene.';
-    istekDurumu(e?.kod === 'iptal' ? 'İstek iptal edildi.' : mesaj, 'hata');
+    if (e?.kod === 'anlasilmadi' && !mevcut) {
+      const yerel = oneriBul(niyet, { yzVar: true });
+      yonlendir({ niyet, neden: mesaj, oneriler: [...new Set([...(e.oneriler ?? []), ...yerel])].slice(0, 3) });
+    } else istekDurumu(e?.kod === 'iptal' ? 'İstek iptal edildi.' : mesaj, 'hata');
     if (e?.kod !== 'iptal') console.warn('Yapay zekâ hatası:', e?.kod, e?.ayrinti ?? e);
   } finally {
     S.mesgul = false;
@@ -577,6 +585,40 @@ function oneriGoster(oneri) {
   evet.focus({ preventScroll: true });
 }
 
+// Kutuya çevrilemeyen istek: boş bir ret yerine çalışan öneriler ve tüm türlerin listesi.
+function onerIste(metin) {
+  const g = $('#niyet');
+  g.value = metin;
+  sayacGuncelle();
+  $('#istek-formu').requestSubmit();
+}
+
+function katalogListesi(acik = false) {
+  return el('details', { sinif: 'katalog', open: acik },
+    el('summary', { metin: `Yapabildiklerim (${Object.keys(TURLER).length} kutu türü)` }),
+    el('ul', { sinif: 'katalog-liste' }, Object.entries(TURLER).map(([tur, t]) => el('li', {},
+      el('button', { type: 'button', sinif: 'katalog-oge', onclick: () => onerIste(ORNEKLER[tur]) },
+        el('strong', { metin: t.ad }), el('span', { metin: ORNEKLER[tur] }))))));
+}
+
+function yonlendir({ niyet = '', neden, oneriler = [], baslik = 'Bunu bir kutuya çeviremedim.' }) {
+  oneriKapat(true);
+  istekDurumu('');
+  const bolum = $('#onizleme');
+  yenile(bolum,
+    el('div', { sinif: 'yonlendirme-ust' },
+      el('div', {}, el('p', { sinif: 'karar-soru', metin: baslik }), neden ? el('p', { sinif: 'yonlendirme-neden', metin: neden }) : null),
+      el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'aria-label': 'Kapat', onclick: () => oneriKapat() }, ikon('kapat', { boyut: 16 }))),
+    oneriler.length ? el('div', { sinif: 'yonlendirme-oneriler' },
+      el('p', { sinif: 'k-s-etiket', metin: 'Bunlardan biri işine yarayabilir:' }),
+      el('ul', { sinif: 'oneriler sola' }, oneriler.map((o) => el('li', {}, el('button', { type: 'button', sinif: 'oneri', metin: o, onclick: () => onerIste(o) }))))) : null,
+    katalogListesi(!oneriler.length));
+  bolum.classList.add('yonlendirme');
+  bolum.hidden = false;
+  bolum.querySelector('.oneri, summary')?.focus({ preventScroll: true });
+  S.yonlendirme = { niyet };
+}
+
 function secenekSec(sira, odakla = false) {
   const o = S.oneri;
   if (!o?.secenekler?.[sira]) return;
@@ -595,6 +637,8 @@ function oneriKapat(hemen = false) {
   const bolum = $('#onizleme');
   S.oneri?.temizleyiciler?.forEach((t) => t());
   S.oneri = null;
+  S.yonlendirme = null;
+  bolum.classList.remove('yonlendirme');
   document.querySelector('.istek-kati').classList.remove('genis');
   if (hemen || azHareket()) { bolum.hidden = true; bolum.replaceChildren(); return; }
   bolum.classList.add('kapaniyor');
@@ -651,15 +695,16 @@ function sayacGuncelle() {
 }
 
 // ---------- Öneriler (boş tuval) ----------
-const ORNEKLER = [
+const BASLANGIC_ORNEKLERI = [
   'İzmir’de hava nasıl?', 'Final sınavıma geri sayım: 12 Ocak 09:00', 'Alışveriş listesi: süt, ekmek, yumurta',
   'Tokyo ve New York saatleri', 'Dolar ve euro kaç TL', 'Günde 8 bardak su takibi', '50/10 pomodoro',
   'Bu yıl 24 kitap okuma hedefi', 'Günün atasözü'
 ];
 function onerileriCiz() {
   const r = tohumlu(Math.floor(Date.now() / 864e5));
-  const secili = [...ORNEKLER].sort(() => r() - 0.5).slice(0, 4);
+  const secili = [...BASLANGIC_ORNEKLERI].sort(() => r() - 0.5).slice(0, 4);
   $('#oneriler').replaceChildren(...secili.map((o) => el('li', {}, el('button', { type: 'button', sinif: 'oneri', metin: o, onclick: () => { $('#niyet').value = o; sayacGuncelle(); $('#niyet').focus(); } }))));
+  $('#tum-turler').onclick = () => yonlendir({ baslik: 'Neler yapabilirim?', neden: 'Bir türe dokun; örnek istek gönderilir ve önizlemesi gelir. Kendi cümlenle de yazabilirsin.', oneriler: [] });
 }
 
 // ---------- Ayarlar penceresi ----------
@@ -774,6 +819,7 @@ async function baslat() {
     if (e.key === 'Escape') {
       if (S.mesgul) S.iptal?.abort();
       else if (S.oneri) oneriyiReddet();
+      else if (S.yonlendirme) oneriKapat();
       else if (S.duzenlenen) duzenlemeyiBirak();
     }
     if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); g.focus(); }

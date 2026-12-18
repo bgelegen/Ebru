@@ -132,5 +132,99 @@ export const TURLER = {
   }
 };
 
+Object.assign(TURLER, {
+  takvim: {
+    ad: 'Takvim', renk: 'civit', boyut: [4, 4], enAz: [3, 4],
+    tarif: 'Aylık takvim; bugünü gösterir, günlere kısa not düşülür.',
+    alanlar: {
+      notlar: { tip: 'dizi', enFazla: 60, varsayilan: [], oge: { tarih: { tip: 'desen', desen: /^\d{4}-\d{2}-\d{2}$/, zorunlu: true }, metin: metin(60, { zorunlu: true }) } }
+    }
+  },
+  hesap_makinesi: {
+    ad: 'Hesap makinesi', renk: 'civit', boyut: [3, 4], enAz: [2, 4],
+    tarif: 'Dört işlem, yüzde ve parantezli hesap makinesi.',
+    alanlar: {}
+  },
+  zamanlayici: {
+    ad: 'Zamanlayıcı', renk: 'kokboya', boyut: [3, 3], enAz: [2, 2],
+    tarif: 'Geri sayan zamanlayıcı (dakika) ya da ileri sayan kronometre.',
+    alanlar: { kip: { tip: 'secim', secenekler: ['geri', 'ileri'], varsayilan: 'geri' }, dakika: sayi(1, 600, { tam: true, varsayilan: 5 }) }
+  },
+  harcama: {
+    ad: 'Harcamalar', renk: 'toprak', boyut: [3, 4], enAz: [3, 3],
+    tarif: 'Harcama listesi, toplam ve isteğe bağlı aylık bütçe.',
+    alanlar: {
+      butce: sayi(0, 1e9, { varsayilan: 0 }),
+      para: metin(6, { varsayilan: 'TL' }),
+      kalemler: { tip: 'dizi', enFazla: 60, varsayilan: [], oge: { ad: metin(40, { zorunlu: true }), tutar: sayi(0, 1e9, { zorunlu: true }) } }
+    }
+  },
+  sayac: {
+    ad: 'Sayaç', renk: 'gul', boyut: [3, 2], enAz: [2, 2],
+    tarif: 'Dokundukça artan sayaç (kahve, şınav, sayfa…).',
+    alanlar: { ad: metin(40, { zorunlu: true }), adim: sayi(1, 1000, { tam: true, varsayilan: 1 }), hedef: sayi(0, 1e6, { tam: true, varsayilan: 0 }) }
+  },
+  kelime_karti: {
+    ad: 'Kelime kartları', renk: 'lahor', boyut: [3, 3], enAz: [3, 3],
+    tarif: 'Önü ve arkası olan çalışma kartları (kelime, terim, soru-cevap).',
+    alanlar: {
+      kartlar: { tip: 'dizi', enAz: 1, enFazla: 60, zorunlu: true, oge: { on: metin(80, { zorunlu: true }), arka: metin(160, { zorunlu: true }) } }
+    }
+  },
+  karar: {
+    ad: 'Karar ver', renk: 'zerdecal', boyut: [3, 3], enAz: [2, 3],
+    tarif: 'Seçenekler arasından rastgele seçim, zar ya da yazı-tura.',
+    alanlar: {
+      kip: { tip: 'secim', secenekler: ['secim', 'zar', 'yazitura'], varsayilan: 'secim' },
+      secenekler: { tip: 'dizi', enFazla: 12, varsayilan: [], oge: { tip: 'metin', max: 40 } }
+    }
+  },
+  namaz: {
+    ad: 'Namaz vakitleri', renk: 'lahor', boyut: [3, 4], enAz: [3, 3],
+    tarif: 'Bir şehrin günlük namaz vakitleri ve sıradaki vakte kalan süre (Diyanet yöntemi).',
+    alanlar: { sehir: metin(60, { zorunlu: true }), ara: metin(60), ulke: { tip: 'desen', desen: /^[A-Z]{2}$/ } }
+  },
+  deprem: {
+    ad: 'Son depremler', renk: 'kokboya', boyut: [4, 4], enAz: [3, 3],
+    tarif: 'Türkiye ve çevresindeki son depremler (USGS kataloğu).',
+    alanlar: { en_az: sayi(1, 9, { varsayilan: 3 }), adet: sayi(3, 20, { tam: true, varsayilan: 8 }), bolge: { tip: 'secim', secenekler: ['turkiye', 'dunya'], varsayilan: 'turkiye' } }
+  },
+  serbest: {
+    ad: 'Serbest kutu', renk: 'gul', boyut: [4, 4], enAz: [2, 2],
+    tarif: 'Hiçbir türe uymayan bilgi, plan ya da notlar için güvenli yapı taşlarından kurulan kutu.',
+    alanlar: {
+      bloklar: {
+        tip: 'dizi', enAz: 1, enFazla: 14, zorunlu: true,
+        oge: {
+          tip: { tip: 'secim', secenekler: ['baslik', 'paragraf', 'liste', 'numarali', 'yapilacak', 'sayi', 'ilerleme', 'alinti', 'etiketler', 'baglanti', 'ayrac'], zorunlu: true },
+          metin: metin(400),
+          maddeler: { tip: 'dizi', enFazla: 20, oge: { tip: 'metin', max: 120 } },
+          deger: sayi(-1e12, 1e12),
+          hedef: sayi(0, 1e12),
+          birim: metin(16),
+          url: { tip: 'url' }
+        }
+      }
+    }
+  }
+});
+
+// Serbest kutuda blok türüne göre zorunlu alanlar (doğrulayıcı kullanır).
+export const BLOK_KURALI = {
+  baslik: ['metin'], paragraf: ['metin'], alinti: ['metin'], liste: ['maddeler'], numarali: ['maddeler'], yapilacak: ['maddeler'],
+  etiketler: ['maddeler'], sayi: ['deger'], ilerleme: ['deger', 'hedef'], baglanti: ['metin', 'url'], ayrac: []
+};
+
+// "Yapabildiklerim" listesinde ve önerilerde kullanılan örnek istekler.
+export const ORNEKLER = {
+  hava: 'İzmir’de hava nasıl?', saat: 'Tokyo ve New York saatleri', doviz: 'Dolar ve euro kaç TL', geri_sayim: 'Final sınavıma geri sayım: 12 Ocak 09:00',
+  takvim: 'Takvim: 15 Ocak sınav, 20 Ocak doğum günü', liste: 'Alışveriş listesi: süt, ekmek, yumurta', not: 'Not al: toplantı 10:00’da',
+  hesap_makinesi: 'Hesap makinesi', zamanlayici: '10 dakikalık zamanlayıcı', pomodoro: '50/10 pomodoro', harcama: 'Harcamalar: market 450, kira 9000, bütçe 20000',
+  hedef: 'Bu yıl 24 kitap okuma hedefi', aliskanlik: '30 günlük spor alışkanlığı', su: 'Günde 8 bardak su takibi', sayac: 'Kaç kahve içtiğimi say',
+  kelime_karti: 'Kelime kartları: apple = elma, book = kitap', karar: 'Yazı tura at', namaz: 'Ankara namaz vakitleri', deprem: 'Son depremler',
+  ders_programi: 'Ders programı: Pazartesi 09:00 Matematik', grafik: 'Grafik: Pazartesi 3, Salı 5, Çarşamba 2', baglantilar: 'GitHub ve YouTube linklerim',
+  soz: 'Günün atasözü', serbest: 'Satranç açılışları kopya kâğıdı'
+};
+
 export const TUR_ADLARI = Object.keys(TURLER);
 export const SINIR = { niyet: 400, baslik: 50, kutu: 40, sutun: 12, satir: 12 };

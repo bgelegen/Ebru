@@ -7,7 +7,7 @@
   <meta name="description" content="Boş bir tuvalle başla. Ne istediğini yaz ya da söyle; Ebru ona uygun bir kutu önersin, sen saklayıp saklamamaya karar ver.">
   <meta name="theme-color" content="#dfe7e5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1d21" media="(prefers-color-scheme: dark)">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com https://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.frankfurter.dev https://*.vercel.app; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com https://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.frankfurter.dev https://api.aladhan.com https://earthquake.usgs.gov https://*.vercel.app; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232f4a8a'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23dfe7e5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b9800f'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23a8342b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,6 +92,7 @@
         <p class="bos-baslik">Tuvalin boş.</p>
         <p class="bos-metin">Aşağıya ne istediğini yaz; ilk kutun burada belirsin. Birkaç başlangıç:</p>
         <ul class="oneriler" id="oneriler"></ul>
+        <button type="button" class="baglanti-dugme bos-tumu" id="tum-turler">Tüm kutu türlerini gör</button>
       </div>
       <div class="grid-stack" id="izgara" aria-label="Kutular"></div>
     </main>

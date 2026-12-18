@@ -17,6 +17,7 @@ export const YANIT_SEMASI = S('OBJECT', {
   properties: {
     anlasilmadi: S('BOOLEAN'),
     aciklama: S('STRING'),
+    oneriler: S('ARRAY', { items: S('STRING') }),
     tur: S('STRING', { enum: Object.keys(TURLER) }),
     baslik: S('STRING'),
     renk: S('STRING', { enum: RENK_ADLARI }),
@@ -47,11 +48,27 @@ export const YANIT_SEMASI = S('OBJECT', {
         mevcut: S('NUMBER'),
         birim: S('STRING'),
         ogeler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), url: S('STRING') }, required: ['ad', 'url'] }) }),
-        kip: S('STRING', { enum: ['gunluk', 'sabit'] }),
+        kip: S('STRING', { enum: ['gunluk', 'sabit', 'geri', 'ileri', 'secim', 'zar', 'yazitura'] }),
         kaynak: S('STRING'),
         dersler: S('ARRAY', { items: S('OBJECT', { properties: { gun: S('STRING', { enum: GUN_KODLARI }), saat: S('STRING'), ad: S('STRING'), yer: S('STRING') }, required: ['gun', 'saat', 'ad'] }) }),
         grafik_turu: S('STRING', { enum: ['cubuk', 'cizgi'] }),
-        veriler: S('ARRAY', { items: S('OBJECT', { properties: { etiket: S('STRING'), deger: S('NUMBER') }, required: ['etiket', 'deger'] }) })
+        veriler: S('ARRAY', { items: S('OBJECT', { properties: { etiket: S('STRING'), deger: S('NUMBER') }, required: ['etiket', 'deger'] }) }),
+        notlar: S('ARRAY', { items: S('OBJECT', { properties: { tarih: S('STRING'), metin: S('STRING') }, required: ['tarih', 'metin'] }) }),
+        dakika: S('INTEGER'),
+        butce: S('NUMBER'),
+        para: S('STRING'),
+        kalemler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), tutar: S('NUMBER') }, required: ['ad', 'tutar'] }) }),
+        adim: S('INTEGER'),
+        hedef: S('INTEGER'),
+        kartlar: S('ARRAY', { items: S('OBJECT', { properties: { on: S('STRING'), arka: S('STRING') }, required: ['on', 'arka'] }) }),
+        secenekler: S('ARRAY', { items: S('STRING') }),
+        en_az: S('NUMBER'),
+        adet: S('INTEGER'),
+        bolge: S('STRING', { enum: ['turkiye', 'dunya'] }),
+        bloklar: S('ARRAY', { items: S('OBJECT', { properties: {
+          tip: S('STRING', { enum: ['baslik', 'paragraf', 'liste', 'numarali', 'yapilacak', 'sayi', 'ilerleme', 'alinti', 'etiketler', 'baglanti', 'ayrac'] }),
+          metin: S('STRING'), maddeler: S('ARRAY', { items: S('STRING') }), deger: S('NUMBER'), hedef: S('NUMBER'), birim: S('STRING'), url: S('STRING')
+        }, required: ['tip'] }) })
       }
     })
   },
@@ -73,7 +90,11 @@ Kutu türleri (* zorunlu alan):
 ${turlerMetni()}
 
 Kurallar:
-1. İstek hiçbir türe uymuyorsa {"anlasilmadi": true, "aciklama": "<neden, tek cümle Türkçe>"} döndür. Uydurma tür kullanma.
+1. Önce hazır türlerden birini kullan. Hiçbiri uymuyor ama istek bilgi, plan, not, liste ya da özet olarak gösterilebiliyorsa "serbest" türünü kullan ve kutuyu bloklarla kur:
+   baslik/paragraf/alinti (metin), liste/numarali/yapilacak/etiketler (maddeler), sayi (deger, birim, metin=etiket), ilerleme (deger, hedef, metin), baglanti (metin, url https), ayrac.
+   Serbest kutuda gerçek dünyadan güncel veri (fiyat, skor, haber) uydurma; genel bilgi ve kullanıcının verdiği içerikle yetin. En fazla 14 blok, kısa ve işe yarar.
+   İstek oynanabilir oyun, canlı veri, dosya/resim ya da bir kutuyla karşılanamayacak bir şeyse {"anlasilmadi": true, "aciklama": "<neden, tek cümle Türkçe>", "oneriler": ["<yapılabilecek 2-3 kısa Türkçe istek>"]} döndür.
+   Öneriler kullanıcının amacına en yakın, bu kataloğun yapabileceği somut istekler olmalı (ör. "Satranç açılışları kopya kâğıdı"). Uydurma tür kullanma.
 2. Kullanıcının verdiği bilgileri (şehir, tarih, maddeler, sayılar) olduğu gibi koru; olmayan veriyi uydurma.
    Hava ve kur değerlerini sen yazmazsın: kutu bunları kendisi çeker. Grafik verisi yalnızca kullanıcının verdiği sayılardır.
 3. Tarihler ISO 8601 ve kullanıcının saat dilimiyle: "2027-01-12T09:00:00+03:00". Göreli tarihleri (yarın, cuma) verilen "şimdi" anına göre hesapla.

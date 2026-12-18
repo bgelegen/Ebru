@@ -90,7 +90,7 @@ export async function sor(girdi, yol, { fetchImpl = globalThis.fetch, zamanAsimi
   try { ham = JSON.parse(y.metin); } catch { throw new ZekaHatasi('bozuk-json', hataMesaji('bozuk-json'), y.metin.slice(0, 200)); }
   const d = dogrula(ham);
   if (!d.ok) {
-    if (d.kod === 'anlasilmadi') throw new ZekaHatasi('anlasilmadi', d.hatalar[0]);
+    if (d.kod === 'anlasilmadi') { const h = new ZekaHatasi('anlasilmadi', d.hatalar[0]); h.oneriler = d.oneriler; throw h; }
     throw new ZekaHatasi('sema', hataMesaji('sema', d.hatalar.slice(0, 2).join('; ')), d.hatalar);
   }
   return { tanim: d.tanim, katman: 'gemini', model: y.model, sure: Date.now() - t0, kullanim: y.kullanim, maliyet: maliyet(y.kullanim), ham };

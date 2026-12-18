@@ -38,7 +38,7 @@ function seri(baz, karsi) {
 }
 
 // gemini: (govde) => yanıt nesnesi | 'zaman-asimi' | { durum: 500 }
-export async function disariyiSabitle(sayfa, { gemini = null } = {}) {
+export async function disariyiSabitle(sayfa, { gemini = null, an = null } = {}) {
   await sayfa.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: yaziCss }));
   await sayfa.route('https://fonts.gstatic.com/yerel/**', (r) => {
     const ad = r.request().url().split('/').pop();
@@ -58,6 +58,13 @@ export async function disariyiSabitle(sayfa, { gemini = null } = {}) {
     if (u.pathname.includes('..')) return r.fulfill({ json: seri(u.searchParams.get('base'), u.searchParams.get('symbols')) });
     r.fulfill({ json: KUR });
   });
+  await sayfa.route('https://api.aladhan.com/**', (r) => r.fulfill({ json: { code: 200, data: {
+    timings: { Fajr: '06:41', Sunrise: '08:12', Dhuhr: '13:02', Asr: '15:27', Maghrib: '17:42', Isha: '19:07' },
+    date: { hijri: { day: '28', month: { en: 'Jumādá al-ākhirah' }, year: '1448' } }
+  } } }));
+  await sayfa.route('https://earthquake.usgs.gov/**', (r) => r.fulfill({ json: { features: [
+    [4.6, 'Sındırgı, Balıkesir', 3, 11], [3.4, '18 km W of Malatya', 52, 7], [3.1, 'Aegean Sea', 140, 12], [5.1, 'Eastern Mediterranean Sea', 600, 33], [3.0, 'Kahramanmaraş', 1200, 9]
+  ].map(([mag, place, dk, derin]) => ({ properties: { mag, place, time: (an ? an.getTime() : Date.now()) - dk * 6e4 }, geometry: { coordinates: [28, 39, derin] } })) } }));
   await sayfa.route('https://generativelanguage.googleapis.com/**', async (r) => {
     if (!gemini) return r.fulfill({ status: 500, json: {} });
     const govde = JSON.parse(r.request().postData() ?? '{}');

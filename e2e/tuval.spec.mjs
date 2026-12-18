@@ -197,6 +197,69 @@ test('Kutu tanımı (JSON) varsayılan olarak gizli, ayarlardan açılır', asyn
   await expect(page.locator('#tanim-json')).toContainText('"gorunum": "murekkep"');
 });
 
+test('Yeni hazır türler: çizilir ve çalışır', async ({ page }) => {
+  await girisYap(page, 'Türler');
+  for (const n of ['Hesap makinesi', 'Zar at', 'pizza mı makarna mı döner mi', 'Kaç kahve içtiğimi say', 'Harcamalar: market 450, bütçe 1000',
+    'Ankara namaz vakitleri', 'Son depremler', 'Takvim: 20 Aralık doğum günü', 'Kelime kartları: apple = elma, book = kitap', '10 dakikalık zamanlayıcı']) await sakla(page, n);
+  await expect(page.locator('#izgara .kutu')).toHaveCount(10);
+  await expect(page.locator('#izgara .k-hata')).toHaveCount(0);
+
+  for (const t of ['7', '×', '6']) await page.locator('.k-hesap-tus', { hasText: t }).first().click();
+  await page.locator('.k-hesap-tus.esit').click();
+  await expect(page.locator('.k-hesap-ekran')).toHaveText('42');
+
+  await page.getByRole('button', { name: 'Bir tane daha' }).click();
+  await expect(kutu(page, 'Kahve').locator('.k-buyuk-sayi')).toHaveText('1');
+
+  await page.locator('.k-harcamalar ~ .k-madde-girdi').fill('kahve 85');
+  await page.locator('.k-harcamalar ~ .k-madde-girdi').press('Enter');
+  await expect(kutu(page, 'Harcamalar').locator('.k-buyuk-sayi')).toHaveText('535');
+
+  await expect(kutu(page, 'Ankara namaz vakitleri')).toContainText('İmsak');
+  await expect(kutu(page, 'Son depremler')).toContainText('4,6');
+  await expect(kutu(page, 'Takvim')).toContainText('Aralık 2026');
+
+  const kart = page.locator('.k-kart');
+  await expect(kart).toContainText('apple');
+  await kart.click();
+  await expect(kart).toContainText('elma');
+
+  await page.getByRole('button', { name: 'Benim yerime seç' }).click();
+  await expect(kutu(page, 'Karar ver').locator('.k-karar-sonuc.kesin')).toHaveText(/Pizza|Makarna|Döner/);
+  await page.getByRole('button', { name: 'Zar at' }).click();
+  await expect(kutu(page, 'Zar').locator('.k-karar-sonuc.kesin')).toHaveText(/^[⚀-⚅] [1-6]$/);
+
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expect(kutu(page, 'Kahve').locator('.k-buyuk-sayi')).toHaveText('1');
+  await expect(kutu(page, 'Harcamalar')).toContainText('kahve85 TL');
+});
+
+test('Yönlendirme: tanınmayan istekte çalışan öneriler ve tüm türler', async ({ page }) => {
+  await girisYap(page, 'Yönlendirme');
+  await page.fill('#niyet', 'satranç oynamak istiyorum');
+  await page.press('#niyet', 'Enter');
+  const panel = page.locator('#onizleme.yonlendirme');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('Bunu bir kutuya çeviremedim.');
+  await expect(panel.locator('.oneri')).toHaveCount(3);
+  await panel.locator('.katalog summary').click();
+  await expect(panel.locator('.katalog-oge')).toHaveCount(24);
+  await panel.locator('.oneri', { hasText: 'Zar at' }).click();
+  await expect(page.locator('.karar-soru')).toContainText('Saklayayım mı?');
+  await page.click('#evet');
+  await expect(kutu(page, 'Zar')).toBeVisible();
+});
+
+test('Boş tuvalden tüm türler listesi açılır', async ({ page }) => {
+  await girisYap(page, 'Katalog');
+  await page.click('#tum-turler');
+  await expect(page.locator('#onizleme.yonlendirme')).toContainText('Neler yapabilirim?');
+  await page.locator('.katalog-oge', { hasText: 'Hesap makinesi' }).click();
+  await page.click('#evet');
+  await expect(kutu(page, 'Hesap makinesi')).toBeVisible();
+});
+
 test('Kutu içi etkileşim kalıcıdır (liste işaretleme, su sayacı)', async ({ page }) => {
   await girisYap(page, 'Etkileşim');
   await sakla(page, 'Yapılacaklar: rapor yaz, spora git');
@@ -224,8 +287,8 @@ test('Z9: kural katmanı çözemez ve yapay zekâ bağlı değilse anlamlı hata
   await girisYap(page, 'Anahtarsız');
   await page.fill('#niyet', 'bana bir şiir yaz');
   await page.press('#niyet', 'Enter');
-  await expect(page.locator('#istek-durum')).toContainText('yapay zekâ bağlantısı kurulu değil');
-  await expect(page.locator('#onizleme')).toBeHidden();
+  await expect(page.locator('#onizleme.yonlendirme')).toContainText('Yapay zekâ bağlı olmadığı için');
+  await expect(page.locator('.onizleme-kart')).toHaveCount(0);
 });
 
 test('Z9: giriş denetimi uzun ve enjeksiyon isteklerini reddeder', async ({ page }) => {
@@ -274,6 +337,48 @@ test.describe('Yapay zekâ katmanı (Gemini taklidi)', () => {
     await page.click('#evet');
     await expect(kutu(page, 'Ege havası')).toBeVisible();
     expect(await page.evaluate(() => window.ebru.durum()[0].ayar.tahmin_gun)).toBe(7);
+  });
+
+  test('serbest kutu: güvenli bloklarla çizilir, HTML metin kalır', async ({ page }) => {
+    let dialog = false;
+    page.on('dialog', (d) => { dialog = true; d.dismiss(); });
+    await disariyiSabitle(page, {
+      gemini: () => ({ anlasilmadi: false, aciklama: 'Hazır tür yok; serbest kutu kuruldu.', tur: 'serbest', baslik: 'Satranç açılışları', renk: 'gul', w: 4, h: 5, ayar: { bloklar: [
+        { tip: 'baslik', metin: 'İtalyan oyunu' }, { tip: 'numarali', maddeler: ['1. e4 e5', '2. Af3 Ac6', '3. Fc4'] },
+        { tip: 'paragraf', metin: '<img src=x onerror=alert(1)> merkez kontrolü' }, { tip: 'etiketler', maddeler: ['açık oyun', 'başlangıç'] },
+        { tip: 'ilerleme', metin: 'Ezber', deger: 2, hedef: 5 }, { tip: 'baglanti', metin: 'Lichess', url: 'https://lichess.org' }
+      ] } })
+    });
+    await anahtarla(page);
+    await girisYap(page, 'Serbest');
+    await iste(page, 'Satranç açılışları kopya kâğıdı');
+    await page.click('#evet');
+    const k = kutu(page, 'Satranç açılışları');
+    await expect(k.locator('ol li')).toHaveCount(3);
+    await expect(k.locator('.k-s-paragraf')).toContainText('<img src=x onerror=alert(1)>');
+    await expect(k.locator('img')).toHaveCount(0);
+    await expect(k.locator('a')).toHaveAttribute('href', 'https://lichess.org/');
+    expect(dialog).toBe(false);
+  });
+
+  test('serbest kutuda eksik blok alanı reddedilir', async ({ page }) => {
+    await disariyiSabitle(page, { gemini: () => ({ anlasilmadi: false, aciklama: '', tur: 'serbest', ayar: { bloklar: [{ tip: 'baglanti', metin: 'x' }] } }) });
+    await anahtarla(page);
+    await girisYap(page, 'SerbestRed');
+    await page.fill('#niyet', 'bir şeyler yap');
+    await page.press('#niyet', 'Enter');
+    await expect(page.locator('#istek-durum')).toContainText('şemaya uymadı');
+  });
+
+  test('model reddederse kendi önerileri yönlendirmede görünür', async ({ page }) => {
+    await disariyiSabitle(page, { gemini: () => ({ anlasilmadi: true, aciklama: 'Oynanabilir oyun bir kutu değil.', oneriler: ['Satranç açılışları kopya kâğıdı', 'Zar at'] }) });
+    await anahtarla(page);
+    await girisYap(page, 'ModelÖneri');
+    await page.fill('#niyet', 'satranç oynamak istiyorum');
+    await page.press('#niyet', 'Enter');
+    const panel = page.locator('#onizleme.yonlendirme');
+    await expect(panel).toContainText('Oynanabilir oyun bir kutu değil.');
+    await expect(panel.locator('.oneri').first()).toHaveText('Satranç açılışları kopya kâğıdı');
   });
 
   test('şemaya uymayan çıktı reddedilir', async ({ page }) => {

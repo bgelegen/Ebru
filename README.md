@@ -54,7 +54,11 @@ flowchart LR
   C -- belirsiz ya da kısmi --> D[Katman 2<br/>Gemini, JSON şeması<br/>sıcaklık 0, sabit model]
   D --> V
   D -. kısmi kural sonucu .-> V
-  V -- geçerli --> P[Önizleme:<br/>Saklayayım mı?]
+  D -- hazır tür yok --> F[Serbest kutu<br/>güvenli yapı taşları]
+  F --> V
+  D -- kutu olamaz --> Y[Yönlendirme:<br/>çalışan öneriler + tüm türler]
+  C -- belirsiz, yapay zekâ yok --> Y
+  V -- geçerli --> P[Önizleme:<br/>3 seçenek, Saklayayım mı?]
   V -- geçersiz --> R
   P -- Evet --> T[(Tuval<br/>Firestore + cihaz)]
   P -- Hayır --> X[Atılır]
@@ -80,6 +84,22 @@ milisaniyeler içinde çözer:
 **Karar izi.** Her önizlemenin üstünde kararı hangi katmanın verdiği, ne kadar sürdüğü ve yapay zekâ
 kullanıldıysa token sayısı ile tahmini maliyet yazar. “Kutu tanımı (JSON)” açılınca tanımın kendisi görünür.
 
+## Hiçbir türe uymayan istekler: serbest kutu ve yönlendirme
+
+Bir istek sırayla üç basamaktan geçer; böylece “yapamam” cevabı nadir olur ve çıktığında da kullanıcıyı çıkmazda bırakmaz.
+
+1. **Hazır tür:** 23 türden biri uyuyorsa o kullanılır (kural katmanı ya da Gemini).
+2. **Serbest kutu:** Hiçbir tür uymuyor ama istek bilgi, plan, liste ya da not olarak gösterilebiliyorsa, Gemini kutuyu güvenli yapı taşlarından kurar. Örnekler: “Satranç açılışları kopya kâğıdı”, “Haftalık yemek planı”.
+   - Yapı taşları: başlık, paragraf, madde listesi, numaralı liste, yapılacaklar, etiketler, sayı, ilerleme çubuğu, alıntı, bağlantı, ayraç.
+   - Model yine yalnızca JSON üretir; her parçayı uygulamanın kendi bileşenleri çizer, metin `textContent` ile basılır.
+   - Her blok türünün zorunlu alanları doğrulayıcıda tanımlıdır ([js/katalog.js](js/katalog.js) `BLOK_KURALI`). Eksik alanlı blok, kutunun tamamını reddettirir.
+3. **Yönlendirme:** İstek bir kutuyla karşılanamıyorsa (oynanabilir oyun, canlı borsa verisi) ya da yapay zekâ bağlı değilse boş bir ret yerine bir panel açılır:
+   - nedenini anlatan bir cümle;
+   - tıklayınca doğrudan önizlemesi gelen, en yakın 2–3 öneri: modelin önerdikleri ve konuya göre yerel eşleşmeler (oyun → zar, yazı-tura, satranç kopya kâğıdı);
+   - “Yapabildiklerim” listesi: 24 türün her biri, örnek bir istekle.
+
+   Yapay zekâ bağlı değilken yalnızca kural katmanının gerçekten çözebildiği öneriler gösterilir; her öneri gösterilmeden önce kural katmanından geçirilir. Boş tuvaldeki **Tüm kutu türlerini gör** bağlantısı da aynı listeyi açar.
+
 ## Tasarım seçenekleri
 
 Her yeni öneri yan yana üç seçenekle gelir; fareyle, ok tuşlarıyla ya da `1`, `2`, `3` ile seçilir. Seçenekler yapay zekâya yeniden sorulmadan, tek tanımdan kurallarla türetilir ([js/secenekler.js](js/secenekler.js)), yani **üç seçenek bir sorgu maliyetindedir**.
@@ -95,24 +115,34 @@ Her yeni öneri yan yana üç seçenekle gelir; fareyle, ok tuşlarıyla ya da `
 
 Önizlemedeki tek satırlık karar izi (hangi katman, kaç ms, kaç token) her zaman görünür. Yapay zekânın ürettiği ham JSON tanımı ise varsayılan olarak gizlidir; **Ayarlar > Teknik ayrıntıları göster** ile açılır.
 
-## Kutu kataloğu (14 tür)
+## Kutu kataloğu (23 hazır tür + serbest kutu)
 
-| Tür | Örnek istek | Veri |
+| Tür | Örnek istek | Veri / davranış |
 |---|---|---|
 | Hava durumu | “Trabzon için haftalık hava” | Open-Meteo (anahtarsız) |
 | Döviz | “100 euro kaç dolar” | Avrupa Merkez Bankası / Frankfurter; 30 günlük eğilim çizgisi |
 | Dünya saatleri | “Tokyo ve New York saatleri” | Yerel `Intl`; gece/gündüz ve saat farkı |
+| Namaz vakitleri | “İzmir namaz vakitleri” | Aladhan, Diyanet yöntemi; sıradaki vakte kalan süre |
+| Son depremler | “4 ve üzeri dünyadaki depremler” | USGS deprem kataloğu; Türkiye ya da dünya |
+| Takvim | “Takvim: 15 Ocak sınav, 20 Ocak doğum günü” | Ay görünümü, günlere not, yaklaşan not |
 | Geri sayım | “Annemin doğum gününe geri sayım 4 mart” | İlerleme çubuğu |
 | Yapılacaklar | “Alışveriş listesi: süt, ekmek, yumurta” | İşaretlenir, madde eklenir |
 | Not | “not al: yarın 10’da toplantı” | Kutunun içine yazılır |
+| Hesap makinesi | “Hesap makinesi” | Dört işlem, yüzde, parantez; klavyeyle de çalışır, `eval` kullanmaz |
+| Zamanlayıcı / kronometre | “10 dakikalık zamanlayıcı”, “kronometre” | Süre dolunca ses |
+| Odak zamanlayıcı | “50/10 pomodoro” | Biten oturumlar sayılır |
+| Harcamalar | “Harcamalar: market 450, kira 9000, bütçe 20000” | Toplam, bütçe çubuğu, “kahve 85” yazarak ekleme |
+| Hedef | “5000 TL biriktirme hedefi, 1200 TL biriktirdim” | Artırılıp azaltılır |
 | Alışkanlık zinciri | “30 günlük kitap okuma alışkanlığı” | Günler işaretlenir, seri sayılır |
 | Su takibi | “günde 8 bardak su takibi” | Her gün sıfırlanır |
-| Odak zamanlayıcı | “50/10 pomodoro” | Biten oturumlar sayılır |
-| Hedef | “5000 TL biriktirme hedefi, 1200 TL biriktirdim” | Artırılıp azaltılır |
+| Sayaç | “Kaç kahve içtiğimi say” | Dokundukça artar, isteğe bağlı hedef |
+| Kelime kartları | “Kelime kartları: apple = elma, book = kitap” | Çevrilen kartlar, karıştırma |
+| Karar ver | “pizza mı makarna mı döner mi”, “zar at”, “yazı tura” | Rastgele seçim (`crypto.getRandomValues`) |
 | Bağlantılar | “GitHub, YouTube ve Kaggle linklerim” | Yalnızca https adresler |
 | Günün atasözü | “günün atasözü” | 58 atasözü, her gün biri |
 | Ders programı | “Pazartesi 09:00 Matematik, Salı 13:30 Fizik” | Bugün ve sıradaki ders vurgulanır |
 | Grafik | “Haftalık çalışma grafiği: Pazartesi 3, Salı 5…” | Çubuk ya da çizgi; tablo görünümü ve ipucu |
+| Serbest kutu | “Satranç açılışları kopya kâğıdı” | Yalnızca yapay zekâyla; güvenli yapı taşları |
 
 ## Güvenlik
 
@@ -152,7 +182,8 @@ js/app.js             akış: giriş, tuval, önizleme, kayıt
 js/niyet.js           katman 0 ve 1: denetim + Türkçe kural çözücü
 js/metin.js           Türkçe metin, sayı ve tarih okuma
 js/sehirler.js        81 il, dünya şehirleri, para birimleri
-js/katalog.js         14 kutu türünün alanları ve sınırları (tek kaynak)
+js/katalog.js         24 kutu türünün alanları, sınırları ve örnek istekleri (tek kaynak)
+js/hesap.js           hesap makinesinin güvenli ifade çözücüsü
 js/sema.js            doğrulayıcı
 js/istem.js           Gemini istemi ve yanıt şeması
 js/zeka.js            yapay zekâ çağrısı, zaman aşımı, hata eşleme
@@ -210,13 +241,13 @@ GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
 
 | Takım | Sonuç | Kapsam |
 |---|---|---|
-| Birim (`node:test`) | **103 / 103 geçti** (0,7 s; GitHub Actions’ta da) | Altın setin 28 niyeti ve uç durumlar; 24 kutu için tasarım seçeneklerinin veri koruması; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
-| Uçtan uca (Playwright) | **20 / 20 geçti** (1 dk) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi; tasarım seçeneğinin klavye ve tıklamayla seçilip kaydedilmesi; JSON görünürlüğü ayarı |
+| Birim (`node:test`) | **128 / 128 geçti** (0,9 s; GitHub Actions’ta da) | Altın setin 42 niyeti ve uç durumlar; 35 kutu için tasarım seçeneklerinin veri koruması; hesap makinesi çözücüsü; serbest kutu blok kuralları; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
+| Uçtan uca (Playwright) | **26 / 26 geçti** (1,5 dk) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi; tasarım seçeneğinin klavye ve tıklamayla seçilip kaydedilmesi; JSON görünürlüğü ayarı; yeni 10 türün çizimi ve etkileşimi; serbest kutu (güvenli çizim, eksik blok reddi); yönlendirme paneli ve model önerileri |
 | Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
 | Yapay zekâ ölçümü (Gemini) | **Tür 26 / 26, tam eşleşme 18 / 26, belirlenimcilik 26 / 26** | Altın setin 26 niyeti kural katmanı atlanarak doğrudan Gemini’ye gönderildi, her biri iki kez. Ayrıntı aşağıda. |
 
-[tests/golden.json](tests/golden.json), niyetleri ve beklenen kutu tanımlarını içerir: 24 kutu, 2 “belirsiz”
-ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
+[tests/golden.json](tests/golden.json), niyetleri ve beklenen kutu tanımlarını içerir: 35 kutu, 5 “belirsiz”
+(yapay zekâya kalan; serbest kutu ya da ret beklenir) ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
 
 Uçtan uca testlerde hava, kur ve Gemini yanıtları [e2e/yardimci.mjs](e2e/yardimci.mjs) içindeki sabit
 örneklerden gelir; ekran görüntülerindeki hava ve kur değerleri de bu yüzden örnek veridir. Canlı sitede
@@ -270,6 +301,10 @@ Kalan farklar çoğunlukla biçimsel (başlıkta büyük harf, notun sonuna nokt
   Gemini API’nin ücretsiz katmanında bu tutar ödenmez. Uygulama her yapay zekâ çağrısında gerçek token sayısını ve tahmini maliyeti karar izinde gösterir.
 
 ## Ekran görüntüleri
+
+| Yeni hazır türler | Yönlendirme: öneriler ve “Yapabildiklerim” |
+|---|---|
+| ![Yeni türler](docs/yeni-turler.png) | ![Yönlendirme](docs/yonlendirme.png) |
 
 | Boş tuval | Önizleme: üç tasarım seçeneği ve “Saklayayım mı?” |
 |---|---|

@@ -1,10 +1,14 @@
 // Kutu çizicileri. Her tür, doğrulanmış tanımı alır ve DOM'u yalnızca createElement/textContent
 // ile kurar: yapay zekâdan ya da kullanıcıdan gelen hiçbir metin HTML olarak yorumlanmaz.
 import { ikon } from './ikonlar.js';
-import { havaGetir, kurGetir, kurSerisi, havaKodu } from './veri.js';
+import { havaGetir, kurGetir, kurSerisi, havaKodu, namazGetir, depremGetir } from './veri.js';
+import { hesapla } from './hesap.js';
 import { PARALAR } from './sehirler.js';
 import { gununSozu } from './atasozleri.js';
 import { AY_ADLARI, GUN_ADLARI, gunAnahtari } from './metin.js';
+
+const rastgele = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const gecenSure = (ms) => { const d = Math.max(0, Math.round(ms / 6e4)); if (d < 1) return 'az önce'; if (d < 60) return `${d} dk önce`; const sa = Math.round(d / 60); if (sa < 48) return `${sa} sa önce`; return `${Math.round(sa / 24)} gün önce`; };
 import { GUN_KODLARI } from './katalog.js';
 
 // ---------- küçük DOM yardımcısı ----------
@@ -396,6 +400,289 @@ const CIZICI = {
   }
 };
 
+Object.assign(CIZICI, {
+  takvim(govde, k, b) {
+    const bugun = new Date();
+    let ay = new Date(bugun.getFullYear(), bugun.getMonth(), 1);
+    let secili = gunAnahtari(bugun);
+    const notlar = k.ayar.notlar;
+    const baslik = el('span', { sinif: 'k-takvim-ay' });
+    const izgara = el('div', { sinif: 'k-takvim-izgara', role: 'grid' });
+    const notAlani = el('div', { sinif: 'k-takvim-not' });
+    const ciz = () => {
+      baslik.textContent = `${AY_ADLARI[ay.getMonth()]} ${ay.getFullYear()}`;
+      const ilkGun = (ay.getDay() + 6) % 7;
+      const gunSayisi = new Date(ay.getFullYear(), ay.getMonth() + 1, 0).getDate();
+      const hucreler = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((g) => el('span', { sinif: 'k-takvim-gunadi', metin: g }));
+      for (let i = 0; i < ilkGun; i++) hucreler.push(el('span'));
+      for (let g = 1; g <= gunSayisi; g++) {
+        const d = new Date(ay.getFullYear(), ay.getMonth(), g);
+        const a = gunAnahtari(d);
+        const not = notlar.filter((n) => n.tarih === a);
+        hucreler.push(el('button', {
+          type: 'button', sinif: `k-takvim-gun${a === gunAnahtari(bugun) ? ' bugun' : ''}${not.length ? ' notlu' : ''}${a === secili ? ' secili' : ''}`,
+          'aria-label': `${g} ${AY_ADLARI[ay.getMonth()]}${not.length ? `, ${not.map((n) => n.metin).join(', ')}` : ''}`, tabindex: b.onizleme ? '-1' : null,
+          metin: String(g), onclick: () => { secili = a; ciz(); }
+        }));
+      }
+      izgara.replaceChildren(...hucreler);
+      const o = notlar.filter((n) => n.tarih === secili);
+      const [y, m, g] = secili.split('-').map(Number);
+      const yaklasan = notlar.filter((n) => n.tarih >= gunAnahtari(bugun)).sort((p, q) => p.tarih.localeCompare(q.tarih))[0];
+      yenile(notAlani,
+        el('p', { sinif: 'k-kaynak', metin: o.length ? `${g} ${AY_ADLARI[m - 1]}: ${o.map((n) => n.metin).join(' · ')}` : yaklasan ? `Yaklaşan: ${Number(yaklasan.tarih.slice(8))} ${AY_ADLARI[Number(yaklasan.tarih.slice(5, 7)) - 1]} · ${yaklasan.metin}` : 'Bir güne not eklemek için kutuyu geliştir: “15 Ocak sınav ekle”.' }),
+        b.onizleme ? null : (() => {
+          const girdi = el('input', { type: 'text', sinif: 'k-madde-girdi', maxlength: '60', placeholder: `${g} ${AY_ADLARI[m - 1]} için not ekle`, 'aria-label': 'Seçili güne not' });
+          girdi.addEventListener('keydown', (e) => { if (e.key === 'Enter' && girdi.value.trim()) b.degisti({ ayar: { ...k.ayar, notlar: [...notlar, { tarih: secili, metin: girdi.value.trim() }].slice(-60) } }); });
+          return girdi;
+        })());
+    };
+    const gec = (n) => { ay = new Date(ay.getFullYear(), ay.getMonth() + n, 1); ciz(); };
+    ekle(govde, el('div', { sinif: 'k-takvim-ust' },
+      el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'aria-label': 'Önceki ay', onclick: () => gec(-1), metin: '‹' }),
+      baslik,
+      el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'aria-label': 'Sonraki ay', onclick: () => gec(1), metin: '›' })),
+    izgara, notAlani);
+    ciz();
+  },
+
+  hesap_makinesi(govde, k, b) {
+    let ifade = '';
+    let sonuc = '';
+    const ekran = el('output', { sinif: 'k-hesap-ekran', 'aria-live': 'polite' });
+    const ust = el('span', { sinif: 'k-hesap-ifade' });
+    const ciz = () => { ust.textContent = ifade || ' '; ekran.textContent = sonuc !== '' ? sonuc : (ifade ? '' : '0'); };
+    const bas = (t) => {
+      if (t === 'C') { ifade = ''; sonuc = ''; }
+      else if (t === '⌫') { ifade = ifade.slice(0, -1); }
+      else if (t === '=') {
+        try { sonuc = sayi(hesapla(ifade), 10); } catch (e) { sonuc = e.message === 'sifir' ? 'Sıfıra bölünmez' : 'Hatalı ifade'; }
+        return ciz();
+      } else { if (sonuc !== '' && /[0-9.,(]/.test(t) && !/[+\-×÷%]$/.test(ifade)) ifade = ''; ifade = (ifade + t).slice(0, 60); }
+      sonuc = '';
+      ciz();
+    };
+    const tuslar = ['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '%', '='];
+    const tablo = el('div', { sinif: 'k-hesap-tuslar' }, tuslar.map((t) => el('button', {
+      type: 'button', sinif: `k-hesap-tus${/[÷×−+=]/.test(t) ? ' islem' : ''}${t === '=' ? ' esit' : ''}`, disabled: b.onizleme, metin: t, 'aria-label': { '÷': 'böl', '×': 'çarp', '−': 'eksi', '+': 'artı', '=': 'eşittir', C: 'temizle', '%': 'yüzde' }[t] ?? null,
+      onclick: () => bas(t === '−' ? '−' : t)
+    })));
+    const kap = el('div', { sinif: 'k-hesap', tabindex: b.onizleme ? null : '0', 'aria-label': 'Hesap makinesi; klavyeden de yazabilirsin' }, el('div', { sinif: 'k-hesap-gosterge' }, ust, ekran), tablo);
+    kap.addEventListener('keydown', (e) => {
+      const harita = { '*': '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', '.': ',' };
+      const t = harita[e.key] ?? (/^[0-9+%(),=]$/.test(e.key) ? e.key : null);
+      if (t) { e.preventDefault(); e.stopPropagation(); bas(t); }
+    });
+    ekle(govde, kap);
+    ciz();
+  },
+
+  zamanlayici(govde, k, b) {
+    const durum = ZAMANLAYICI.get(b.kimlik) ?? { bitis: null, baslangic: null, birikim: 0, kalan: k.ayar.dakika * 6e4 };
+    ZAMANLAYICI.set(b.kimlik, durum);
+    const ileri = k.ayar.kip === 'ileri';
+    const zaman = el('span', { sinif: 'k-pomo-zaman k-zaman-buyuk', role: 'timer' });
+    const durumYazi = el('span', { sinif: 'k-pomo-kip' });
+    const oynat = el('button', { type: 'button', sinif: 'dugme dugme-kucuk dugme-renkli', disabled: b.onizleme });
+    const sifir = el('button', { type: 'button', sinif: 'dugme dugme-kucuk', 'aria-label': 'Sıfırla', disabled: b.onizleme }, ikon('sifirla', { boyut: 16 }));
+    const calisiyor = () => (ileri ? durum.baslangic !== null : durum.bitis !== null);
+    const deger = () => ileri ? durum.birikim + (durum.baslangic ? Date.now() - durum.baslangic : 0) : (durum.bitis ? Math.max(0, durum.bitis - Date.now()) : durum.kalan);
+    const yaz = (ms) => { const s = Math.floor(ms / 1000); const sa = Math.floor(s / 3600); return `${sa ? `${sa}:` : ''}${ikiHane(Math.floor((s % 3600) / 60))}:${ikiHane(s % 60)}`; };
+    const ciz = () => {
+      const m = deger();
+      zaman.textContent = yaz(m);
+      oynat.replaceChildren(ikon(calisiyor() ? 'durdur' : 'oynat', { boyut: 16 }), calisiyor() ? 'Duraklat' : 'Başlat');
+      durumYazi.textContent = ileri ? (calisiyor() ? 'Sayıyor' : 'Kronometre') : m === 0 ? 'Süre doldu' : calisiyor() ? 'Geri sayıyor' : 'Hazır';
+      if (!ileri && durum.bitis && m === 0) { durum.bitis = null; durum.kalan = 0; cin(); ciz(); }
+    };
+    oynat.addEventListener('click', () => {
+      if (ileri) { if (durum.baslangic) { durum.birikim += Date.now() - durum.baslangic; durum.baslangic = null; } else durum.baslangic = Date.now(); }
+      else if (durum.bitis) { durum.kalan = deger(); durum.bitis = null; }
+      else { if (durum.kalan === 0) durum.kalan = k.ayar.dakika * 6e4; durum.bitis = Date.now() + durum.kalan; }
+      ciz();
+    });
+    sifir.addEventListener('click', () => { Object.assign(durum, { bitis: null, baslangic: null, birikim: 0, kalan: k.ayar.dakika * 6e4 }); ciz(); });
+    ekle(govde, el('div', { sinif: 'k-zaman' }, zaman, durumYazi), el('div', { sinif: 'k-dugmeler' }, oynat, sifir));
+    ciz();
+    const z = setInterval(ciz, 250);
+    return () => clearInterval(z);
+  },
+
+  harcama(govde, k, b) {
+    const { kalemler, butce, para } = k.ayar;
+    const toplam = kalemler.reduce((a, x) => a + x.tutar, 0);
+    const p = (n) => `${sayi(n, 2)} ${para}`;
+    const guncelle = (yeni) => b.degisti({ ayar: { ...k.ayar, kalemler: yeni } });
+    const oran = butce ? Math.min(1, toplam / butce) : 0;
+    ekle(govde,
+      el('p', { sinif: 'k-sayac' }, el('span', { sinif: 'k-buyuk-sayi k-orta-sayi', metin: sayi(toplam, 2) }), el('span', { sinif: 'k-birim', metin: butce ? ` ${para} / ${sayi(butce, 2)} bütçe` : ` ${para} toplam` })),
+      butce ? el('div', { sinif: `k-ilerleme${toplam > butce ? ' asildi' : ''}`, role: 'progressbar', 'aria-label': 'Bütçe kullanımı', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(oran * 100)) }, el('span', { stil: { width: `${oran * 100}%` } })) : null,
+      butce ? el('p', { sinif: 'k-kaynak', metin: toplam > butce ? `Bütçe ${p(toplam - butce)} aşıldı` : `${p(butce - toplam)} kaldı` }) : null,
+      el('ul', { sinif: 'k-liste k-harcamalar' }, [...kalemler].map((x, i) => [x, i]).reverse().map(([x, i]) => el('li', {},
+        el('span', { sinif: 'k-harcama-ad', metin: x.ad }), el('span', { sinif: 'k-harcama-tutar', metin: p(x.tutar) }),
+        b.onizleme ? null : el('button', { type: 'button', sinif: 'k-madde-sil', 'aria-label': `${x.ad} harcamasını sil`, onclick: () => guncelle(kalemler.filter((_, j) => j !== i)) }, ikon('kapat', { boyut: 14 }))))),
+      b.onizleme ? null : (() => {
+        const girdi = el('input', { type: 'text', sinif: 'k-madde-girdi', maxlength: '60', placeholder: 'Ör. “kahve 85” yazıp Enter’a bas', 'aria-label': 'Yeni harcama' });
+        girdi.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          const m = girdi.value.trim().match(/^(.*?)\s*(\d+(?:[.,]\d+)?)\s*(?:tl|₺|\$|€)?$/i);
+          if (m && m[1]) guncelle([...kalemler, { ad: m[1].slice(0, 40), tutar: Number(m[2].replace(',', '.')) }].slice(-60));
+          else girdi.setCustomValidity('Ad ve tutar yaz: “kahve 85”'), girdi.reportValidity(), girdi.setCustomValidity('');
+        });
+        return girdi;
+      })());
+  },
+
+  sayac(govde, k, b) {
+    const n = Number(k.durum?.sayi ?? 0);
+    const { adim, hedef } = k.ayar;
+    const ayarla = (v) => b.degisti({ durum: { ...k.durum, sayi: Math.max(0, v) } });
+    ekle(govde,
+      el('p', { sinif: 'k-sayac' }, el('span', { sinif: 'k-buyuk-sayi', metin: sayi(n) }), el('span', { sinif: 'k-birim', metin: hedef ? ` / ${sayi(hedef)}` : '' })),
+      hedef ? el('div', { sinif: 'k-ilerleme', role: 'progressbar', 'aria-label': k.ayar.ad, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(Math.min(1, n / hedef) * 100)) }, el('span', { stil: { width: `${Math.min(1, n / hedef) * 100}%` } })) : null,
+      b.onizleme ? null : el('div', { sinif: 'k-dugmeler' },
+        el('button', { type: 'button', sinif: 'dugme dugme-kucuk', 'aria-label': `${adim} azalt`, disabled: n === 0, onclick: () => ayarla(n - adim) }, ikon('eksi', { boyut: 16 })),
+        el('button', { type: 'button', sinif: 'dugme dugme-kucuk dugme-renkli', onclick: () => ayarla(n + adim) }, ikon('arti', { boyut: 16 }), adim > 1 ? `${adim}` : 'Bir tane daha'),
+        n ? el('button', { type: 'button', sinif: 'dugme dugme-kucuk', 'aria-label': 'Sıfırla', onclick: () => ayarla(0) }, ikon('sifirla', { boyut: 16 })) : null));
+  },
+
+  kelime_karti(govde, k, b) {
+    const kartlar = k.ayar.kartlar;
+    let sira = Math.min(k.durum?.sira ?? 0, kartlar.length - 1);
+    let arka = false;
+    const kart = el('button', { type: 'button', sinif: 'k-kart', 'aria-live': 'polite', disabled: b.onizleme });
+    const sayac = el('span', { sinif: 'k-kaynak' });
+    const ciz = () => {
+      const x = kartlar[sira];
+      kart.classList.toggle('arka', arka);
+      yenile(kart, el('span', { sinif: 'k-kart-yuz', metin: arka ? x.arka : x.on }), el('small', { metin: arka ? 'Anlamı · çevirmek için dokun' : 'Çevirmek için dokun' }));
+      kart.setAttribute('aria-label', `${sira + 1}. kart: ${arka ? x.arka : x.on}. Çevirmek için tıkla.`);
+      sayac.textContent = `${sira + 1} / ${kartlar.length}`;
+    };
+    const git = (n) => { sira = (sira + n + kartlar.length) % kartlar.length; arka = false; ciz(); if (!b.onizleme) b.sessiz?.({ durum: { ...k.durum, sira } }); };
+    kart.addEventListener('click', () => { arka = !arka; ciz(); });
+    ekle(govde, kart, el('div', { sinif: 'k-grafik-alt' },
+      el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'aria-label': 'Önceki kart', disabled: b.onizleme, onclick: () => git(-1), metin: '‹' }),
+      sayac,
+      el('button', { type: 'button', sinif: 'dugme dugme-kucuk', disabled: b.onizleme, onclick: () => { sira = rastgele(kartlar.length); arka = false; ciz(); } }, 'Karıştır'),
+      el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'aria-label': 'Sonraki kart', disabled: b.onizleme, onclick: () => git(1), metin: '›' })));
+    ciz();
+  },
+
+  karar(govde, k, b) {
+    const { kip, secenekler } = k.ayar;
+    const sonuc = el('p', { sinif: 'k-karar-sonuc', 'aria-live': 'polite' });
+    const liste = kip === 'secim' ? el('ul', { sinif: 'k-karar-liste' }, secenekler.map((x) => el('li', { metin: x }))) : null;
+    const ZAR = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    let calisiyor = false;
+    const at = () => {
+      if (calisiyor) return;
+      if (kip === 'secim' && secenekler.length < 2) { sonuc.textContent = 'En az iki seçenek ekle: kutuyu geliştirip “pizza, makarna ekle” yaz.'; return; }
+      calisiyor = true;
+      const n = kip === 'secim' ? secenekler.length : kip === 'zar' ? 6 : 2;
+      const hedef = rastgele(n);
+      const goster = (i) => {
+        if (kip === 'zar') sonuc.textContent = `${ZAR[i]} ${i + 1}`;
+        else if (kip === 'yazitura') sonuc.textContent = i ? 'Tura' : 'Yazı';
+        else { sonuc.textContent = secenekler[i]; liste?.querySelectorAll('li').forEach((li, j) => li.classList.toggle('secili', j === i)); }
+      };
+      const adimlar = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 10;
+      let a = 0;
+      const tur = () => {
+        if (a < adimlar) { goster((hedef + a + 1) % n); a++; setTimeout(tur, 60 + a * 18); }
+        else { goster(hedef); sonuc.classList.add('kesin'); calisiyor = false; }
+      };
+      sonuc.classList.remove('kesin');
+      tur();
+    };
+    ekle(govde, liste, sonuc, el('div', { sinif: 'k-dugmeler' }, el('button', { type: 'button', sinif: 'dugme dugme-kucuk dugme-renkli', disabled: b.onizleme, onclick: at }, kip === 'zar' ? 'Zar at' : kip === 'yazitura' ? 'Para at' : 'Benim yerime seç')));
+    sonuc.textContent = kip === 'secim' ? (secenekler.length ? 'Kararsız mısın? Bir dokunuş yeter.' : 'Henüz seçenek yok.') : '?';
+  },
+
+  namaz(govde, k, b) {
+    let iptal = false;
+    const ADLAR = [['Fajr', 'İmsak'], ['Sunrise', 'Güneş'], ['Dhuhr', 'Öğle'], ['Asr', 'İkindi'], ['Maghrib', 'Akşam'], ['Isha', 'Yatsı']];
+    let veri = null, eski = false, sayacEl = null, satirlar = [];
+    const tikla = () => {
+      if (!veri || !sayacEl) return;
+      const simdi = new Date();
+      const vakitler = ADLAR.map(([a, ad]) => { const [s, d] = veri.timings[a].slice(0, 5).split(':').map(Number); const t = new Date(simdi); t.setHours(s, d, 0, 0); return { ad, t }; });
+      let sira = vakitler.findIndex((v) => v.t > simdi);
+      const sonraki = sira >= 0 ? vakitler[sira] : { ad: 'İmsak', t: new Date(vakitler[0].t.getTime() + 864e5) };
+      const kalan = sonraki.t - simdi;
+      sayacEl.textContent = `${sonraki.ad} vaktine ${Math.floor(kalan / 36e5) ? `${Math.floor(kalan / 36e5)} sa ` : ''}${Math.floor((kalan % 36e5) / 6e4)} dk`;
+      satirlar.forEach((li, i) => li.classList.toggle('siradaki', i === sira));
+    };
+    const yukle = async () => {
+      bekliyor(govde, `${k.ayar.sehir} vakitleri alınıyor`);
+      try {
+        ({ veri, eski } = await namazGetir(k.ayar));
+        veri = veri.data;
+        if (iptal) return;
+        sayacEl = el('p', { sinif: 'k-namaz-kalan' });
+        satirlar = ADLAR.map(([a, ad]) => el('li', {}, el('span', { metin: ad }), el('time', { metin: veri.timings[a].slice(0, 5) })));
+        yenile(govde, sayacEl, el('ul', { sinif: 'k-namaz' }, satirlar), kaynakSatiri(`Diyanet yöntemi · Aladhan${veri.date?.hijri ? ` · ${veri.date.hijri.day} ${veri.date.hijri.month.en} ${veri.date.hijri.year}` : ''}`, eski));
+        tikla();
+      } catch (e) {
+        if (!iptal) hataGoster(govde, e.message === 'konum-yok' ? `“${k.ayar.sehir}” bulunamadı. Kutuyu geliştirip şehri değiştir.` : 'Vakitler alınamadı. Bağlantını kontrol et.', yukle);
+      }
+    };
+    yukle();
+    const z = setInterval(tikla, 30000);
+    return () => { iptal = true; clearInterval(z); };
+  },
+
+  deprem(govde, k) {
+    let iptal = false;
+    const yukle = async () => {
+      bekliyor(govde, 'Son depremler alınıyor');
+      try {
+        const { veri, eski } = await depremGetir(k.ayar);
+        if (iptal) return;
+        const olaylar = veri.features ?? [];
+        yenile(govde,
+          olaylar.length ? el('ul', { sinif: 'k-deprem' }, olaylar.map((o) => {
+            const b = o.properties.mag;
+            return el('li', {},
+              el('span', { sinif: `k-deprem-buyukluk${b >= 5 ? ' guclu' : b >= 4 ? ' orta' : ''}`, metin: sayi(b, 1), 'aria-label': `Büyüklük ${sayi(b, 1)}` }),
+              el('span', { sinif: 'k-deprem-yer' }, el('strong', { metin: String(o.properties.place ?? 'Bilinmeyen konum').replace(/, Turkey$/, '') }), el('span', { metin: `${gecenSure(Date.now() - o.properties.time)} · ${Math.round(o.geometry?.coordinates?.[2] ?? 0)} km derinlik` })));
+          })) : el('p', { sinif: 'k-bos', metin: `Son 30 günde ${sayi(k.ayar.en_az, 1)} ve üzeri deprem yok.` }),
+          kaynakSatiri(`USGS · ${sayi(k.ayar.en_az, 1)} ve üzeri`, eski));
+      } catch {
+        if (!iptal) hataGoster(govde, 'Deprem verisi alınamadı. Bağlantını kontrol et.', yukle);
+      }
+    };
+    yukle();
+    const z = setInterval(yukle, 5 * 6e4);
+    return () => { iptal = true; clearInterval(z); };
+  },
+
+  serbest(govde, k) {
+    for (const blok of k.ayar.bloklar) {
+      const { tip, metin, maddeler = [], deger, hedef, birim = '', url } = blok;
+      switch (tip) {
+        case 'baslik': ekle(govde, el('h4', { sinif: 'k-s-baslik', metin })); break;
+        case 'paragraf': ekle(govde, el('p', { sinif: 'k-s-paragraf', metin })); break;
+        case 'alinti': ekle(govde, el('blockquote', { sinif: 'k-soz k-s-alinti' }, el('p', { metin }))); break;
+        case 'liste': ekle(govde, metin ? el('p', { sinif: 'k-s-etiket', metin }) : null, el('ul', { sinif: 'k-s-liste' }, maddeler.map((m) => el('li', { metin: m })))); break;
+        case 'numarali': ekle(govde, metin ? el('p', { sinif: 'k-s-etiket', metin }) : null, el('ol', { sinif: 'k-s-liste' }, maddeler.map((m) => el('li', { metin: m })))); break;
+        case 'yapilacak': ekle(govde, metin ? el('p', { sinif: 'k-s-etiket', metin }) : null, el('ul', { sinif: 'k-s-yapilacak' }, maddeler.map((m) => el('li', { metin: m })))); break;
+        case 'etiketler': ekle(govde, el('p', { sinif: 'k-s-etiketler' }, maddeler.map((m) => el('span', { metin: m })))); break;
+        case 'sayi': ekle(govde, el('p', { sinif: 'k-sayac k-s-sayi' }, el('span', { sinif: 'k-buyuk-sayi k-orta-sayi', metin: sayi(deger, 2) }), el('span', { sinif: 'k-birim', metin: ` ${birim}${metin ? ` · ${metin}` : ''}` }))); break;
+        case 'ilerleme': {
+          const oran = hedef ? Math.min(1, Math.max(0, deger / hedef)) : 0;
+          ekle(govde, el('p', { sinif: 'k-s-etiket', metin: `${metin ?? ''} · ${sayi(deger, 2)} / ${sayi(hedef, 2)} ${birim}`.replace(/^ · /, '') }),
+            el('div', { sinif: 'k-ilerleme', role: 'progressbar', 'aria-label': metin ?? 'İlerleme', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(oran * 100)) }, el('span', { stil: { width: `${oran * 100}%` } })));
+          break;
+        }
+        case 'baglanti': ekle(govde, el('p', { sinif: 'k-s-baglanti' }, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', metin: metin }))); break;
+        case 'ayrac': ekle(govde, el('hr', { sinif: 'k-s-ayrac' })); break;
+      }
+    }
+  }
+});
+
+const ZAMANLAYICI = new Map();
 const POMODORO = new Map();
 
 function cin() {

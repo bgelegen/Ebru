@@ -4,7 +4,7 @@ import {
   katla, kucult, tarihBul, saatBul, birimliSayi, tumSayilar, ilkHarfBuyuk, sayiOku, GUNLER, AY_ADLARI
 } from './metin.js';
 import { sehirleriBul, paralariBul } from './sehirler.js';
-import { TURLER, GUN_KODLARI, SINIR } from './katalog.js';
+import { TURLER, GUN_KODLARI, SINIR, ORNEKLER } from './katalog.js';
 
 // ---------- Katman 0: giriş denetimi ----------
 const ENJEKSIYON = [
@@ -79,12 +79,21 @@ const KURALLAR = {
   not: [[/^\s*not\b|not al|\bnot ?:|notlarim|not defteri|\bbir not\b|karalama/, 8], [/aklimda|unutmayayim/, 2]],
   aliskanlik: [[/aliskanl[ik]|zincir|seri takib|streak|rutin/, 8], [/her gun/, 2]],
   su: [[/su takib|su sayac|su hedef|su icme|su ic/, 8], [/bardak|\blitre/, 3]],
-  pomodoro: [[/pomodoro|zamanlayici|kronometre|timer|calisma seansi|odak modu|odak zaman/, 8], [/\bodak/, 3], [/\bmola\b/, 3]],
+  pomodoro: [[/pomodoro|calisma seansi|odak modu|odak zaman/, 8], [/\bodak/, 3], [/\bmola\b/, 3]],
   hedef: [[/hedef|biriktir|ilerleme|tasarruf/, 5], [/kitap oku|kilometre|\bkm\b|kosu/, 1]],
   baglantilar: [[/baglanti|\blink|yer imi|yer imleri|kisayol|favori site|sitelerim/, 8]],
   soz: [[/atasoz|ozlu soz|gunun sozu|motto|ilham ver|alinti|vecize|\bsozu?\b|guzel bir soz/, 8]],
   ders_programi: [[/ders program|haftalik program|ders cizelge|okul program|calisma program|haftalik plan/, 10]],
-  grafik: [[/grafik|grafig|cubuk grafik|cizgi grafik|histogram|chart|gorsellestir/, 8], [/\bcizelge/, 4]]
+  grafik: [[/grafik|grafig|cubuk grafik|cizgi grafik|histogram|chart|gorsellestir/, 8], [/\bcizelge/, 4]],
+  takvim: [[/takvim|ajanda|aylik gorunum/, 9]],
+  hesap_makinesi: [[/hesap makine|calculator|hesaplayici/, 10], [/\bhesapla/, 3]],
+  zamanlayici: [[/zamanlayici|kronometre|timer|sure tut|geri sayac|alarm kur|yumurta haslama/, 9]],
+  harcama: [[/harcama|masraf|gider|butce|cuzdan|para takib|harcadim/, 9]],
+  sayac: [[/\bsayac|kac (?:kez|kere|tane)|tally|\bsay\b|saydir/, 7], [/\bkac [a-z]+ ic/, 3]],
+  kelime_karti: [[/kelime kart|flash ?card|bilgi kart|ezber kart|calisma kart|soru kart|kelime ezber|kartlar/, 9]],
+  karar: [[/yazi ?tura|zar at|\bzar\b|kura cek|rastgele sec|karar ver|ne yesem|nereye gitsem|\bcark|cekilis/, 9]],
+  namaz: [[/namaz|ezan|vakitleri|iftar|sahur|imsak|ikindi|yatsi/, 10]],
+  deprem: [[/deprem|sarsinti|zelzele|afad|kandilli/, 10]]
 };
 
 const POPULER = [
@@ -168,6 +177,8 @@ export function puanla(ham) {
   }
   // "şu" ile "su" karışmasın: su kelimesini katlanmamış metinde ararız.
   if (/(?:^|\s)su(?:\s|$|yu\b|y[ıi]\b|[ıi]ç)/.test(k)) ekle('su', 4, '“su”');
+  // "pizza mı makarna mı" gibi iki ya da daha fazla soru eki: arada seçim isteniyor.
+  if ((k.match(/\S\s+m[ıiuü](?=\s|$|\?|,)/g) ?? []).length >= 2) ekle('karar', 9, 'seçenekler “mı … mı”');
   const sehirler = sehirleriBul(f);
   if (sehirler.length) {
     ekle('hava', 1, `şehir: ${sehirler[0].ad}`);
@@ -332,6 +343,86 @@ function doldur(tur, ham, ctx, simdi) {
       if (veriler.length > 8) t.w = 6;
       break;
     }
+    case 'takvim': {
+      const notlar = [];
+      for (const parca of (SONRASI(ham) ?? '').split(/\s*[,;\n]\s*/).filter(Boolean)) {
+        const fp = katla(parca);
+        const t = tarihBul(fp, simdi);
+        if (!t) continue;
+        const m = kirp(parca, fp, [/(?:^|\s)\d{1,2}\s*(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)[a-z]*(?:\s+\d{4})?/, /\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?/, /\b(?:bugun|yarin)\w*/, /saat\s*\d{1,2}(?:[:.]\d{2})?|\d{1,2}[:.]\d{2}/, /[:\-–]/]);
+        if (m) notlar.push({ tarih: `${t.tarih.getFullYear()}-${String(t.tarih.getMonth() + 1).padStart(2, '0')}-${String(t.tarih.getDate()).padStart(2, '0')}`, metin: ilkHarfBuyuk(m).slice(0, 60) });
+      }
+      t.ayar = { notlar };
+      t.baslik = 'Takvim';
+      break;
+    }
+    case 'hesap_makinesi':
+      t.ayar = {};
+      t.baslik = 'Hesap makinesi';
+      break;
+    case 'zamanlayici': {
+      const ileri = /kronometre|sure tut|ileri/.test(f);
+      const sa = birimliSayi(f, '(?:saat|sa)\\b');
+      const dk = birimliSayi(f, '(?:dakika|dk)');
+      t.ayar = { kip: ileri ? 'ileri' : 'geri', dakika: Math.min(600, Math.max(1, Math.round((sa ?? 0) * 60 + (dk ?? 0)) || 5)) };
+      t.baslik = ileri ? 'Kronometre' : `${t.ayar.dakika} dakika`;
+      break;
+    }
+    case 'harcama': {
+      const bm = f.match(/butce\w*\s*[:=]?\s*(\d[\d.,]*)/) ?? f.match(/(\d[\d.,]*)\s*(?:tl|lira)?\s*butce/);
+      const butce = bm ? sayiOku(bm[1]) : 0;
+      const govde = (SONRASI(ham) ?? ham).replace(/b[üu]t[çc]e\w*\s*[:=]?\s*\d[\d.,]*\s*(?:tl|lira|₺)?/gi, '');
+      const kalemler = ciftleriBul(govde).veriler.filter((v) => v.deger >= 0 && !/^(harcama|masraf|gider|butce|aylik)/.test(katla(v.etiket))).map((v) => ({ ad: ilkHarfBuyuk(v.etiket), tutar: v.deger }));
+      const para = /dolar|\$|usd/.test(f) ? '$' : /euro|avro|€/.test(f) ? '€' : 'TL';
+      t.ayar = { butce: butce ?? 0, para, kalemler };
+      t.baslik = /aylik|bu ay/.test(f) ? 'Aylık harcamalar' : 'Harcamalar';
+      break;
+    }
+    case 'sayac': {
+      const km = ham.match(/ka[çc]\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)/i);
+      let ad = km && !/^(kez|kere|tane|defa)$/i.test(km[1]) ? km[1] : kirp(ham, f, [/\bsayac\w*/, /\bkac\b/, /\b(?:kez|kere|tane|defa)\b/, /\bsay(?:dir)?\b/, /\b(?:bir|icin|olustur\w*|yap\b|ekle\b)/, /\w*(?:tigimi|digimi|tigim|digim)\b/]);
+      const hedef = birimliSayi(f.replace(/.*hedef/, ''), '') ;
+      t.ayar = { ad: ilkHarfBuyuk(ad || 'Sayaç').slice(0, 40), adim: 1, hedef: /hedef/.test(f) && hedef ? Math.round(hedef) : 0 };
+      t.baslik = t.ayar.ad;
+      break;
+    }
+    case 'kelime_karti': {
+      const kartlar = [];
+      for (const parca of (SONRASI(ham) ?? '').split(/\s*[,;\n]\s*/)) {
+        const [on, arka] = parca.split(/\s*(?:=|→|–|—|:|\s-\s)\s*/);
+        if (on && arka) kartlar.push({ on: on.trim().slice(0, 80), arka: arka.trim().slice(0, 160) });
+      }
+      if (!kartlar.length) return { belirsiz: 'Kartlar için “kelime = anlam” çiftleri gerekiyor (ör. “apple = elma, book = kitap”).' };
+      t.ayar = { kartlar };
+      t.baslik = /ingilizce|english/.test(f) ? 'İngilizce kelimeler' : 'Kelime kartları';
+      break;
+    }
+    case 'karar': {
+      const kip = /yazi ?tura/.test(f) ? 'yazitura' : /\bzar\b|zar at/.test(f) ? 'zar' : 'secim';
+      let secenekler = [];
+      if (kip === 'secim') {
+        const kaynak = SONRASI(ham) ?? ham.replace(/\s+m[ıiuü](?:sun|y[ıi]m)?\??(?=\s|$|,)/gi, ',');
+        secenekler = parcala(kaynak).map((x) => x.replace(/\b(?:arasında|arasından|seç|karar ver|rastgele|kura çek|ne yesem|nereye gitsem)\b/gi, '').trim()).filter((x) => x && x.length <= 40);
+        if (secenekler.length < 2) secenekler = [];
+      }
+      t.ayar = { kip, secenekler: secenekler.slice(0, 12).map((x) => ilkHarfBuyuk(x)) };
+      t.baslik = kip === 'zar' ? 'Zar' : kip === 'yazitura' ? 'Yazı tura' : /yesem|yemek/.test(f) ? 'Ne yesem?' : 'Karar ver';
+      if (kip === 'secim' && !secenekler.length) not.push('Seçenekleri sonra ekleyebilirsin: kutuyu seçip “pizza, makarna, döner ekle” yaz.');
+      break;
+    }
+    case 'namaz': {
+      const s = sehirler[0] ?? { ad: 'Ankara', ara: 'Ankara', ulke: 'TR' };
+      if (!sehirler[0]) not.push('Şehir belirtmedin; Ankara’yı koydum. “İstanbul yap” diyerek değiştirebilirsin.');
+      t.ayar = { sehir: s.ad, ara: s.ara, ulke: s.ulke };
+      t.baslik = `${s.ad} namaz vakitleri`;
+      break;
+    }
+    case 'deprem': {
+      const b = f.match(/(\d(?:[.,]\d)?)\s*(?:ve )?(?:uzeri|buyuklu|siddet)/);
+      t.ayar = { en_az: b ? Math.min(9, Math.max(1, sayiOku(b[1]))) : 3, adet: 8, bolge: /dunya/.test(f) ? 'dunya' : 'turkiye' };
+      t.baslik = t.ayar.bolge === 'dunya' ? 'Dünyada son depremler' : 'Son depremler';
+      break;
+    }
     default:
       return { belirsiz: 'Bu türü kural katmanı dolduramıyor.' };
   }
@@ -481,8 +572,58 @@ export function duzenle(hamIstek, kutu, { simdi = new Date() } = {}) {
       if (ekle && SONRASI(ham)) { yeni.ayar.metin = `${yeni.ayar.metin}\n${SONRASI(ham)}`.trim().slice(0, 1200); degisti.push('nota eklendi'); serbestMetin = true; }
       break;
     case 'soz':
-      if (/degistir|baska|yeni/.test(f) && yeni.ayar.kip === 'gunluk') { /* günlük söz zaten her gün değişir */ }
       break;
+    case 'karar':
+      if (ekle) {
+        const yeniler = parcala(SONRASI(ham) ?? kirp(ham, f, [/\b(?:ekle\w*|secenek\w*|olarak|de|da)\b/])).map(ilkHarfBuyuk).filter((x) => x.length <= 40);
+        if (yeniler.length) { yeni.ayar.secenekler = [...yeni.ayar.secenekler, ...yeniler].slice(0, 12); yeni.ayar.kip = 'secim'; degisti.push(`${yeniler.length} seçenek eklendi`); serbestMetin = true; }
+      }
+      break;
+    case 'kelime_karti':
+      if (ekle || /=/.test(ham)) {
+        const yeniler = (SONRASI(ham) ?? ham.replace(/\bekle\b/i, '')).split(/\s*[,;\n]\s*/).map((p) => p.split(/\s*(?:=|→|–|—|\s-\s)\s*/)).filter(([a, b]) => a && b).map(([a, b]) => ({ on: a.trim().slice(0, 80), arka: b.trim().slice(0, 160) }));
+        if (yeniler.length) { yeni.ayar.kartlar = [...yeni.ayar.kartlar, ...yeniler].slice(0, 60); degisti.push(`${yeniler.length} kart eklendi`); serbestMetin = true; }
+      }
+      break;
+    case 'harcama': {
+      const bm = f.match(/butce\w*\s*[:=]?\s*(\d[\d.,]*)/);
+      if (bm) { yeni.ayar.butce = sayiOku(bm[1]); degisti.push(`bütçe ${yeni.ayar.butce}`); }
+      if (ekle) {
+        const ciftler = ciftleriBul(ham.replace(/b[üu]t[çc]e\w*\s*[:=]?\s*\d[\d.,]*/gi, '').replace(/\bekle\b/gi, '')).veriler.map((v) => ({ ad: ilkHarfBuyuk(v.etiket), tutar: v.deger }));
+        if (ciftler.length) { yeni.ayar.kalemler = [...yeni.ayar.kalemler, ...ciftler].slice(0, 60); degisti.push(`${ciftler.length} harcama eklendi`); serbestMetin = true; }
+      }
+      break;
+    }
+    case 'takvim':
+      if (ekle || tarihBul(f, simdi)) {
+        const t = tarihBul(f, simdi);
+        const m = t && kirp(ham, f, [/(?:^|\s)\d{1,2}\s*(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)[a-z]*(?:\s+\d{4})?/, /\b(?:bugun|yarin)\w*/, /\bekle\b/, /[:\-–]/, /\b(?:not|notu|olarak|takvime)\b/]);
+        if (t && m) { yeni.ayar.notlar = [...yeni.ayar.notlar, { tarih: t.iso.slice(0, 10), metin: ilkHarfBuyuk(m).slice(0, 60) }].slice(0, 60); degisti.push('takvime not eklendi'); serbestMetin = true; }
+      }
+      break;
+    case 'zamanlayici': {
+      const dk = birimliSayi(f, '(?:dakika|dk)');
+      if (dk) { yeni.ayar.dakika = Math.min(600, Math.max(1, Math.round(dk))); yeni.ayar.kip = 'geri'; yeni.baslik = `${yeni.ayar.dakika} dakika`; degisti.push(`${yeni.ayar.dakika} dakika`); }
+      if (/kronometre|ileri/.test(f)) { yeni.ayar.kip = 'ileri'; yeni.baslik = 'Kronometre'; degisti.push('kronometre'); }
+      break;
+    }
+    case 'sayac': {
+      const h = f.match(/hedef\w*\s*(\d+)/);
+      if (h) { yeni.ayar.hedef = +h[1]; degisti.push(`hedef ${h[1]}`); }
+      const a = f.match(/(\d+)\s*(?:er|ar|şer|sar|ser)?\s*(?:artsin|art)/);
+      if (a) { yeni.ayar.adim = +a[1]; degisti.push(`adım ${a[1]}`); }
+      break;
+    }
+    case 'namaz':
+      if (sehirler[0]) { Object.assign(yeni.ayar, { sehir: sehirler[0].ad, ara: sehirler[0].ara, ulke: sehirler[0].ulke }); yeni.baslik = `${sehirler[0].ad} namaz vakitleri`; degisti.push(`şehir: ${sehirler[0].ad}`); }
+      break;
+    case 'deprem': {
+      const b = f.match(/(\d(?:[.,]\d)?)\s*(?:ve )?(?:uzeri|buyuklu)/);
+      if (b) { yeni.ayar.en_az = sayiOku(b[1]); degisti.push(`en az ${b[1]}`); }
+      if (/dunya/.test(f)) { yeni.ayar.bolge = 'dunya'; degisti.push('tüm dünya'); }
+      if (/turkiye/.test(f)) { yeni.ayar.bolge = 'turkiye'; degisti.push('Türkiye'); }
+      break;
+    }
   }
   if (!degisti.length) return { durum: 'belirsiz', katman: 'kural', neden: 'Bu değişikliği kurallarla yapamadım.' };
   // İsteğin bir kısmı kurallarla karşılanmadıysa ("Ege için haftalık ve daha ferah yap"),
@@ -490,6 +631,39 @@ export function duzenle(hamIstek, kutu, { simdi = new Date() } = {}) {
   const artan = serbestMetin ? [] : anlasilmayanKelimeler(f, sehirler);
   if (artan.length) return { durum: 'kismi', katman: 'kural', tanim: yeni, degisiklikler: degisti, artan, neden: `Kurallar şu kısmı anlayamadı: ${artan.join(', ')}.` };
   return { durum: 'tamam', katman: 'kural', tanim: yeni, degisiklikler: degisti };
+}
+
+// ---------- Yönlendirme: kutuya çevrilemeyen isteğe yakın, çalışan öneriler ----------
+const KONU_ONERILERI = [
+  [/oyun|oyna|satranc|tavla|sudoku|bulmaca|okey/, ['Zar at', 'Yazı tura at', 'Satranç açılışları kopya kâğıdı']],
+  [/muzik|sarki|spotify|playlist|calma listesi|radyo|podcast/, ['Spotify ve YouTube linklerim', 'Not al: dinlenecek şarkılar']],
+  [/borsa|hisse|bitcoin|kripto|altin|bist|ethereum/, ['Dolar ve euro kaç TL', 'Bu yıl 50000 TL biriktirme hedefi', 'Harcamalar: market 450, bütçe 20000']],
+  [/yemek|tarif|menu|kahvalti|aksam ne/, ['Ne yesem: pizza, makarna, döner', 'Alışveriş listesi: süt, ekmek, yumurta', 'Haftalık yemek planı']],
+  [/spor|antrenman|egzersiz|kosu|fitness|gym/, ['30 günlük spor alışkanlığı', 'Şınav sayacı', '10 dakikalık zamanlayıcı']],
+  [/ders|odev|sinav|universite|okul|calis/, ['Ders programı: Pazartesi 09:00 Matematik', 'Final sınavıma geri sayım: 12 Ocak 09:00', 'Kelime kartları: apple = elma, book = kitap']],
+  [/haber|gundem|manset|gazete/, ['Son depremler', 'Not al: okunacak haberler']],
+  [/foto|resim|video|kamera|cizim/, ['GitHub ve YouTube linklerim', 'Not al: fotoğraf fikirleri']],
+  [/doga|bitki|cicek|sulama/, ['Her gün çiçek sulama alışkanlığı', 'Takvim: 15 Ocak gübreleme']],
+  [/ilac|saglik|uyku|kilo|diyet/, ['Günde 8 bardak su takibi', '30 günlük uyku düzeni alışkanlığı', 'Kilo verme hedefi: 70 kg']],
+  [/seyahat|tatil|gezi|ucak|otel/, ['Tatile geri sayım: 1 Temmuz', 'Londra’da hava nasıl?', 'Valiz listesi: pasaport, şarj aleti']]
+];
+
+// yzVar: yapay zekâ bağlıysa yalnızca onunla çalışan öneriler de gösterilir.
+export function oneriBul(hamNiyet, { yzVar = false, simdi = new Date() } = {}) {
+  const f = katla(String(hamNiyet ?? ''));
+  const adaylar = [];
+  for (const [re, liste] of KONU_ONERILERI) if (re.test(f)) adaylar.push(...liste);
+  const { sirali } = puanla(String(hamNiyet ?? ''));
+  for (const [tur] of sirali) if (ORNEKLER[tur]) adaylar.push(ORNEKLER[tur]);
+  adaylar.push(ORNEKLER.not, ORNEKLER.liste, ORNEKLER.takvim);
+  const sonuc = [];
+  for (const a of adaylar) {
+    if (sonuc.includes(a)) continue;
+    if (!yzVar && coz(a, { simdi }).durum !== 'tamam') continue;
+    sonuc.push(a);
+    if (sonuc.length === 3) break;
+  }
+  return sonuc;
 }
 
 export const _test = { kirp, parcala, ciftleriBul, dersleriBul, urlleriBul, GUNLER, AY_ADLARI };

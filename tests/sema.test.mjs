@@ -65,7 +65,8 @@ test('her tür varsayılan tanımla doğrulanır (katalog tutarlılığı)', () 
   const ornek = {
     geri_sayim: { tarih: '2027-01-01T00:00:00+03:00' }, saat: { sehirler: [{ ad: 'Ankara', tz: 'Europe/Istanbul' }] },
     hava: { sehir: 'Ankara' }, doviz: { paralar: ['USD'] }, aliskanlik: { ad: 'Koşu' }, hedef: { ad: 'Kitap', hedef_deger: 10 },
-    baglantilar: { ogeler: [{ ad: 'a', url: 'https://a.com' }] }, grafik: { veriler: [{ etiket: 'a', deger: 1 }, { etiket: 'b', deger: 2 }] }
+    baglantilar: { ogeler: [{ ad: 'a', url: 'https://a.com' }] }, grafik: { veriler: [{ etiket: 'a', deger: 1 }, { etiket: 'b', deger: 2 }] },
+    kelime_karti: { kartlar: [{ on: 'a', arka: 'b' }] }, sayac: { ad: 'Kahve' }, namaz: { sehir: 'Ankara' }, serbest: { bloklar: [{ tip: 'paragraf', metin: 'x' }] }
   };
   for (const tur of Object.keys(TURLER)) assert.ok(dogrula({ tur, ayar: ornek[tur] ?? {} }).ok, tur);
 });

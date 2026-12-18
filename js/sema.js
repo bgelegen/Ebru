@@ -1,7 +1,7 @@
 // Kutu tanımı doğrulayıcı. Yapay zekânın (ya da kural katmanının) ürettiği JSON buradan
 // geçmeden tuvale ulaşamaz. Kural: tanınmayan alan atılır, sınır aşan uzunluk kırpılır,
 // tür/biçim hatası ise kutuyu tümden reddeder.
-import { TURLER, RENK_ADLARI, GORUNUM_ADLARI, SINIR } from './katalog.js';
+import { TURLER, RENK_ADLARI, GORUNUM_ADLARI, SINIR, BLOK_KURALI } from './katalog.js';
 
 const KONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g;
 
@@ -84,7 +84,7 @@ function alanDogrula(spec, deger, yol, hatalar) {
       if (!Array.isArray(deger)) { hatalar.push(`${yol} liste olmalı`); return undefined; }
       const liste = deger.slice(0, spec.enFazla);
       if (spec.enAz && liste.length < spec.enAz) { hatalar.push(`${yol} en az ${spec.enAz} öğe içermeli`); return undefined; }
-      return liste.map((oge, i) => spec.oge.tip
+      return liste.map((oge, i) => typeof spec.oge.tip === 'string'
         ? alanDogrula({ ...spec.oge, zorunlu: true }, oge, `${yol}[${i}]`, hatalar)
         : nesneDogrula(spec.oge, oge, `${yol}[${i}]`, hatalar));
     }
@@ -113,13 +113,23 @@ const tamSayi = (v, min, max, varsayilan) => {
 export function dogrula(ham) {
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) return { ok: false, kod: 'sema', hatalar: ['yanıt bir JSON nesnesi değil'] };
   if (ham.anlasilmadi === true) {
-    return { ok: false, kod: 'anlasilmadi', hatalar: [metinTemizle(ham.aciklama ?? 'İstek bir kutuya dönüştürülemedi.', 200)] };
+    const oneriler = Array.isArray(ham.oneriler) ? ham.oneriler.filter((x) => typeof x === 'string').map((x) => metinTemizle(x, 80)).filter(Boolean).slice(0, 3) : [];
+    return { ok: false, kod: 'anlasilmadi', hatalar: [metinTemizle(ham.aciklama ?? 'İstek bir kutuya dönüştürülemedi.', 200)], oneriler };
   }
   const tur = typeof ham.tur === 'string' ? ham.tur.trim().toLowerCase() : '';
   const tip = TURLER[tur];
   if (!tip) return { ok: false, kod: 'sema', hatalar: [`bilinmeyen kutu türü: ${String(ham.tur).slice(0, 30)}`] };
   const hatalar = [];
   const ayar = nesneDogrula(tip.alanlar, ham.ayar ?? {}, 'ayar', hatalar);
+  if (!hatalar.length && tur === 'serbest') {
+    ayar.bloklar.forEach((b, i) => {
+      for (const alan of BLOK_KURALI[b.tip]) {
+        const v = b[alan];
+        if (v === undefined || v === '' || (Array.isArray(v) && !v.length)) hatalar.push(`ayar.bloklar[${i}].${alan} (${b.tip} için) eksik`);
+      }
+      for (const fazla of Object.keys(b)) if (fazla !== 'tip' && !BLOK_KURALI[b.tip].includes(fazla) && !(fazla === 'birim' && ['sayi', 'ilerleme'].includes(b.tip)) && !(fazla === 'metin' && b.tip !== 'ayrac')) delete b[fazla];
+    });
+  }
   if (hatalar.length) return { ok: false, kod: 'sema', hatalar };
   const baslik = typeof ham.baslik === 'string' && metinTemizle(ham.baslik, SINIR.baslik) || tip.ad;
   const renk = RENK_ADLARI.includes(ham.renk) ? ham.renk : tip.renk;

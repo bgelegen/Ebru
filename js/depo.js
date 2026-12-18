@@ -52,7 +52,7 @@ export function depoOlustur(uid, durumCb) {
           if (!yerel || uzak.surum >= yerel.surum) { surum = uzak.surum; yerele(uid, uzak.kutular, surum); return { kutular: uzak.kutular, kaynak: 'bulut' }; }
         }
         if (yerel?.kutular.length) { surum = yerel.surum; await buluta(yerel.kutular); }
-        return { kutular: yerel?.kutular ?? [], kaynak: 'cihaz' };
+        return { kutular: yerel?.kutular ?? [], kaynak: 'bulut' };
       } catch (e) {
         console.warn('Bulut okunamadı:', e);
         return { kutular: yerel?.kutular ?? [], kaynak: 'cihaz', hata: true };

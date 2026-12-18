@@ -33,11 +33,11 @@ yayılır ve ortaya her seferinde başka bir desen çıkar. Bu sayfadaki fikir d
 
 | | Gereksinim | Uygulama |
 |---|---|---|
-| Z1 | Giriş, herkes yalnızca kendi tuvalini görür | Firebase Authentication (Google ya da e-posta/şifre). Tuval `ebru_tuvaller/{uid}` belgesinde durur. Firestore kuralı belgeyi yalnızca sahibine açar ([firestore.rules](firestore.rules)). |
+| Z1 | Giriş, herkes yalnızca kendi tuvalini görür | Ebru’ya ayrılmış `ebru-tuval` Firebase projesi: Authentication (Google ya da e-posta/şifre). Tuval `ebru_tuvaller/{uid}` belgesinde durur. Firestore kuralı belgeyi yalnızca sahibine açar ([firestore.rules](firestore.rules)). |
 | Z2 | İlk girişte tuval boş | Yeni kullanıcıda belge yoktur. “Tuvalin boş.” ekranı ve dört başlangıç önerisi görünür. |
 | Z3 | Niyetten kutu (sesli giriş artı puan) | Yazıyla ya da mikrofonla (Web Speech API, `tr-TR`). Ayrıntı: [Niyet motoru](#niyet-motoru-iki-katman). |
 | Z4 | Önce önizleme, sonra “Saklayayım mı?” | Öneri tuvale eklenmeden ayrı bir kâğıtta açılır. **Evet** saklar, **Hayır** atar. `Esc` de Hayır demektir. |
-| Z5 | Sabitleme, sürükleme, boyutlandırma | gridstack.js ızgarası; kutu başlığından sürüklenir, sağ alt köşeden büyütülür. Raptiye kutuyu kilitler. Klavyeyle de olur: kutuya odaklanıp `Alt + ok` taşır, `Alt + Shift + ok` boyutlandırır. |
+| Z5 | Sabitleme, sürükleme, boyutlandırma | gridstack.js ızgarası, serbest yerleşimle (kutu bırakıldığı yerde kalır); kutu başlığından sürüklenir, sağ alt köşeden büyütülür. Raptiye kutuyu kilitler. Klavyeyle de olur: kutuya odaklanıp `Alt + ok` taşır, `Alt + Shift + ok` boyutlandırır. |
 | Z6 | Var olan kutuyu geliştirme ve silme | Kalem simgesi kutuyu seçer, sonraki istek o kutuyu değiştirir. **Önce / Sonra** önizlemesiyle sorulur. Silme anında yapılır ve 7 saniye boyunca **Geri al** ile geri getirilebilir. |
 | Z7 | Yenileme ve yeniden girişte kalıcılık | Her değişiklik önce bu cihaza, 0,5 saniye sonra Firestore’a yazılır. Yenilemede önce cihazdaki kopya çizilir, ardından bulut sürümü gelir. Başka bir sekmede ya da cihazda yapılan değişiklik canlı yansır. |
 | Z8 | Canlı yayın | Vercel (site ve aracı aynı alan adında) ve GitHub Pages iş akışı ([pages.yml](.github/workflows/pages.yml)). |
@@ -53,6 +53,7 @@ flowchart LR
   C -- emin --> V[Şema doğrulayıcı]
   C -- belirsiz ya da kısmi --> D[Katman 2<br/>Gemini, JSON şeması<br/>sıcaklık 0, sabit model]
   D --> V
+  D -. kısmi kural sonucu .-> V
   V -- geçerli --> P[Önizleme:<br/>Saklayayım mı?]
   V -- geçersiz --> R
   P -- Evet --> T[(Tuval<br/>Firestore + cihaz)]
@@ -194,7 +195,7 @@ GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
 | Takım | Sonuç | Kapsam |
 |---|---|---|
 | Birim (`node:test`) | **77 / 77 geçti** (0,6 s; GitHub Actions’ta da) | Altın setin 28 niyeti ve uç durumlar; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
-| Uçtan uca (Playwright) | **16 / 16 geçti** (38 s) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları |
+| Uçtan uca (Playwright) | **17 / 17 geçti** (42 s) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi |
 | Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
 | Yapay zekâ ölçümü (Gemini) | **Tür 26 / 26, tam eşleşme 18 / 26, belirlenimcilik 26 / 26** | Altın setin 26 niyeti kural katmanı atlanarak doğrudan Gemini’ye gönderildi, her biri iki kez. Ayrıntı aşağıda. |
 
@@ -204,6 +205,23 @@ ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
 Uçtan uca testlerde hava, kur ve Gemini yanıtları [e2e/yardimci.mjs](e2e/yardimci.mjs) içindeki sabit
 örneklerden gelir; ekran görüntülerindeki hava ve kur değerleri de bu yüzden örnek veridir. Canlı sitede
 gerçek veriler görünür.
+
+### Canlı sitede elle yapılan kontrol (18 Aralık 2026)
+
+Gerçek bir Google hesabıyla https://ebru-tuval.vercel.app üzerinde denendi:
+
+| Denenen | Sonuç |
+|---|---|
+| İlk girişte boş tuval | “Tuvalin boş.” ekranı geldi |
+| Hava, döviz, geri sayım istekleri | Kural katmanı 1–23 ms’de karar verdi; Open-Meteo ve Avrupa Merkez Bankası verisi geldi |
+| “Tokyo ve New York saatleri” önerisine **Hayır** | Tuvale eklenmedi |
+| “Her akşam yirmi sayfa okumamı takip edecek bir şey” | Sunucu aracısı → Gemini, 1,5 s, 1.631 token, ≈ $0,00065; hedef kutusu önerildi |
+| Hava kutusunu “bunu Ege için haftalık ve daha ferah yap” ile geliştirme | Önce / Sonra önizlemesi geldi, Evet ile uygulandı |
+| Klavyeyle taşıma ve boyutlandırma, sabitleme | Konumlar kaydedildi |
+| Cihazdaki kopya silinip sayfa yenilendi | Dört kutu aynı konum, boyut ve sabitlik durumuyla Firestore’dan geri geldi |
+| Firestore kuralları, tarayıcı konsolundan | Başkasının tuvalini okuma ve yazma, kendi belgesine fazladan alan ekleme ve başka koleksiyonu okuma `permission-denied`; kendi tuvalini okuma izinli |
+
+Bu denemede yapay zekâ “haftalık” sözünü atlayıp 3 günlük tahmin önerdi. Bunun üzerine iki katmanı birleştirdim: kural katmanı isteğin bir kısmını kesin olarak anladıysa, o alanlar modelin önerisinin üstüne yazılıyor ve önizlemede bu birleşim not olarak gösteriliyor (uçtan uca testi de var).
 
 ### Yapay zekâ katmanının ölçümü
 

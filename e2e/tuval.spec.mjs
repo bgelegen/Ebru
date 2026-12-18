@@ -201,6 +201,25 @@ test.describe('Yapay zekâ katmanı (Gemini taklidi)', () => {
     await expect(kutu(page, 'Okuma serisi').locator('.kutu-koken')).toHaveText('YZ');
   });
 
+  test('kısmi kural + yapay zekâ: kuralların kesin anladığı alan korunur', async ({ page }) => {
+    await disariyiSabitle(page, {
+      gemini: () => ({ anlasilmadi: false, aciklama: 'Ege için başlık güncellendi.', tur: 'hava', baslik: 'Ege havası', renk: 'lahor', w: 5, h: 4, ayar: { sehir: 'İzmir', ara: 'Izmir', ulke: 'TR', tahmin_gun: 3 } })
+    });
+    await anahtarla(page);
+    await girisYap(page, 'Birleşim');
+    await sakla(page, "İzmir'de hava nasıl?");
+    const hava = kutu(page, 'İzmir havası');
+    await expect(hava).not.toHaveClass(/yeni/);
+    await hava.hover();
+    await hava.locator('[data-eylem=gelistir]').click();
+    await iste(page, 'bunu Ege için haftalık ve daha ferah yap');
+    await expect(page.locator('.iz')).toContainText('Gemini');
+    await expect(page.locator('.onizleme-notlar')).toContainText('Kural katmanının kesin anladığı kısım (tahmin_gun)');
+    await page.click('#evet');
+    await expect(kutu(page, 'Ege havası')).toBeVisible();
+    expect(await page.evaluate(() => window.ebru.durum()[0].ayar.tahmin_gun)).toBe(7);
+  });
+
   test('şemaya uymayan çıktı reddedilir', async ({ page }) => {
     await disariyiSabitle(page, { gemini: () => ({ anlasilmadi: false, aciklama: '', tur: 'iframe', ayar: { src: 'https://kotu.example' } }) });
     await anahtarla(page);

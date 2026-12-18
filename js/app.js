@@ -470,7 +470,20 @@ async function isle(niyet) {
   try {
     const r = await sor({ niyet, mevcut, simdi: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, yol, { sinyal: S.iptal.signal });
     if (mevcut && r.tanim.tur === mevcut.tur) r.tanim.ayar = { ...mevcut.ayar, ...r.tanim.ayar };
-    oneriGoster({ tanim: r.tanim, niyet, onceki: mevcut, iz: { katman: 'gemini', sure: r.sure, model: r.model, kullanim: r.kullanim, maliyet: r.maliyet, kuralNedeni: kural.neden, aciklama: r.tanim.aciklama } });
+    // Kurallar isteğin bir kısmını kesin olarak anladıysa ("haftalık" -> 7 gün), o alanları
+    // modelin önerisinin üstüne yaz: iki katman birlikte karar verir.
+    const birlesen = [];
+    if (kural.durum === 'kismi' && mevcut && r.tanim.tur === kural.tanim.tur) {
+      for (const [a, v] of Object.entries(kural.tanim.ayar)) {
+        if (JSON.stringify(v) !== JSON.stringify(mevcut.ayar[a]) && JSON.stringify(r.tanim.ayar[a]) !== JSON.stringify(v)) { r.tanim.ayar[a] = v; birlesen.push(a); }
+      }
+      for (const a of ['renk', 'w', 'h']) {
+        if (kural.tanim[a] !== mevcut[a] && r.tanim[a] !== kural.tanim[a]) { r.tanim[a] = kural.tanim[a]; birlesen.push(a); }
+      }
+      const d = dogrula(r.tanim);
+      if (d.ok) r.tanim = { ...d.tanim, aciklama: r.tanim.aciklama };
+    }
+    oneriGoster({ tanim: r.tanim, niyet, onceki: mevcut, iz: { katman: 'gemini', sure: r.sure, model: r.model, kullanim: r.kullanim, maliyet: r.maliyet, kuralNedeni: kural.neden, aciklama: r.tanim.aciklama, notlar: birlesen.length ? [`Kural katmanının kesin anladığı kısım (${birlesen.join(', ')}) yapay zekânın önerisine eklendi.`] : [] } });
   } catch (e) {
     const mesaj = e instanceof ZekaHatasi ? e.message : 'Beklenmeyen bir hata oluştu. Yeniden dene.';
     istekDurumu(e?.kod === 'iptal' ? 'İstek iptal edildi.' : mesaj, 'hata');
@@ -688,7 +701,7 @@ async function baslat() {
   ayarBagla();
 
   S.grid = window.GridStack.init({
-    column: 12, cellHeight: 78, margin: 7, float: false, animate: !azHareket(), handle: '.kutu-bas',
+    column: 12, cellHeight: 78, margin: 7, float: true, animate: !azHareket(), handle: '.kutu-bas',
     resizable: { handles: 'se' },
     columnOpts: { breakpoints: [{ w: 760, c: 1 }], layout: 'list' }
   }, '#izgara');

@@ -175,6 +175,7 @@ function girisBagla() {
     if (!eposta) { hata.textContent = 'Önce e-posta adresini yaz.'; form.eposta.focus(); return; }
     try { await kimlik.sifreSifirla(eposta); hata.textContent = 'Şifre sıfırlama bağlantısı gönderildi.'; } catch (er) { hata.textContent = kimlik.kimlikHatasi(er); }
   });
+  kimlik.girisHatasiDinle((er) => { hata.textContent = kimlik.kimlikHatasi(er); });
   $('#google-giris').addEventListener('click', async () => {
     hata.textContent = '';
     try { await kimlik.googleIleGir(); } catch (er) { hata.textContent = kimlik.kimlikHatasi(er); }

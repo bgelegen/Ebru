@@ -7,6 +7,10 @@ let fb = null;        // { auth, mod: {...firebase-auth} , db, fs: {...firestore
 let mod = 'yok';      // 'firebase' | 'yerel'
 const dinleyiciler = new Set();
 let simdiki = null;
+let sonGirisHatasi = null;
+const hataDinleyicileri = new Set();
+// Yönlendirmeyle yapılan girişin hatası sayfa yeniden yüklenince gelir; giriş ekranı bunu gösterir.
+export function girisHatasiDinle(f) { hataDinleyicileri.add(f); if (sonGirisHatasi) f(sonGirisHatasi); }
 
 function bildir(k) {
   simdiki = k;
@@ -28,7 +32,7 @@ export async function baslat(yapilandirma) {
       fb = { auth: a, au: auth, db, fs };
       mod = 'firebase';
       await auth.setPersistence(a, auth.browserLocalPersistence);
-      auth.getRedirectResult(a).catch(() => {});
+      auth.getRedirectResult(a).catch((e) => { sonGirisHatasi = e; for (const d of hataDinleyicileri) d(e); });
       auth.onAuthStateChanged(a, (u) => bildir(u ? {
         uid: u.uid, ad: u.displayName || u.email?.split('@')[0] || 'Sen', eposta: u.email ?? '', foto: u.photoURL ?? null, saglayici: 'firebase'
       } : null));

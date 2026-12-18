@@ -4,7 +4,7 @@ import {
   katla, kucult, tarihBul, saatBul, birimliSayi, tumSayilar, ilkHarfBuyuk, sayiOku, GUNLER, AY_ADLARI
 } from './metin.js';
 import { sehirleriBul, paralariBul } from './sehirler.js';
-import { TURLER, GUN_KODLARI, SINIR, ORNEKLER } from './katalog.js';
+import { TURLER, GUN_KODLARI, SINIR, ORNEKLER, GORUNUMLER, YAZILAR } from './katalog.js';
 
 // ---------- Katman 0: giriş denetimi ----------
 const ENJEKSIYON = [
@@ -30,12 +30,18 @@ export function denetle(ham) {
 
 // ---------- Ortak yardımcılar ----------
 const RENK_KELIMELERI = [
+  [/gok mavi|acik mavi|bebek mavi|\bgok\b/, 'gok'],
   [/deniz mavisi|turkuaz|camgobegi|lahor|petrol/, 'lahor'],
   [/lacivert|mavi|civit/, 'civit'],
-  [/yesil|toprak rengi|haki|zumrut/, 'toprak'],
-  [/sari|turuncu|zerdecal|hardal|altin rengi/, 'zerdecal'],
+  [/zeytin|haki/, 'zeytin'],
+  [/yesil|toprak rengi|zumrut/, 'toprak'],
+  [/turuncu|mercan|portakal|kiremit/, 'mercan'],
+  [/sari|zerdecal|hardal|altin rengi/, 'zerdecal'],
   [/kirmizi|bordo|kok ?boya|al renk/, 'kokboya'],
-  [/pembe|gul kurusu|mor|eflatun/, 'gul']
+  [/lavanta|\bmor\b|lila|eflatun|menekse/, 'lavanta'],
+  [/pembe|gul kurusu/, 'gul'],
+  [/kahverengi|kahve rengi|\bkahve renk|tarcin|\bkahve\b(?= ?(?:yap|olsun|renk))/, 'kahve'],
+  [/siyah|\bgri\b|antrasit|\bkara\b|is karasi|komur/, 'is']
 ];
 export function renkBul(f) {
   for (const [re, renk] of RENK_KELIMELERI) if (re.test(f)) return renk;
@@ -464,11 +470,27 @@ export function coz(hamNiyet, { simdi = new Date() } = {}) {
 }
 
 // ---------- Var olan kutuyu kurallarla düzenleme ----------
-const BILINEN = /^(bunu|bu|onu|şunu|sunu|kutuyu|kutu|kutunun|icin|ve|ile|daha|biraz|cok|az|bir|de|da|ki|lutfen|yap|yapar|misin|olsun|olsa|et|getir|goster|buyut\w*|kucult\w*|genislet\w*|daralt\w*|buyuk|kucuk|renk\w*|reng\w*|boya\w*|baslig\w*|baslik\w*|adin\w*|ismin\w*|ekle\w*|ilave|koy|cikar\w*|kaldir\w*|sil|haftalik|gunluk|gun\w*|hedef\w*|bardak\w*|dakika\w*|dk|mola\w*|calisma\w*|odak|cizgi\w*|cubuk\w*|sutun\w*|grafik\w*|tamamlan\w*|biten\w*|olan\w*|temizle|sehr\w*|sehir\w*|tarih\w*|saat\w*|tahmin\w*|miktar\w*|para\w*|kur\w*|ders\w*|madde\w*|liste\w*|deniz|mavi\w*|lacivert|turkuaz|camgobegi|yesil\w*|sari\w*|turuncu|kirmizi\w*|bordo|pembe|mor|civit|lahor|toprak|zerdecal|gul|kokboya|olarak|degistir\w*|murekkep\w*|sade\w*|yalin|cizgisiz|minimal|gorunum\w*|ebru|zemin\w*|dolu|renkli|hali|kenar|don\w*|geri|tl|lira|dolar\w*|euro\w*|avro|sterlin\w*)$/;
+const BILINEN = /^(bunu|bu|onu|şunu|sunu|kutuyu|kutu|kutunun|icin|ve|ile|daha|biraz|cok|az|bir|de|da|ki|lutfen|yap|yapar|misin|olsun|olsa|et|getir|goster|buyut\w*|kucult\w*|genislet\w*|daralt\w*|buyuk|kucuk|renk\w*|reng\w*|boya\w*|baslig\w*|baslik\w*|adin\w*|ismin\w*|ekle\w*|ilave|koy|cikar\w*|kaldir\w*|sil|haftalik|gunluk|gun\w*|hedef\w*|bardak\w*|dakika\w*|dk|mola\w*|calisma\w*|odak|cizgi\w*|cubuk\w*|sutun\w*|grafik\w*|tamamlan\w*|biten\w*|olan\w*|temizle|sehr\w*|sehir\w*|tarih\w*|saat\w*|tahmin\w*|miktar\w*|para\w*|kur\w*|ders\w*|madde\w*|liste\w*|deniz|mavi\w*|lacivert|turkuaz|camgobegi|yesil\w*|sari\w*|turuncu|kirmizi\w*|bordo|pembe|mor|civit|lahor|toprak|zerdecal|gul|kokboya|olarak|gibi|mod\w*|tip\w*|halin\w*|degistir\w*|murekkep\w*|sade\w*|yalin|cizgisiz|minimal|gorunum\w*|ebru\w*|cini\w*|iznik|defter\w*|gece\w*|karanlik|koyu|kontur\w*|cerceve\w*|gazete\w*|pastel|tezhip\w*|yaldiz\w*|altin|blok\w*|degrade|gradyan|yazi\w*|font\w*|el|daktilo|modern|klasik|stil\w*|tasarim\w*|tema\w*|tarz\w*|lavanta|zeytin|kahve\w*|siyah|gri|mercan|gok|lila|haki|zemin\w*|dolu|renkli|hali|kenar|don\w*|geri|tl|lira|dolar\w*|euro\w*|avro|sterlin\w*)$/;
 function anlasilmayanKelimeler(f, sehirler) {
   const sehirParcalari = new Set(sehirler.flatMap((s) => s.metin.split(' ')));
   return f.split(/[^a-z0-9]+/).filter((k) => k.length >= 3 && !/^\d/.test(k) && !BILINEN.test(k) && ![...sehirParcalari].some((p) => k.startsWith(p)) && !sayiOku(k));
 }
+
+const STIL_KELIMELERI = [
+  [/murekkep|dolu zemin|renkli zemin/, 'murekkep'], [/\bsade\w*|yalin|cizgisiz|minimal/, 'sade'],
+  [/\bcini\w*|iznik|seramik/, 'cini'], [/defter\w*|cizgili kagit|not kagid/, 'defter'],
+  [/\bgece\w*|karanlik|koyu (?:tema|mod|stil|yap|olsun|zemin)|\bdark\b/, 'gece'], [/kontur|cerceveli|outline|sadece cerceve/, 'kontur'],
+  [/gazete\w*|dergi\w*|matbaa/, 'gazete'], [/pastel|yumusak renk|tatli renk/, 'pastel'],
+  [/tezhip\w*|yaldiz\w*|altin cerceve|osmanli|minyatur/, 'tezhip'], [/\bblok\w*|brutal\w*|kalin cerceve|keskin golge/, 'blok'],
+  [/degrade|gradyan|gradient|gecisli|renk gecis/, 'degrade'], [/ebru (?:gorunum|hali|yap|stil)|kenar ebru|ebrulu/, 'ebru']
+];
+const YAZI_KELIMELERI = [
+  [/el yazi|kalem yazi|el ile yaz|el yaz/, 'el'], [/daktilo|kod yazi|monospace|\bmono\b|bilgisayar yazi/, 'daktilo'],
+  [/modern yazi|duz yazi|\bsans\b|yazi\w* modern/, 'modern'], [/klasik yazi|\bserif\b|tirnakli|yazi\w* klasik/, 'klasik']
+];
+export const stilBul = (f) => STIL_KELIMELERI.find(([re]) => re.test(f))?.[1] ?? null;
+export const yaziBul = (f) => YAZI_KELIMELERI.find(([re]) => re.test(f))?.[1] ?? null;
+const TASARIM_ISTEGI = /tasarim|gorunu[sm]|\bstil|\btema\w*|\bsekl|\btarz|guzellestir|sik(?:lastir| yap| olsun| dursun)|daha (?:guzel|sik|hos|estetik|havali|modern|canli|farkli|ozgun|renkli)|farkli (?:yap|gorun|bir)|makyaj|renklendir|susle|degistir$|degistir(?:ir) misin|reng\w* degis|renk\w* degis|yazi\w* degis|font/;
 
 export function duzenle(hamIstek, kutu, { simdi = new Date() } = {}) {
   const d = denetle(hamIstek);
@@ -476,7 +498,7 @@ export function duzenle(hamIstek, kutu, { simdi = new Date() } = {}) {
   const ham = d.metin;
   const f = katla(ham);
   const tip = TURLER[kutu.tur];
-  const yeni = structuredClone({ tur: kutu.tur, baslik: kutu.baslik, renk: kutu.renk, gorunum: kutu.gorunum ?? 'ebru', w: kutu.w, h: kutu.h, ayar: kutu.ayar });
+  const yeni = structuredClone({ tur: kutu.tur, baslik: kutu.baslik, renk: kutu.renk, gorunum: kutu.gorunum ?? 'ebru', yazi: kutu.yazi ?? 'klasik', w: kutu.w, h: kutu.h, ayar: kutu.ayar });
   const degisti = [];
   let serbestMetin = false;
 
@@ -485,8 +507,10 @@ export function duzenle(hamIstek, kutu, { simdi = new Date() } = {}) {
 
   if (/buyut|daha buyuk|genislet|buyuk yap/.test(f)) { yeni.w = Math.min(12, yeni.w + 2); yeni.h = Math.min(12, yeni.h + 1); degisti.push('büyütüldü'); }
   if (/kucult|daha kucuk|daralt|kucuk yap/.test(f)) { yeni.w = Math.max(tip.enAz[0], yeni.w - 1); yeni.h = Math.max(tip.enAz[1], yeni.h - 1); degisti.push('küçültüldü'); }
-  const gor = /murekkep|dolu zemin|renkli zemin/.test(f) ? 'murekkep' : /\bsade\w*|yalin|cizgisiz|minimal/.test(f) ? 'sade' : /ebru (?:gorunum|hali|yap)|kenar ebru/.test(f) ? 'ebru' : null;
-  if (gor && gor !== yeni.gorunum) { yeni.gorunum = gor; degisti.push(`görünüm: ${gor}`); }
+  const gor = stilBul(f);
+  if (gor && gor !== yeni.gorunum) { yeni.gorunum = gor; degisti.push(`stil: ${GORUNUMLER[gor]}`); }
+  const yazi = yaziBul(f);
+  if (yazi && yazi !== yeni.yazi) { yeni.yazi = yazi; degisti.push(`yazı: ${YAZILAR[yazi]}`); }
   const renk = renkBul(f);
   if (renk && /renk|yap\b|olsun|boya|\w+(?:ye|ya|e|a) (?:cevir|boya)/.test(f) && renk !== yeni.renk) { yeni.renk = renk; degisti.push('renk değişti'); }
   const bm = ham.match(/(?:başlığ[ıi]|başlık|adın[ıi]|ismini)\s*(?:[:=]\s*)?[“"']?(.+?)[”"']?\s*(?:yap|olsun|koy|olarak değiştir)?\s*$/i);
@@ -624,6 +648,11 @@ export function duzenle(hamIstek, kutu, { simdi = new Date() } = {}) {
       if (/turkiye/.test(f)) { yeni.ayar.bolge = 'turkiye'; degisti.push('Türkiye'); }
       break;
     }
+  }
+  // "Tasarımını değiştir", "daha şık olsun", "rengini değiştir": belirli bir stil/renk/yazı söylenmediyse
+  // tasarım stüdyosu açılır; kullanıcı yüzlerce bileşim arasından canlı önizlemeyle seçer.
+  if (!degisti.length && TASARIM_ISTEGI.test(f)) {
+    return { durum: 'tasarim', katman: 'kural', odak: /renk|reng|boya/.test(f) ? 'renk' : /yazi|font|harf/.test(f) ? 'yazi' : 'stil' };
   }
   if (!degisti.length) return { durum: 'belirsiz', katman: 'kural', neden: 'Bu değişikliği kurallarla yapamadım.' };
   // İsteğin bir kısmı kurallarla karşılanmadıysa ("Ege için haftalık ve daha ferah yap"),

@@ -1,7 +1,7 @@
 // Kutu tanımı doğrulayıcı. Yapay zekânın (ya da kural katmanının) ürettiği JSON buradan
 // geçmeden tuvale ulaşamaz. Kural: tanınmayan alan atılır, sınır aşan uzunluk kırpılır,
 // tür/biçim hatası ise kutuyu tümden reddeder.
-import { TURLER, RENK_ADLARI, GORUNUM_ADLARI, SINIR, BLOK_KURALI } from './katalog.js';
+import { TURLER, RENK_ADLARI, GORUNUM_ADLARI, YAZI_ADLARI, SINIR, BLOK_KURALI } from './katalog.js';
 
 const KONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g;
 
@@ -140,7 +140,8 @@ export function dogrula(ham) {
   const w = tamSayi(ham.w, tip.enAz[0], SINIR.sutun, tip.boyut[0]);
   const h = tamSayi(ham.h, tip.enAz[1], SINIR.satir, tip.boyut[1]);
   const gorunum = GORUNUM_ADLARI.includes(ham.gorunum) ? ham.gorunum : 'ebru';
-  const tanim = { tur, baslik, renk, gorunum, w, h, ayar };
+  const yazi = YAZI_ADLARI.includes(ham.yazi) ? ham.yazi : 'klasik';
+  const tanim = { tur, baslik, renk, gorunum, yazi, w, h, ayar };
   if (typeof ham.aciklama === 'string' && ham.aciklama.trim()) tanim.aciklama = metinTemizle(ham.aciklama, 200);
   return { ok: true, tanim };
 }

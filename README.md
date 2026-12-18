@@ -98,7 +98,7 @@ Bir istek sırayla üç basamaktan geçer; böylece “yapamam” cevabı nadir 
    - tıklayınca doğrudan önizlemesi gelen, en yakın 2–3 öneri: modelin önerdikleri ve konuya göre yerel eşleşmeler (oyun → zar, yazı-tura, satranç kopya kâğıdı);
    - “Yapabildiklerim” listesi: 24 türün her biri, örnek bir istekle.
 
-   Yapay zekâ bağlı değilken yalnızca kural katmanının gerçekten çözebildiği öneriler gösterilir; her öneri gösterilmeden önce kural katmanından geçirilir. Boş tuvaldeki **Tüm kutu türlerini gör** bağlantısı da aynı listeyi açar.
+   Yapay zekâ bağlı değilken yalnızca kural katmanının gerçekten çözebildiği öneriler gösterilir; her öneri gösterilmeden önce kural katmanından geçirilir.
 
 ## Tasarım seçenekleri
 

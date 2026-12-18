@@ -8,13 +8,31 @@ export const RENKLER = {
   toprak: 'Toprak yeşili',
   zerdecal: 'Zerdeçal',
   kokboya: 'Kök boya',
-  gul: 'Gül kurusu'
+  gul: 'Gül kurusu',
+  lavanta: 'Lavanta',
+  zeytin: 'Zeytin',
+  kahve: 'Kahve',
+  is: 'İs karası',
+  mercan: 'Mercan',
+  gok: 'Gök mavisi'
 };
 export const RENK_ADLARI = Object.keys(RENKLER);
 
-// Kutunun görünümü: ebru (kenar ebrulu kâğıt), mürekkep (renk zemine dolar), sade (çizgisiz, yalın).
-export const GORUNUMLER = { ebru: 'Ebru', murekkep: 'Mürekkep', sade: 'Sade' };
+// Kutunun görünümü (stil). Hepsi aynı veriyi gösterir; yalnızca kâğıt, kenar ve gölge değişir.
+export const GORUNUMLER = {
+  ebru: 'Ebru', murekkep: 'Mürekkep', sade: 'Sade', cini: 'Çini', defter: 'Defter', gece: 'Gece',
+  kontur: 'Kontur', gazete: 'Gazete', pastel: 'Pastel', tezhip: 'Tezhip', blok: 'Blok', degrade: 'Degrade'
+};
 export const GORUNUM_ADLARI = Object.keys(GORUNUMLER);
+export const GORUNUM_TARIFLERI = {
+  ebru: 'kenarı ebrulu kâğıt', murekkep: 'renk zemine dolar', sade: 'çizgisiz, yalın', cini: 'İznik çinisi bordürlü sırlı beyaz',
+  defter: 'çizgili defter sayfası', gece: 'her temada koyu, ışıyan renk', kontur: 'yalnızca kalın renkli çerçeve', gazete: 'gazete sütunu, çift çizgi',
+  pastel: 'renge boyanmış yumuşak zemin', tezhip: 'altın yaldızlı çerçeve', blok: 'kalın çerçeve, keskin gölge', degrade: 'renkten renge geçen zemin'
+};
+
+// Yazı tipi: başlık ve büyük sayılar bu yazıyla dizilir.
+export const YAZILAR = { klasik: 'Klasik', modern: 'Modern', daktilo: 'Daktilo', el: 'El yazısı' };
+export const YAZI_ADLARI = Object.keys(YAZILAR);
 
 export const GUN_KODLARI = ['pzt', 'sal', 'car', 'per', 'cum', 'cmt', 'paz'];
 

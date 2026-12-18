@@ -1,11 +1,13 @@
 // Ebru — uygulama akışı: giriş, tuval, istek -> önizleme -> "Saklayayım mı?" -> kalıcılık.
 import * as kimlik from './kimlik.js';
 import { depoOlustur } from './depo.js';
-import { coz, duzenle, oneriBul } from './niyet.js';
+import { coz, duzenle, oneriBul, renkBul } from './niyet.js';
 import { dogrula } from './sema.js';
 import { sor, ZekaHatasi, hataMesaji } from './zeka.js';
 import { MODEL } from './istem.js';
-import { TURLER, RENKLER, ORNEKLER } from './katalog.js';
+import { TURLER, RENKLER, ORNEKLER, GORUNUMLER, GORUNUM_TARIFLERI, YAZILAR } from './katalog.js';
+import { HAZIR_TEMALAR, TASARIM_SAYISI, karistir, temaAdi } from './tasarim.js';
+import { katla } from './metin.js';
 import { kutuIcerigi, el, ekle, yenile } from './kutular.js';
 import { ikon } from './ikonlar.js';
 import { Tekne, tohumlu, ozet, kenarEbrusu } from './desen.js';
@@ -18,8 +20,8 @@ const azHareket = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- Tema ve renkler ----------
 const PIGMENT = {
-  acik: { civit: '#2f4a8a', lahor: '#1d6d76', toprak: '#3f7347', zerdecal: '#b9800f', kokboya: '#a8342b', gul: '#a95767', su: '#dfe7e5', kagit: '#fcfdfb' },
-  koyu: { civit: '#8ea6e6', lahor: '#5fb7bf', toprak: '#84b98a', zerdecal: '#e2b04a', kokboya: '#e57a6e', gul: '#e19aa8', su: '#0f1d21', kagit: '#172a2f' }
+  acik: { civit: '#2f4a8a', lahor: '#1d6d76', toprak: '#3f7347', zerdecal: '#b9800f', kokboya: '#a8342b', gul: '#a95767', lavanta: '#5b4a9e', zeytin: '#5f6420', kahve: '#6e4b2f', is: '#2e3640', mercan: '#b04a22', gok: '#256aa3', su: '#dfe7e5', kagit: '#fcfdfb' },
+  koyu: { civit: '#8ea6e6', lahor: '#5fb7bf', toprak: '#84b98a', zerdecal: '#e2b04a', kokboya: '#e57a6e', gul: '#e19aa8', lavanta: '#b8a9ee', zeytin: '#c6ca72', kahve: '#d5a77d', is: '#c9d1d9', mercan: '#f2a07c', gok: '#8cc4f0', su: '#0f1d21', kagit: '#172a2f' }
 };
 const tema = () => (document.documentElement.dataset.tema === 'koyu' ? 'koyu' : 'acik');
 const pigment = (ad) => PIGMENT[tema()][ad];
@@ -257,7 +259,7 @@ function kutularinKenariniYenile() {
 function kutuKabugu(k, { onizleme = false } = {}) {
   const baslikId = `${k.id}-baslik`;
   const kabuk = el('article', {
-    sinif: `kutu${onizleme ? ' kutu-onizleme' : ''}${k.sabit ? ' sabit' : ''}`, 'data-renk': k.renk, 'data-tur': k.tur, 'data-gorunum': k.gorunum ?? 'ebru',
+    sinif: `kutu${onizleme ? ' kutu-onizleme' : ''}${k.sabit ? ' sabit' : ''}`, 'data-renk': k.renk, 'data-tur': k.tur, 'data-gorunum': k.gorunum ?? 'ebru', 'data-yazi': k.yazi ?? 'klasik',
     'aria-labelledby': baslikId, tabindex: onizleme ? null : '0'
   });
   const kenar = el('div', { sinif: 'kutu-kenar', 'aria-hidden': 'true' });
@@ -265,6 +267,7 @@ function kutuKabugu(k, { onizleme = false } = {}) {
   kenar.style.setProperty('--kenar-x', `${-(ozet(k.id) % 360)}px`);
   const araclar = onizleme ? null : el('div', { sinif: 'kutu-araclar' },
     el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'sabitle', 'aria-pressed': String(!!k.sabit), 'aria-label': k.sabit ? 'Sabitlemeyi kaldır' : 'Yerine sabitle', title: k.sabit ? 'Sabitlemeyi kaldır' : 'Yerine sabitle' }, ikon(k.sabit ? 'raptiyeDolu' : 'raptiye', { boyut: 16 })),
+    el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'tasarim', 'aria-label': `${k.baslik} kutusunun tasarımını değiştir`, title: 'Tasarım' }, ikon('palet', { boyut: 16 })),
     el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'gelistir', 'aria-label': `${k.baslik} kutusunu geliştir`, title: 'Geliştir' }, ikon('gelistir', { boyut: 16 })),
     el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'sil', 'aria-label': `${k.baslik} kutusunu sil`, title: 'Sil' }, ikon('sil', { boyut: 16 })));
   const bas = el('header', { sinif: 'kutu-bas' },
@@ -287,11 +290,18 @@ function kutuCiz(k) {
     const odak = eski.el.contains(document.activeElement) ? document.activeElement.dataset?.eylem : null;
     eski.el.replaceWith(kabuk);
     S.cizilen.set(k.id, { el: kabuk, temizle });
+    tutamaklariYenile(kabuk);
     if (odak) kabuk.querySelector(`[data-eylem="${odak}"]`)?.focus();
     return kabuk;
   }
   S.cizilen.set(k.id, { el: kabuk, temizle });
   return kabuk;
+}
+
+// gridstack tutamakları (.kutu-bas) kurulduğu anda yakalar. Kutu yeniden çizilince başlık öğesi
+// değişir; yenilenmezse eski, sayfadan kalkmış başlık dinlenir ve kutu artık sürüklenemez.
+function tutamaklariYenile(kabuk) {
+  kabuk.closest('.grid-stack-item')?.ddElement?.ddDraggable?.refreshHandles();
 }
 
 function izgaraOgesi(k) {
@@ -443,6 +453,7 @@ async function isle(niyet) {
   const kural = mevcut ? duzenle(niyet, mevcut, { simdi }) : coz(niyet, { simdi });
 
   if (kural.durum === 'red') { istekDurumu(kural.mesaj, 'hata'); return; }
+  if (kural.durum === 'tasarim' && mevcut) { tasarimStudyosu({ onceki: mevcut, odak: kural.odak, niyet }); return; }
   // Kısmi kural sonucu: yapay zekâ bağlıysa ona sor; değilse kuralların yapabildiğini öner.
   const tokenOnce = kural.durum === 'kismi' ? await kimlik.jeton().catch(() => null) : null;
   if (kural.durum === 'kismi' && !yapayZekaYolu(!!tokenOnce)) {
@@ -540,7 +551,7 @@ function oneriGoster(oneri) {
   const geciciId = 'onizleme-' + Math.random().toString(36).slice(2, 8);
   const gecici = (t, ek = '') => ({ ...t, id: onceki ? onceki.id : geciciId + ek, kaynak, durum: onceki?.durum ?? {}, olusturma: Date.now() });
   // Yeni kutuda üç tasarım seçeneği; düzenlemede önce / sonra.
-  oneri.secenekler = onceki ? null : secenekUret(tanim);
+  oneri.secenekler = onceki ? null : secenekUret(tanim, oneri.niyet, { renkSabit: !!renkBul(katla(oneri.niyet ?? '')) });
   oneri.secili = 0;
   const bolum = $('#onizleme');
   const cok = !!oneri.secenekler && oneri.secenekler.length > 1;
@@ -573,7 +584,8 @@ function oneriGoster(oneri) {
   const hayir = el('button', { type: 'button', sinif: 'dugme', id: 'hayir', onclick: oneriyiReddet }, 'Hayır');
   const soru = onceki ? 'Değişikliği uygulayayım mı?' : cok ? 'Birini seç. Saklayayım mı?' : 'Saklayayım mı?';
   yenile(bolum,
-    el('div', { sinif: 'onizleme-ust' }, izSatiri(oneri.iz), cok ? el('p', { sinif: 'iz-ek', metin: '3 seçenek · ek sorgu yok · 1, 2, 3 ile seç' }) : null),
+    el('div', { sinif: 'onizleme-ust' }, izSatiri(oneri.iz), cok ? el('p', { sinif: 'iz-ek' }, '3 seçenek · ek sorgu yok · 1, 2, 3 ile seç · ',
+      el('button', { type: 'button', sinif: 'baglanti-dugme', id: 'daha-fazla-tasarim', onclick: () => tasarimStudyosu({ tanim: oneri.secenekler[oneri.secili].tanim, niyet: oneri.niyet, iz: oneri.iz }) }, `${TASARIM_SAYISI} tasarımdan seç`)) : null),
     kartlar,
     notlar.length ? el('ul', { sinif: 'onizleme-notlar' }, notlar.map((n) => el('li', { metin: n }))) : null,
     el('div', { sinif: 'karar' }, el('p', { sinif: 'karar-soru', id: 'karar-soru', metin: soru }), el('div', { sinif: 'karar-dugmeler', role: 'group', 'aria-labelledby': 'karar-soru' }, hayir, evet)),
@@ -584,6 +596,103 @@ function oneriGoster(oneri) {
   bolum.classList.add('aciliyor');
   setTimeout(() => bolum.classList.remove('aciliyor'), 700);
   evet.focus({ preventScroll: true });
+}
+
+// Tasarım stüdyosu: 12 stil × 12 renk × 4 yazı, hazır temalar ve karıştır. Yalnızca gorunum,
+// renk ve yazi değişir; kutunun verisine dokunulmaz. Yapay zekâya sorulmaz, anında önizlenir.
+function radyoOklari(e) {
+  const yon = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!yon) return;
+  const dugmeler = [...e.currentTarget.querySelectorAll('[role=radio]')];
+  const i = dugmeler.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const sonraki = dugmeler[(i + yon + dugmeler.length) % dugmeler.length];
+  sonraki.click();
+  sonraki.focus();
+}
+
+function tasarimStudyosu({ onceki = null, tanim = null, odak = 'stil', niyet = '', iz = null }) {
+  if (S.mesgul) return;
+  const temel = tanim ?? { tur: onceki.tur, baslik: onceki.baslik, renk: onceki.renk, gorunum: onceki.gorunum ?? 'ebru', yazi: onceki.yazi ?? 'klasik', w: onceki.w, h: onceki.h, ayar: onceki.ayar };
+  oneriKapat(true);
+  istekDurumu('');
+  const o = { tanim: structuredClone(temel), onceki, niyet, iz: iz ?? { katman: 'kural', sure: 0 }, studyo: true, temizleyiciler: [], secenekler: null };
+  o.tanim.gorunum ??= 'ebru';
+  o.tanim.yazi ??= 'klasik';
+  S.oneri = o;
+  const bolum = $('#onizleme');
+  const sahne = el('div', { sinif: 'studyo-sahne' });
+  const ad = el('p', { sinif: 'studyo-ad', 'aria-live': 'polite' });
+  const ilk = `${GORUNUMLER[o.tanim.gorunum]} · ${RENKLER[o.tanim.renk]} · ${YAZILAR[o.tanim.yazi]}`;
+  const miniler = [];
+
+  const onizle = () => {
+    o.temizleyiciler.forEach((t) => t());
+    o.temizleyiciler = [];
+    const k = { ...o.tanim, id: onceki ? onceki.id : 'studyo', kaynak: onceki?.kaynak ?? (o.iz.katman === 'gemini' ? 'gemini' : 'kural'), durum: onceki?.durum ?? {}, olusturma: Date.now() };
+    const { kabuk, temizle } = kutuKabugu(k, { onizleme: true });
+    o.temizleyiciler.push(temizle);
+    kabuk.style.setProperty('--h', Math.min(k.h, 5));
+    yenile(sahne, kabuk);
+    const tema = temaAdi(o.tanim);
+    ad.textContent = `${tema ? `${tema} · ` : ''}${GORUNUMLER[o.tanim.gorunum]} · ${RENKLER[o.tanim.renk]} · ${YAZILAR[o.tanim.yazi]}`;
+    for (const b of bolum.querySelectorAll('[data-alan]')) {
+      const secili = o.tanim[b.dataset.alan] === b.dataset.deger;
+      b.setAttribute('aria-checked', String(secili));
+      b.tabIndex = secili ? 0 : -1;
+    }
+    for (const b of bolum.querySelectorAll('[data-tema]')) b.setAttribute('aria-pressed', String(tema === b.dataset.tema));
+    for (const m of miniler) {
+      m.dataset.renk = o.tanim.renk;
+      m.dataset.yazi = o.tanim.yazi;
+      m.firstChild.style.backgroundImage = `url(${kenarUrl({ id: `mini-${m.dataset.gorunum}`, renk: o.tanim.renk })})`;
+    }
+  };
+  const sec = (alan, deger) => { o.tanim[alan] = deger; onizle(); };
+  const grup = (baslik, alan, secenekler, icerik) => el('fieldset', { sinif: `studyo-alan studyo-${alan}` },
+    el('legend', { metin: baslik }),
+    el('div', { sinif: 'studyo-secimler', role: 'radiogroup', 'aria-label': baslik, onkeydown: radyoOklari },
+      secenekler.map(([deger, etiket]) => el('button', {
+        type: 'button', role: 'radio', 'data-alan': alan, 'data-deger': deger, 'aria-checked': 'false', tabindex: '-1',
+        title: etiket, onclick: () => sec(alan, deger)
+      }, ...icerik(deger, etiket)))));
+
+  const stiller = grup('Stil', 'gorunum', Object.entries(GORUNUMLER), (g, etiket) => {
+    const mini = el('span', { sinif: 'kutu studyo-mini', 'data-gorunum': g, 'data-renk': o.tanim.renk, 'data-yazi': o.tanim.yazi, 'aria-hidden': 'true' },
+      el('span', { sinif: 'kutu-kenar' }), el('span', { sinif: 'studyo-mini-baslik', metin: 'Aa' }), el('span', { sinif: 'studyo-mini-cizgi' }));
+    miniler.push(mini);
+    return [mini, el('span', { sinif: 'studyo-etiket', metin: etiket }), el('span', { sinif: 'gorunmez', metin: `: ${GORUNUM_TARIFLERI[g]}` })];
+  });
+  const renkler = grup('Renk', 'renk', Object.entries(RENKLER), (r, etiket) => [el('span', { sinif: 'studyo-renk', 'aria-hidden': 'true', stil: { background: `var(--${r})` } }), el('span', { sinif: 'gorunmez', metin: etiket })]);
+  const yazilar = grup('Yazı', 'yazi', Object.entries(YAZILAR), (y, etiket) => [el('span', { sinif: 'studyo-yazi-ornek', 'data-yazi': y, 'aria-hidden': 'true', metin: 'Aa' }), el('span', { sinif: 'studyo-etiket', metin: etiket })]);
+  const temalar = el('fieldset', { sinif: 'studyo-alan studyo-temalar' },
+    el('legend', { metin: 'Hazır temalar' }),
+    el('div', { sinif: 'studyo-tema-liste' }, HAZIR_TEMALAR.map((t) => el('button', {
+      type: 'button', sinif: 'studyo-tema', 'data-tema': t.ad, 'aria-pressed': 'false',
+      onclick: () => { Object.assign(o.tanim, { gorunum: t.gorunum, renk: t.renk, yazi: t.yazi }); onizle(); }
+    }, el('span', { sinif: 'studyo-tema-nokta', 'aria-hidden': 'true', stil: { background: `var(--${t.renk})` } }), t.ad))));
+
+  const evet = el('button', { type: 'button', sinif: 'dugme dugme-renkli', id: 'evet', onclick: oneriyiSakla }, ikon('tamam', { boyut: 16 }), onceki ? 'Evet, uygula' : 'Evet, sakla');
+  const hayir = el('button', { type: 'button', sinif: 'dugme', id: 'hayir', onclick: oneriyiReddet }, 'Hayır');
+  const karistirDugme = el('button', { type: 'button', sinif: 'dugme dugme-kucuk', id: 'karistir', onclick: () => { Object.assign(o.tanim, karistir(o.tanim)); onizle(); } }, ikon('karistir', { boyut: 15 }), 'Karıştır');
+  yenile(bolum,
+    el('div', { sinif: 'onizleme-ust' },
+      el('p', { sinif: 'iz iz-kural' }, el('span', { sinif: 'iz-damla', 'aria-hidden': 'true' }), el('strong', { metin: 'Tasarım stüdyosu' }), ` · ${TASARIM_SAYISI} bileşim · ek sorgu yok · veriler korunur`),
+      karistirDugme),
+    el('div', { sinif: 'studyo' },
+      el('div', { sinif: 'studyo-sol' }, sahne, ad, onceki ? el('p', { sinif: 'studyo-once', metin: `Şu an: ${ilk}` }) : null),
+      el('div', { sinif: 'studyo-sag' }, temalar, stiller, renkler, yazilar)),
+    el('div', { sinif: 'karar' }, el('p', { sinif: 'karar-soru', id: 'karar-soru', metin: onceki ? 'Bu tasarımı uygulayayım mı?' : 'Bu tasarımla saklayayım mı?' }),
+      el('div', { sinif: 'karar-dugmeler', role: 'group', 'aria-labelledby': 'karar-soru' }, hayir, evet)));
+  bolum.classList.add('studyo-acik');
+  document.querySelector('.istek-kati').classList.add('genis');
+  onizle();
+  bolum.hidden = false;
+  bolum.classList.remove('kapaniyor');
+  const hedef = { stil: stiller, renk: renkler, yazi: yazilar }[odak] ?? stiller;
+  hedef.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+  if (onceki) for (const [kid, c] of S.cizilen) c.el.classList.toggle('secili', kid === onceki.id);
 }
 
 // Kutuya çevrilemeyen istek: boş bir ret yerine çalışan öneriler ve tüm türlerin listesi.
@@ -637,10 +746,12 @@ function secenekSec(sira, odakla = false) {
 function oneriKapat(hemen = false) {
   const bolum = $('#onizleme');
   S.oneri?.temizleyiciler?.forEach((t) => t());
+  const studyodu = S.oneri?.studyo && S.oneri.onceki && !S.duzenlenen;
   S.oneri = null;
   S.yonlendirme = null;
-  bolum.classList.remove('yonlendirme');
+  bolum.classList.remove('yonlendirme', 'studyo-acik');
   document.querySelector('.istek-kati').classList.remove('genis');
+  if (studyodu) for (const c of S.cizilen.values()) c.el.classList.remove('secili');
   if (hemen || azHareket()) { bolum.hidden = true; bolum.replaceChildren(); return; }
   bolum.classList.add('kapaniyor');
   setTimeout(() => { if (!S.oneri) { bolum.hidden = true; bolum.replaceChildren(); bolum.classList.remove('kapaniyor'); } }, 380);
@@ -705,7 +816,6 @@ function onerileriCiz() {
   const r = tohumlu(Math.floor(Date.now() / 864e5));
   const secili = [...BASLANGIC_ORNEKLERI].sort(() => r() - 0.5).slice(0, 4);
   $('#oneriler').replaceChildren(...secili.map((o) => el('li', {}, el('button', { type: 'button', sinif: 'oneri', metin: o, onclick: () => { $('#niyet').value = o; sayacGuncelle(); $('#niyet').focus(); } }))));
-  $('#tum-turler').onclick = () => yonlendir({ baslik: 'Neler yapabilirim?', neden: 'Bir türe dokun; örnek istek gönderilir ve önizlemesi gelir. Kendi cümlenle de yazabilirsin.', oneriler: [] });
 }
 
 // ---------- Ayarlar penceresi ----------
@@ -809,6 +919,7 @@ async function baslat() {
     if (d.dataset.eylem === 'sil') sil(id);
     if (d.dataset.eylem === 'sabitle') sabitle(id);
     if (d.dataset.eylem === 'gelistir') (S.duzenlenen === id ? duzenlemeyiBirak() : duzenlemeyeBasla(id));
+    if (d.dataset.eylem === 'tasarim') { const k = S.kutular.find((x) => x.id === id); if (k) tasarimStudyosu({ onceki: k }); }
   });
   $('#izgara').addEventListener('keydown', klavyeIleTasi);
 

@@ -29,6 +29,8 @@ const YOL = {
   bardak: '<path d="M6 4h12l-1.6 16H7.6z"/>',
   bardakDolu: '<path d="M6 4h12l-1.6 16H7.6z"/><path d="M7 9h10l-1.1 10H8.1z" fill="currentColor" stroke="none"/>',
   kod: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+  palet: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.7 0-1 .8-1.6 1.8-1.6h2.1a4 4 0 0 0 4-4C20.5 6.4 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/>',
+  karistir: '<path d="M4 7h3.5c2.2 0 3.6 1.2 4.6 3l1.8 3.6c1 1.8 2.4 3 4.6 3H20M17 13.5l3 3-3 3M4 17h3.5c1.3 0 2.3-.4 3.1-1.1M13.4 8.1c.8-.7 1.8-1.1 3.1-1.1H20M17 4l3 3-3 3"/>',
   bilgi: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>'
 };
 

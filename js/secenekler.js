@@ -2,6 +2,7 @@
 // Birinci seçenek her zaman isteğin kendisidir; diğer ikisi görünümü ve türe göre içeriği değiştirir.
 // Kullanıcının verdiği bilgi (şehir, tarih, maddeler, sayılar) hiçbir seçenekte değişmez.
 import { TURLER, GORUNUMLER, SINIR } from './katalog.js';
+import { temaSec } from './tasarim.js';
 import { dogrula } from './sema.js';
 
 const kopya = (t) => structuredClone(t);
@@ -47,10 +48,12 @@ const ICERIK = {
 const VARSAYILAN = () => [['Geniş', (x) => { x.w += 1; }], ['Büyük', (x) => { x.w += 1; x.h += 1; }]];
 
 // Dönüş: [{ ad, aciklama, tanim }] — 3 seçenek (tanım geçersiz kalırsa daha az).
-export function secenekUret(tanim) {
+// tohum: aynı istek aynı seçenekleri getirsin diye (genellikle kullanıcının cümlesi).
+export function secenekUret(tanim, tohum = '', { renkSabit = false } = {}) {
   const ilk = kopya(tanim);
   ilk.gorunum ??= 'ebru';
-  const digerGorunumler = Object.keys(GORUNUMLER).filter((g) => g !== ilk.gorunum);
+  ilk.yazi ??= 'klasik';
+  const temalar = temaSec(`${tohum}|${tanim.tur}`, ilk);
   const icerik = (ICERIK[tanim.tur] ?? VARSAYILAN)(ilk);
   while (icerik.length < 2) icerik.push(...VARSAYILAN());
   const sonuc = [{ ad: GORUNUMLER[ilk.gorunum], aciklama: 'İsteğin', tanim: ilk }];
@@ -58,9 +61,11 @@ export function secenekUret(tanim) {
     const x = kopya(ilk);
     const [etiket, degistir] = icerik[i];
     degistir(x);
-    x.gorunum = digerGorunumler[i];
+    const t = temalar[i] ?? { gorunum: Object.keys(GORUNUMLER).filter((g) => g !== ilk.gorunum)[i], renk: x.renk, yazi: x.yazi };
+    // Kullanıcı rengi kendisi söylediyse renk korunur; yalnızca stil ve yazı değişir.
+    Object.assign(x, { gorunum: t.gorunum, yazi: t.yazi, renk: renkSabit ? x.renk : t.renk });
     const d = dogrula(sinirla(x));
-    if (d.ok) sonuc.push({ ad: GORUNUMLER[x.gorunum], aciklama: etiket, tanim: d.tanim });
+    if (d.ok) sonuc.push({ ad: t.ad ?? GORUNUMLER[x.gorunum], aciklama: etiket, tanim: d.tanim });
   }
   return sonuc;
 }

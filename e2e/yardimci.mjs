@@ -8,14 +8,16 @@ const dosya = (paket, ad) => readFileSync(require.resolve(`${paket}/files/${ad}`
 
 const YAZI = [
   ['Alegreya', 500], ['Alegreya', 600], ['Alegreya', 700],
-  ['Commissioner', 400], ['Commissioner', 500], ['Commissioner', 600]
+  ['Commissioner', 400], ['Commissioner', 500], ['Commissioner', 600],
+  ['Caveat', 600], ['Caveat', 700], ['IBM Plex Mono', 500]
 ];
+const PAKET = { alegreya: '@fontsource/alegreya', commissioner: '@fontsource/commissioner', caveat: '@fontsource/caveat', 'ibm-plex-mono': '@fontsource/ibm-plex-mono' };
 const ARALIK = {
   latin: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
   'latin-ext': 'U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF'
 };
 const yaziCss = YAZI.flatMap(([aile, agirlik]) => ['latin', 'latin-ext'].map((alt) =>
-  `@font-face{font-family:'${aile}';font-style:normal;font-weight:${agirlik};font-display:block;src:url(https://fonts.gstatic.com/yerel/${aile.toLowerCase()}-${alt}-${agirlik}-normal.woff2) format('woff2');unicode-range:${ARALIK[alt]};}`)).join('\n');
+  `@font-face{font-family:'${aile}';font-style:normal;font-weight:${agirlik};font-display:block;src:url(https://fonts.gstatic.com/yerel/${aile.toLowerCase().replace(/ /g, '-')}-${alt}-${agirlik}-normal.woff2) format('woff2');unicode-range:${ARALIK[alt]};}`)).join('\n');
 
 export const HAVA = {
   current: { temperature_2m: 14.2, apparent_temperature: 12.8, weather_code: 2, wind_speed_10m: 11.3, relative_humidity_2m: 64, is_day: 1 },
@@ -42,7 +44,7 @@ export async function disariyiSabitle(sayfa, { gemini = null, an = null } = {}) 
   await sayfa.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: yaziCss }));
   await sayfa.route('https://fonts.gstatic.com/yerel/**', (r) => {
     const ad = r.request().url().split('/').pop();
-    const paket = ad.startsWith('alegreya') ? '@fontsource/alegreya' : '@fontsource/commissioner';
+    const paket = PAKET[Object.keys(PAKET).find((k) => ad.startsWith(k))];
     r.fulfill({ contentType: 'font/woff2', body: dosya(paket, ad), headers: { 'access-control-allow-origin': '*' } });
   });
   await sayfa.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());

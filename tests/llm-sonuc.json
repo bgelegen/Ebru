@@ -1,37 +1,42 @@
 {
   "ozet": {
-    "tarih": "2026-12-18T13:27:32.058Z",
+    "tarih": "2026-12-18T18:36:02.750Z",
     "model": "gemini-3.1-flash-lite",
     "fiyat": {
       "girdi": 0.25,
       "cikti": 1.5
     },
-    "ornek": 26,
-    "tamDogru": 18,
-    "turDogru": 26,
-    "kismi": 8,
+    "ornek": 40,
+    "kutuOrnegi": 35,
+    "kutuTamDogru": 22,
+    "kutuTurDogru": 34,
+    "belirsizOrnegi": 5,
+    "belirsizDogru": 1,
+    "tamDogru": 23,
+    "turDogru": 35,
+    "kismi": 12,
     "yanlisTur": 0,
-    "hata": 0,
-    "kuralDisi": 0,
-    "belirlenimci": 26,
+    "hata": 1,
+    "kuralDisi": 4,
+    "belirlenimci": 40,
     "gecikmeMs": {
-      "medyan": 942,
-      "p90": 1141
+      "medyan": 1019,
+      "p90": 2709
     },
     "ortalamaToken": {
-      "girdi": 1437,
-      "cikti": 145
+      "girdi": 2205,
+      "cikti": 128
     },
-    "sorguBasinaMaliyetUSD": 0.00057675
+    "sorguBasinaMaliyetUSD": 0.00074325
   },
   "sonuclar": [
     {
       "id": "hava-sehir",
       "niyet": "İzmir'de hava nasıl?",
-      "sure": 1580,
+      "sure": 1233,
       "kullanim": {
-        "girdi": 1434,
-        "cikti": 116
+        "girdi": 2203,
+        "cikti": 107
       },
       "belirlenimci": true,
       "tur": "hava",
@@ -40,10 +45,10 @@
     {
       "id": "hava-varsayilan",
       "niyet": "hava durumu",
-      "sure": 985,
+      "sure": 1006,
       "kullanim": {
-        "girdi": 1428,
-        "cikti": 112
+        "girdi": 2197,
+        "cikti": 102
       },
       "belirlenimci": true,
       "tur": "hava",
@@ -52,10 +57,10 @@
     {
       "id": "hava-haftalik",
       "niyet": "Trabzon için haftalık hava tahmini",
-      "sure": 1447,
+      "sure": 969,
       "kullanim": {
-        "girdi": 1434,
-        "cikti": 291
+        "girdi": 2203,
+        "cikti": 135
       },
       "belirlenimci": true,
       "tur": "hava",
@@ -65,10 +70,10 @@
     {
       "id": "saat-iki-sehir",
       "niyet": "Tokyo ve New York saatleri",
-      "sure": 1117,
+      "sure": 1347,
       "kullanim": {
-        "girdi": 1432,
-        "cikti": 160
+        "girdi": 2201,
+        "cikti": 152
       },
       "belirlenimci": true,
       "tur": "saat",
@@ -77,10 +82,10 @@
     {
       "id": "saat-tek",
       "niyet": "Londra'nın saati",
-      "sure": 931,
+      "sure": 900,
       "kullanim": {
-        "girdi": 1432,
-        "cikti": 116
+        "girdi": 2201,
+        "cikti": 124
       },
       "belirlenimci": true,
       "tur": "saat",
@@ -89,10 +94,10 @@
     {
       "id": "doviz-dolar",
       "niyet": "dolar kaç TL",
-      "sure": 966,
+      "sure": 1571,
       "kullanim": {
-        "girdi": 1430,
-        "cikti": 109
+        "girdi": 2199,
+        "cikti": 104
       },
       "belirlenimci": true,
       "tur": "doviz",
@@ -101,10 +106,10 @@
     {
       "id": "doviz-capraz",
       "niyet": "100 euro kaç dolar",
-      "sure": 976,
+      "sure": 1145,
       "kullanim": {
-        "girdi": 1432,
-        "cikti": 148
+        "girdi": 2201,
+        "cikti": 145
       },
       "belirlenimci": true,
       "tur": "doviz",
@@ -114,10 +119,10 @@
     {
       "id": "doviz-genel",
       "niyet": "döviz kurları",
-      "sure": 842,
+      "sure": 2709,
       "kullanim": {
-        "girdi": 1432,
-        "cikti": 115
+        "girdi": 2201,
+        "cikti": 98
       },
       "belirlenimci": true,
       "tur": "doviz",
@@ -126,23 +131,23 @@
     {
       "id": "geri-sayim-sinav",
       "niyet": "Final sınavıma geri sayım: 12 Ocak 09:00",
-      "sure": 1070,
+      "sure": 1119,
       "kullanim": {
-        "girdi": 1443,
-        "cikti": 164
+        "girdi": 2212,
+        "cikti": 107
       },
       "belirlenimci": true,
       "tur": "geri_sayim",
       "sonuc": "kismi",
-      "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı geri sayımı\""
+      "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı\""
     },
     {
       "id": "geri-sayim-yilbasi",
       "niyet": "yılbaşına kaç gün kaldı",
-      "sure": 1011,
+      "sure": 1480,
       "kullanim": {
-        "girdi": 1433,
-        "cikti": 170
+        "girdi": 2202,
+        "cikti": 147
       },
       "belirlenimci": true,
       "tur": "geri_sayim",
@@ -152,10 +157,10 @@
     {
       "id": "geri-sayim-hatirlat",
       "niyet": "Cuma 14:00 sunum var hatırlat",
-      "sure": 902,
+      "sure": 801,
       "kullanim": {
-        "girdi": 1439,
-        "cikti": 160
+        "girdi": 2208,
+        "cikti": 106
       },
       "belirlenimci": true,
       "tur": "geri_sayim",
@@ -165,10 +170,10 @@
     {
       "id": "liste-alisveris",
       "niyet": "Alışveriş listesi: süt, ekmek, yumurta ve peynir",
-      "sure": 862,
+      "sure": 926,
       "kullanim": {
-        "girdi": 1443,
-        "cikti": 153
+        "girdi": 2212,
+        "cikti": 137
       },
       "belirlenimci": true,
       "tur": "liste",
@@ -177,22 +182,22 @@
     {
       "id": "not",
       "niyet": "not al: yarın 10'da toplantı var",
-      "sure": 825,
+      "sure": 1020,
       "kullanim": {
-        "girdi": 1439,
-        "cikti": 103
+        "girdi": 2208,
+        "cikti": 81
       },
       "belirlenimci": true,
       "tur": "not",
       "sonuc": "kismi",
-      "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın 10'da toplantı var.\""
+      "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın saat 10:00'da toplantı var.\""
     },
     {
       "id": "not-renk",
       "niyet": "kırmızı bir not",
-      "sure": 722,
+      "sure": 852,
       "kullanim": {
-        "girdi": 1430,
+        "girdi": 2199,
         "cikti": 92
       },
       "belirlenimci": true,
@@ -202,10 +207,10 @@
     {
       "id": "su",
       "niyet": "günde 8 bardak su takibi",
-      "sure": 912,
+      "sure": 1331,
       "kullanim": {
-        "girdi": 1435,
-        "cikti": 92
+        "girdi": 2204,
+        "cikti": 78
       },
       "belirlenimci": true,
       "tur": "su",
@@ -214,10 +219,10 @@
     {
       "id": "pomodoro-kisa",
       "niyet": "50/10 pomodoro",
-      "sure": 942,
+      "sure": 899,
       "kullanim": {
-        "girdi": 1433,
-        "cikti": 102
+        "girdi": 2202,
+        "cikti": 112
       },
       "belirlenimci": true,
       "tur": "pomodoro",
@@ -226,10 +231,10 @@
     {
       "id": "pomodoro-cumle",
       "niyet": "25 dakika odak, 5 dakika mola",
-      "sure": 820,
+      "sure": 987,
       "kullanim": {
-        "girdi": 1436,
-        "cikti": 100
+        "girdi": 2205,
+        "cikti": 112
       },
       "belirlenimci": true,
       "tur": "pomodoro",
@@ -238,10 +243,10 @@
     {
       "id": "hedef-kitap",
       "niyet": "Bu yıl 24 kitap okuma hedefi",
-      "sure": 1141,
+      "sure": 1530,
       "kullanim": {
-        "girdi": 1436,
-        "cikti": 218
+        "girdi": 2205,
+        "cikti": 154
       },
       "belirlenimci": true,
       "tur": "hedef",
@@ -251,10 +256,10 @@
     {
       "id": "hedef-para",
       "niyet": "5000 TL biriktirme hedefi, 1200 TL biriktirdim",
-      "sure": 1030,
+      "sure": 1019,
       "kullanim": {
-        "girdi": 1447,
-        "cikti": 173
+        "girdi": 2216,
+        "cikti": 160
       },
       "belirlenimci": true,
       "tur": "hedef",
@@ -264,22 +269,23 @@
     {
       "id": "baglantilar",
       "niyet": "GitHub, YouTube ve kaggle linklerim",
-      "sure": 810,
+      "sure": 916,
       "kullanim": {
-        "girdi": 1434,
-        "cikti": 177
+        "girdi": 2203,
+        "cikti": 176
       },
       "belirlenimci": true,
       "tur": "baglantilar",
-      "sonuc": "dogru"
+      "sonuc": "kismi",
+      "not": ".ayar.ogeler: beklenen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://www.youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://www.kaggle.com/\"}], gelen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://kaggle.com/\"}]"
     },
     {
       "id": "soz",
       "niyet": "günün atasözü",
-      "sure": 703,
+      "sure": 1193,
       "kullanim": {
-        "girdi": 1431,
-        "cikti": 97
+        "girdi": 2200,
+        "cikti": 102
       },
       "belirlenimci": true,
       "tur": "soz",
@@ -288,10 +294,10 @@
     {
       "id": "ders-programi",
       "niyet": "Haftalık ders programı: Pazartesi 09:00 Matematik, Salı 13:30 Fizik",
-      "sure": 763,
+      "sure": 774,
       "kullanim": {
-        "girdi": 1455,
-        "cikti": 167
+        "girdi": 2224,
+        "cikti": 151
       },
       "belirlenimci": true,
       "tur": "ders_programi",
@@ -300,10 +306,10 @@
     {
       "id": "grafik",
       "niyet": "Haftalık çalışma grafiği: Pazartesi 3, Salı 5, Çarşamba 2, Perşembe 4",
-      "sure": 966,
+      "sure": 1496,
       "kullanim": {
-        "girdi": 1457,
-        "cikti": 219
+        "girdi": 2226,
+        "cikti": 211
       },
       "belirlenimci": true,
       "tur": "grafik",
@@ -312,10 +318,10 @@
     {
       "id": "aliskanlik",
       "niyet": "30 günlük kitap okuma alışkanlığı",
-      "sure": 879,
+      "sure": 808,
       "kullanim": {
-        "girdi": 1435,
-        "cikti": 118
+        "girdi": 2204,
+        "cikti": 97
       },
       "belirlenimci": true,
       "tur": "aliskanlik",
@@ -327,17 +333,183 @@
       "sure": null,
       "kullanim": null,
       "belirlenimci": true,
-      "sonuc": "dogru",
-      "not": "Şiir yazma isteği tuval kutusu türlerinden biri değildir."
+      "sonuc": "kural-disi",
+      "not": "anlasilmadi: Şiir yazma yeteneğim bulunmuyor, ancak not veya liste gibi yapılandırılmış içerikler oluşturabilirim."
     },
     {
       "id": "belirsiz-tarihsiz",
       "niyet": "geri sayım başlat",
+      "sure": 870,
+      "kullanim": {
+        "girdi": 2199,
+        "cikti": 139
+      },
+      "belirlenimci": true,
+      "sonuc": "kural-disi",
+      "not": "model kutu üretti: geri_sayim"
+    },
+    {
+      "id": "takvim",
+      "niyet": "Takvim: 15 Ocak sınav, 20 Ocak doğum günü",
+      "sure": null,
+      "kullanim": null,
+      "belirlenimci": true,
+      "sonuc": "hata",
+      "not": "sema: Yapay zekânın önerdiği kutu şemaya uymadı (ayar.notlar[0].tarih biçimi uygun değil; ayar.notlar[1].tarih biçimi uygun değil); güvenlik için reddedildi."
+    },
+    {
+      "id": "hesap-makinesi",
+      "niyet": "Hesap makinesi",
+      "sure": 3266,
+      "kullanim": {
+        "girdi": 2199,
+        "cikti": 69
+      },
+      "belirlenimci": true,
+      "tur": "hesap_makinesi",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "zamanlayici",
+      "niyet": "10 dakikalık zamanlayıcı",
+      "sure": 936,
+      "kullanim": {
+        "girdi": 2203,
+        "cikti": 173
+      },
+      "belirlenimci": true,
+      "tur": "zamanlayici",
+      "sonuc": "kismi",
+      "not": ".ayar.dakika: beklenen 10, gelen 5"
+    },
+    {
+      "id": "kronometre",
+      "niyet": "kronometre",
+      "sure": 694,
+      "kullanim": {
+        "girdi": 2198,
+        "cikti": 82
+      },
+      "belirlenimci": true,
+      "tur": "zamanlayici",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "harcama",
+      "niyet": "Harcamalar: market 450, kira 9000, bütçe 20000",
+      "sure": 3241,
+      "kullanim": {
+        "girdi": 2222,
+        "cikti": 164
+      },
+      "belirlenimci": true,
+      "tur": "harcama",
+      "sonuc": "kismi",
+      "not": ".ayar.para: beklenen \"TL\", gelen \"TRY\" | .ayar.kalemler: beklenen [{\"ad\":\"Market\",\"tutar\":450},{\"ad\":\"Kira\",\"tutar\":9000}], gelen []"
+    },
+    {
+      "id": "sayac",
+      "niyet": "Kaç kahve içtiğimi say",
+      "sure": 836,
+      "kullanim": {
+        "girdi": 2204,
+        "cikti": 90
+      },
+      "belirlenimci": true,
+      "tur": "sayac",
+      "sonuc": "kismi",
+      "not": ".ayar.ad: beklenen \"Kahve\", gelen \"İçilen kahve\""
+    },
+    {
+      "id": "kelime-karti",
+      "niyet": "Kelime kartları: apple = elma, book = kitap",
+      "sure": 846,
+      "kullanim": {
+        "girdi": 2208,
+        "cikti": 119
+      },
+      "belirlenimci": true,
+      "tur": "kelime_karti",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "karar-secim",
+      "niyet": "pizza mı makarna mı döner mi",
+      "sure": 1668,
+      "kullanim": {
+        "girdi": 2202,
+        "cikti": 125
+      },
+      "belirlenimci": true,
+      "tur": "karar",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "karar-yazitura",
+      "niyet": "Yazı tura at",
+      "sure": 3036,
+      "kullanim": {
+        "girdi": 2201,
+        "cikti": 97
+      },
+      "belirlenimci": true,
+      "tur": "karar",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "namaz",
+      "niyet": "İzmir namaz vakitleri",
+      "sure": 944,
+      "kullanim": {
+        "girdi": 2203,
+        "cikti": 91
+      },
+      "belirlenimci": true,
+      "tur": "namaz",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "deprem",
+      "niyet": "Son depremler",
+      "sure": 923,
+      "kullanim": {
+        "girdi": 2198,
+        "cikti": 166
+      },
+      "belirlenimci": true,
+      "tur": "deprem",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "serbest-satranc",
+      "niyet": "Satranç açılışları kopya kâğıdı",
+      "sure": 1063,
+      "kullanim": {
+        "girdi": 2208,
+        "cikti": 295
+      },
+      "belirlenimci": true,
+      "tur": "kelime_karti",
+      "sonuc": "kural-disi",
+      "not": "kelime_karti: Satranç Açılışları"
+    },
+    {
+      "id": "serbest-yemek",
+      "niyet": "Haftalık yemek planı: pazartesi mercimek, salı tavuk, çarşamba makarna",
+      "sure": null,
+      "kullanim": null,
+      "belirlenimci": true,
+      "sonuc": "kural-disi",
+      "not": "sema: Yapay zekânın önerdiği kutu şemaya uymadı (ayar.dersler[0].saat biçimi uygun değil; ayar.dersler[1].saat biçimi uygun değil); güvenlik için reddedildi."
+    },
+    {
+      "id": "ret-oyun",
+      "niyet": "satranç oynamak istiyorum",
       "sure": null,
       "kullanim": null,
       "belirlenimci": true,
       "sonuc": "dogru",
-      "not": "Geri sayım başlatmak için bir tarih belirtmeniz gerekmektedir."
+      "not": "Satranç oynamak için canlı bir oyun platformuna ihtiyaç vardır, bu tuval üzerinde doğrudan oynanamaz. · öneriler: Satranç açılışları kopya kâğıdı / Satranç çalışma programı"
     }
   ]
 }

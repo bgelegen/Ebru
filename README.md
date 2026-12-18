@@ -241,7 +241,7 @@ GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
 
 | Takım | Sonuç | Kapsam |
 |---|---|---|
-| Birim (`node:test`) | **128 / 128 geçti** (0,9 s; GitHub Actions’ta da) | Altın setin 42 niyeti ve uç durumlar; 35 kutu için tasarım seçeneklerinin veri koruması; hesap makinesi çözücüsü; serbest kutu blok kuralları; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
+| Birim (`node:test`) | **129 / 129 geçti** (0,9 s; GitHub Actions’ta da) | Altın setin 42 niyeti ve uç durumlar; 35 kutu için tasarım seçeneklerinin veri koruması; hesap makinesi çözücüsü; serbest kutu blok kuralları; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
 | Uçtan uca (Playwright) | **26 / 26 geçti** (1,5 dk) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi; tasarım seçeneğinin klavye ve tıklamayla seçilip kaydedilmesi; JSON görünürlüğü ayarı; yeni 10 türün çizimi ve etkileşimi; serbest kutu (güvenli çizim, eksik blok reddi); yönlendirme paneli ve model önerileri |
 | Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
 | Yapay zekâ ölçümü (Gemini) | **Tür 26 / 26, tam eşleşme 18 / 26, belirlenimcilik 26 / 26** | Altın setin 26 niyeti kural katmanı atlanarak doğrudan Gemini’ye gönderildi, her biri iki kez. Ayrıntı aşağıda. |
@@ -267,36 +267,38 @@ Gerçek bir Google hesabıyla https://ebru-tuval.vercel.app üzerinde denendi:
 | Klavyeyle taşıma ve boyutlandırma, sabitleme | Konumlar kaydedildi |
 | Cihazdaki kopya silinip sayfa yenilendi | Dört kutu aynı konum, boyut ve sabitlik durumuyla Firestore’dan geri geldi |
 | Firestore kuralları, tarayıcı konsolundan | Başkasının tuvalini okuma ve yazma, kendi belgesine fazladan alan ekleme ve başka koleksiyonu okuma `permission-denied`; kendi tuvalini okuma izinli |
+| “İzmir namaz vakitleri”, “Türkiye son depremler” | Kural katmanı 1–20 ms’de karar verdi; Aladhan (Diyanet yöntemi) ve USGS verisi geldi |
+| “satranç oynamak istiyorum” | Gemini oyunun kutu olamayacağını söyledi; yönlendirme panelinde “Satranç açılışları kopya kâğıdı”, “Satranç çalışma programı” ve “Zar at” önerildi |
+| “Satranç açılışları kopya kâğıdı” | Gemini serbest kutu kurdu (1,6 s, 2.407 token, ≈ $0,00085): İtalyan, Sicilya, Fransız, İspanyol açılışları ve Vezir Gambiti |
 
 Bu denemede yapay zekâ “haftalık” sözünü atlayıp 3 günlük tahmin önerdi. Bunun üzerine iki katmanı birleştirdim: kural katmanı isteğin bir kısmını kesin olarak anladıysa, o alanlar modelin önerisinin üstüne yazılıyor ve önizlemede bu birleşim not olarak gösteriliyor (uçtan uca testi de var).
 
 ### Yapay zekâ katmanının ölçümü
 
-[scripts/llm-eval.mjs](scripts/llm-eval.mjs), GitHub Actions’ta elle çalıştırılır ([llm-eval.yml](.github/workflows/llm-eval.yml)). Anahtar depo sırrı olarak verilir. İlk ölçümde görülen hatalara göre istemi bir kez düzelttim; iki sürümün sonuçları depoda duruyor:
+[scripts/llm-eval.mjs](scripts/llm-eval.mjs), GitHub Actions’ta elle çalıştırılır ([llm-eval.yml](.github/workflows/llm-eval.yml)). Anahtar depo sırrı olarak verilir. Her ölçümde görülen hatalara göre istemi düzelttim; sonuçların hepsi depoda duruyor:
 
-| | İstem v1 ([sonuç](tests/llm-sonuc-istem-v1.json)) | İstem v2 ([sonuç](tests/llm-sonuc.json)) |
-|---|---|---|
-| Doğru kutu türü | 24 / 24 | 24 / 24 |
-| Beklenen alanların tamamı doğru | 12 / 24 | 16 / 24 |
-| “Kutu değil” isteğini reddetme (şiir, tarihsiz geri sayım) | 0 / 2 | **2 / 2** |
-| İki çalıştırmada birebir aynı çıktı | 26 / 26 | 26 / 26 |
-| Gecikme (medyan / p90) | 923 / 1.082 ms | 942 / 1.141 ms |
-| Ortalama token (girdi / çıktı) | 1.142 / 134 | 1.437 / 145 |
+| | İstem v1 ([sonuç](tests/llm-sonuc-istem-v1.json)) | İstem v2 ([sonuç](tests/llm-sonuc-istem-v2.json)) | İstem v3 ([sonuç](tests/llm-sonuc.json)) |
+|---|---|---|---|
+| Altın set (yapay zekâya giden) | 26 istek, 14 tür | 26 istek, 14 tür | **40 istek, 24 tür** |
+| Doğru kutu türü | 24 / 24 | 24 / 24 | **35 / 35** |
+| Beklenen alanların tamamı doğru | 12 / 24 | 16 / 24 | 24 / 35 |
+| Belirsiz istekte doğru davranış (serbest kutu ya da öneriyle ret) | 0 / 2 | 2 / 2 | **5 / 5** |
+| Şemaya uymadığı için reddedilen çıktı | 0 | 0 | 0 |
+| İki çalıştırmada birebir aynı çıktı | 26 / 26 | 26 / 26 | 40 / 40 |
+| Gecikme (medyan / p90) | 923 / 1.082 ms | 942 / 1.141 ms | 733 / 975 ms |
+| Ortalama token (girdi / çıktı) | 1.142 / 134 | 1.437 / 145 | 2.502 / 120 |
 
-İstem v2’de şunlar eklendi:
-- Türkçe renk adlarının ebru boyalarına eşlenmesi;
-- “zorunlu bilgi yoksa uydurma, reddet” kuralı;
-- istemde bugünün gün adı;
-- alan ayrıntıları için birkaç kural.
+- **v2’de eklenenler:** Türkçe renk adlarının ebru boyalarına eşlenmesi, “zorunlu bilgi yoksa uydurma” kuralı, istemde bugünün gün adı ve alan ayrıntıları.
+- **v3’te eklenenler:** 10 yeni tür, serbest kutu, öneriyle ret ve tür sınırları. Sınırların gerekçesi v3’ün ilk ölçümü: tür seçimi 35/35 doğruydu ama takvim tarihleri yanlış biçimdeydi (şema reddetti), saatsiz yemek planı ders programına, satranç kopya kâğıdı kelime kartına gitti. Sınırlar yazıldıktan sonra bu üç hata da kayboldu.
 
-Kalan farklar çoğunlukla biçimsel (başlıkta büyük harf, notun sonuna nokta). Gerçek hatalar da var: haftanın gününden tarih hesaplama, döviz miktarı ve hedef birimi bazen eksik kalıyor. Bu yüzden bu tür istekleri, altın setin tamamını doğru çözen **kural katmanı** karşılıyor; Gemini kuralların tanımadığı ya da emin olamadığı isteklere bakıyor. Hibrit tasarımın gerekçesi bu ölçüm.
+Kalan farklar çoğunlukla biçimsel (başlıkta “sınavım” yerine “sınavı”, notun sonuna nokta). Gerçek eksikler de var: haftanın gününden tarih hesaplama, döviz miktarı, hedef birimi ve harcama kalemleri bazen boş kalıyor. Bu istekleri, altın setin tamamını doğru çözen **kural katmanı** karşılıyor; Gemini kuralların tanımadığı ya da emin olamadığı isteklere bakıyor. Kural katmanı kısmi bir sonuç bulduysa (ör. şehir) bu, modelin cevabıyla birleştirilir. Hibrit tasarımın gerekçesi bu ölçüm.
 
 ## Sorgu başına maliyet
 
-- **Kural katmanı:** Hiçbir ağ çağrısı yapmaz, maliyeti sıfırdır. Altın setteki isteklerin %86’sını (24/28) bu katman çözer.
-- **Yapay zekâ katmanı:** Ölçümde bir istek ortalama **1.437 girdi** ve **145 çıktı** tokeni kullandı (istem v2, `gemini-3.1-flash-lite`). Ücretli katman fiyatıyla ($0,25 girdi / $1,50 çıktı, 1M token başına) hesap şöyle:
+- **Kural katmanı:** Hiçbir ağ çağrısı yapmaz, maliyeti sıfırdır. Altın setteki isteklerin %83’ünü (35/42) bu katman çözer.
+- **Yapay zekâ katmanı:** Ölçümde bir istek ortalama **2.502 girdi** ve **120 çıktı** tokeni kullandı (istem v3, `gemini-3.1-flash-lite`). İstem 24 türü ve serbest kutunun yapı taşlarını tanıttığı için v2’ye göre uzadı. Ücretli katman fiyatıyla ($0,25 girdi / $1,50 çıktı, 1M token başına) hesap şöyle:
 
-  1.437 × 0,25 / 10⁶ + 145 × 1,50 / 10⁶ ≈ **$0,00058**. Bu, 1 dolara yaklaşık 1.730 sorgu demektir.
+  2.502 × 0,25 / 10⁶ + 120 × 1,50 / 10⁶ ≈ **$0,00081**. Bu, 1 dolara yaklaşık 1.240 sorgu demektir.
 
   Gemini API’nin ücretsiz katmanında bu tutar ödenmez. Uygulama her yapay zekâ çağrısında gerçek token sayısını ve tahmini maliyeti karar izinde gösterir.
 

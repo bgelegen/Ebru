@@ -1,0 +1,343 @@
+{
+  "ozet": {
+    "tarih": "2026-12-18T13:27:32.058Z",
+    "model": "gemini-3.1-flash-lite",
+    "fiyat": {
+      "girdi": 0.25,
+      "cikti": 1.5
+    },
+    "ornek": 26,
+    "tamDogru": 18,
+    "turDogru": 26,
+    "kismi": 8,
+    "yanlisTur": 0,
+    "hata": 0,
+    "kuralDisi": 0,
+    "belirlenimci": 26,
+    "gecikmeMs": {
+      "medyan": 942,
+      "p90": 1141
+    },
+    "ortalamaToken": {
+      "girdi": 1437,
+      "cikti": 145
+    },
+    "sorguBasinaMaliyetUSD": 0.00057675
+  },
+  "sonuclar": [
+    {
+      "id": "hava-sehir",
+      "niyet": "İzmir'de hava nasıl?",
+      "sure": 1580,
+      "kullanim": {
+        "girdi": 1434,
+        "cikti": 116
+      },
+      "belirlenimci": true,
+      "tur": "hava",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "hava-varsayilan",
+      "niyet": "hava durumu",
+      "sure": 985,
+      "kullanim": {
+        "girdi": 1428,
+        "cikti": 112
+      },
+      "belirlenimci": true,
+      "tur": "hava",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "hava-haftalik",
+      "niyet": "Trabzon için haftalık hava tahmini",
+      "sure": 1447,
+      "kullanim": {
+        "girdi": 1434,
+        "cikti": 291
+      },
+      "belirlenimci": true,
+      "tur": "hava",
+      "sonuc": "kismi",
+      "not": ".ayar.tahmin_gun: beklenen 7, gelen 3"
+    },
+    {
+      "id": "saat-iki-sehir",
+      "niyet": "Tokyo ve New York saatleri",
+      "sure": 1117,
+      "kullanim": {
+        "girdi": 1432,
+        "cikti": 160
+      },
+      "belirlenimci": true,
+      "tur": "saat",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "saat-tek",
+      "niyet": "Londra'nın saati",
+      "sure": 931,
+      "kullanim": {
+        "girdi": 1432,
+        "cikti": 116
+      },
+      "belirlenimci": true,
+      "tur": "saat",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "doviz-dolar",
+      "niyet": "dolar kaç TL",
+      "sure": 966,
+      "kullanim": {
+        "girdi": 1430,
+        "cikti": 109
+      },
+      "belirlenimci": true,
+      "tur": "doviz",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "doviz-capraz",
+      "niyet": "100 euro kaç dolar",
+      "sure": 976,
+      "kullanim": {
+        "girdi": 1432,
+        "cikti": 148
+      },
+      "belirlenimci": true,
+      "tur": "doviz",
+      "sonuc": "kismi",
+      "not": ".ayar.paralar: beklenen [\"EUR\"], gelen [\"EUR\",\"USD\"] | .ayar.miktar: beklenen 100, gelen 1"
+    },
+    {
+      "id": "doviz-genel",
+      "niyet": "döviz kurları",
+      "sure": 842,
+      "kullanim": {
+        "girdi": 1432,
+        "cikti": 115
+      },
+      "belirlenimci": true,
+      "tur": "doviz",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "geri-sayim-sinav",
+      "niyet": "Final sınavıma geri sayım: 12 Ocak 09:00",
+      "sure": 1070,
+      "kullanim": {
+        "girdi": 1443,
+        "cikti": 164
+      },
+      "belirlenimci": true,
+      "tur": "geri_sayim",
+      "sonuc": "kismi",
+      "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı geri sayımı\""
+    },
+    {
+      "id": "geri-sayim-yilbasi",
+      "niyet": "yılbaşına kaç gün kaldı",
+      "sure": 1011,
+      "kullanim": {
+        "girdi": 1433,
+        "cikti": 170
+      },
+      "belirlenimci": true,
+      "tur": "geri_sayim",
+      "sonuc": "kismi",
+      "not": ".ayar.etiket: beklenen \"Yılbaşı\", gelen \"\""
+    },
+    {
+      "id": "geri-sayim-hatirlat",
+      "niyet": "Cuma 14:00 sunum var hatırlat",
+      "sure": 902,
+      "kullanim": {
+        "girdi": 1439,
+        "cikti": 160
+      },
+      "belirlenimci": true,
+      "tur": "geri_sayim",
+      "sonuc": "kismi",
+      "not": ".ayar.tarih: beklenen \"2026-12-25T14:00:00+03:00\", gelen \"2026-12-18T14:00:00+03:00\""
+    },
+    {
+      "id": "liste-alisveris",
+      "niyet": "Alışveriş listesi: süt, ekmek, yumurta ve peynir",
+      "sure": 862,
+      "kullanim": {
+        "girdi": 1443,
+        "cikti": 153
+      },
+      "belirlenimci": true,
+      "tur": "liste",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "not",
+      "niyet": "not al: yarın 10'da toplantı var",
+      "sure": 825,
+      "kullanim": {
+        "girdi": 1439,
+        "cikti": 103
+      },
+      "belirlenimci": true,
+      "tur": "not",
+      "sonuc": "kismi",
+      "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın 10'da toplantı var.\""
+    },
+    {
+      "id": "not-renk",
+      "niyet": "kırmızı bir not",
+      "sure": 722,
+      "kullanim": {
+        "girdi": 1430,
+        "cikti": 92
+      },
+      "belirlenimci": true,
+      "tur": "not",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "su",
+      "niyet": "günde 8 bardak su takibi",
+      "sure": 912,
+      "kullanim": {
+        "girdi": 1435,
+        "cikti": 92
+      },
+      "belirlenimci": true,
+      "tur": "su",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "pomodoro-kisa",
+      "niyet": "50/10 pomodoro",
+      "sure": 942,
+      "kullanim": {
+        "girdi": 1433,
+        "cikti": 102
+      },
+      "belirlenimci": true,
+      "tur": "pomodoro",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "pomodoro-cumle",
+      "niyet": "25 dakika odak, 5 dakika mola",
+      "sure": 820,
+      "kullanim": {
+        "girdi": 1436,
+        "cikti": 100
+      },
+      "belirlenimci": true,
+      "tur": "pomodoro",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "hedef-kitap",
+      "niyet": "Bu yıl 24 kitap okuma hedefi",
+      "sure": 1141,
+      "kullanim": {
+        "girdi": 1436,
+        "cikti": 218
+      },
+      "belirlenimci": true,
+      "tur": "hedef",
+      "sonuc": "kismi",
+      "not": ".ayar.birim: beklenen \"kitap\", gelen \"\""
+    },
+    {
+      "id": "hedef-para",
+      "niyet": "5000 TL biriktirme hedefi, 1200 TL biriktirdim",
+      "sure": 1030,
+      "kullanim": {
+        "girdi": 1447,
+        "cikti": 173
+      },
+      "belirlenimci": true,
+      "tur": "hedef",
+      "sonuc": "kismi",
+      "not": ".ayar.birim: beklenen \"TL\", gelen \"\""
+    },
+    {
+      "id": "baglantilar",
+      "niyet": "GitHub, YouTube ve kaggle linklerim",
+      "sure": 810,
+      "kullanim": {
+        "girdi": 1434,
+        "cikti": 177
+      },
+      "belirlenimci": true,
+      "tur": "baglantilar",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "soz",
+      "niyet": "günün atasözü",
+      "sure": 703,
+      "kullanim": {
+        "girdi": 1431,
+        "cikti": 97
+      },
+      "belirlenimci": true,
+      "tur": "soz",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "ders-programi",
+      "niyet": "Haftalık ders programı: Pazartesi 09:00 Matematik, Salı 13:30 Fizik",
+      "sure": 763,
+      "kullanim": {
+        "girdi": 1455,
+        "cikti": 167
+      },
+      "belirlenimci": true,
+      "tur": "ders_programi",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "grafik",
+      "niyet": "Haftalık çalışma grafiği: Pazartesi 3, Salı 5, Çarşamba 2, Perşembe 4",
+      "sure": 966,
+      "kullanim": {
+        "girdi": 1457,
+        "cikti": 219
+      },
+      "belirlenimci": true,
+      "tur": "grafik",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "aliskanlik",
+      "niyet": "30 günlük kitap okuma alışkanlığı",
+      "sure": 879,
+      "kullanim": {
+        "girdi": 1435,
+        "cikti": 118
+      },
+      "belirlenimci": true,
+      "tur": "aliskanlik",
+      "sonuc": "dogru"
+    },
+    {
+      "id": "belirsiz-siir",
+      "niyet": "bana bir şiir yaz",
+      "sure": null,
+      "kullanim": null,
+      "belirlenimci": true,
+      "sonuc": "dogru",
+      "not": "Şiir yazma isteği tuval kutusu türlerinden biri değildir."
+    },
+    {
+      "id": "belirsiz-tarihsiz",
+      "niyet": "geri sayım başlat",
+      "sure": null,
+      "kullanim": null,
+      "belirlenimci": true,
+      "sonuc": "dogru",
+      "not": "Geri sayım başlatmak için bir tarih belirtmeniz gerekmektedir."
+    }
+  ]
+}

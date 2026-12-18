@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ebru · niyetle şekillenen tuval</title>
+  <meta name="description" content="Boş bir tuvalle başla. Ne istediğini yaz ya da söyle; Ebru ona uygun bir kutu önersin, sen saklayıp saklamamaya karar ver.">
+  <meta name="theme-color" content="#dfe7e5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1d21" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com https://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.frankfurter.dev https://*.vercel.app; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232f4a8a'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23dfe7e5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b9800f'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23a8342b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;600;700&family=Commissioner:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="vendor/gridstack.min.css">
+  <link rel="stylesheet" href="css/ebru.css">
+  <script src="js/yapilandirma.js"></script>
+  <script src="vendor/gridstack-all.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="atla" href="#niyet">Doğrudan istek alanına geç</a>
+
+  <!-- Giriş -->
+  <section id="giris" class="giris" aria-labelledby="giris-baslik" hidden>
+    <canvas id="giris-tekne" class="giris-tekne" aria-hidden="true"></canvas>
+    <div class="giris-kart">
+      <h1 id="giris-baslik" class="imza">ebru</h1>
+      <p class="giris-slogan">Söyle, tuval şekillensin.</p>
+      <p class="giris-aciklama">Boş bir tuvalle başlarsın. Ne istediğini yaz ya da söyle; Ebru ona uygun bir kutu önerir, sen saklayıp saklamamaya karar verirsin. Tuvalini yalnızca sen görürsün.</p>
+
+      <div class="giris-yontemler" data-kip="firebase">
+        <button id="google-giris" class="dugme dugme-genis" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8l3.6-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+          Google ile giriş yap
+        </button>
+        <p class="ayrac"><span>ya da e-postayla</span></p>
+        <form id="eposta-formu" class="eposta-formu" novalidate>
+          <label class="alan" id="ad-alani" hidden>Adın
+            <input name="ad" autocomplete="name" maxlength="40">
+          </label>
+          <label class="alan">E-posta
+            <input name="eposta" type="email" autocomplete="email" required>
+          </label>
+          <label class="alan">Şifre
+            <input name="sifre" type="password" autocomplete="current-password" minlength="6" required>
+          </label>
+          <p class="form-hata" role="alert" id="giris-hata"></p>
+          <button class="dugme dugme-renkli dugme-genis" type="submit" id="eposta-gonder">Giriş yap</button>
+          <p class="giris-alt">
+            <button type="button" class="baglanti-dugme" id="kayit-gecis">Hesabın yok mu? Hesap oluştur</button>
+            <button type="button" class="baglanti-dugme" id="sifre-unuttum">Şifremi unuttum</button>
+          </p>
+        </form>
+      </div>
+
+      <form class="giris-yontemler" data-kip="yerel" id="yerel-formu" hidden>
+        <p class="yerel-not">Bulut bağlantısı yok; bu cihazda bir profil açarak deneyebilirsin. Her ad ayrı bir tuvaldir ve yalnızca bu tarayıcıda saklanır.</p>
+        <label class="alan">Adın
+          <input name="ad" autocomplete="nickname" maxlength="30" required>
+        </label>
+        <button class="dugme dugme-renkli dugme-genis" type="submit">Tuvalimi aç</button>
+      </form>
+      <p class="giris-imza">Damlalara tıklayarak tekneye boya atabilirsin.</p>
+    </div>
+  </section>
+
+  <!-- Tuval -->
+  <div id="uygulama" class="uygulama" hidden>
+    <canvas id="tekne" class="tekne" aria-hidden="true"></canvas>
+    <header class="ust">
+      <span class="imza imza-kucuk" aria-label="Ebru">ebru</span>
+      <p class="kayit-durumu" id="kayit-durumu" role="status" aria-live="polite"></p>
+      <div class="ust-sag">
+        <button class="dugme-simge" id="tema-dugme" type="button" aria-label="Koyu temaya geç"></button>
+        <button class="dugme-simge" id="ayar-dugme" type="button" aria-label="Yapay zekâ ayarları"></button>
+        <details class="profil">
+          <summary class="profil-ozet" aria-label="Hesap menüsü"><span class="profil-harf" id="profil-harf"></span></summary>
+          <div class="profil-menu">
+            <p class="profil-ad" id="profil-ad"></p>
+            <p class="profil-eposta" id="profil-eposta"></p>
+            <button class="dugme dugme-kucuk dugme-genis" id="cikis-dugme" type="button">Çıkış yap</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="tuval-alani" id="tuval-alani">
+      <h2 class="gorunmez">Tuvalin</h2>
+      <div class="bos-tuval" id="bos-tuval" hidden>
+        <p class="bos-baslik">Tuvalin boş.</p>
+        <p class="bos-metin">Aşağıya ne istediğini yaz; ilk kutun burada belirsin. Birkaç başlangıç:</p>
+        <ul class="oneriler" id="oneriler"></ul>
+      </div>
+      <div class="grid-stack" id="izgara" aria-label="Kutular"></div>
+    </main>
+
+    <!-- İstek alanı ve önizleme -->
+    <div class="istek-kati">
+      <section class="onizleme" id="onizleme" aria-label="Öneri" hidden></section>
+      <form class="istek" id="istek-formu" autocomplete="off">
+        <div class="duzenlenen" id="duzenlenen" hidden>
+          <span id="duzenlenen-metin"></span>
+          <button type="button" class="dugme-simge dugme-simge-kucuk" id="duzenleme-iptal" aria-label="Düzenlemeyi bırak"></button>
+        </div>
+        <div class="istek-satir">
+          <button type="button" class="dugme-simge mikrofon" id="mikrofon" aria-label="Sesle söyle" aria-pressed="false" hidden></button>
+          <label class="gorunmez" for="niyet">Ne istersin?</label>
+          <textarea id="niyet" name="niyet" rows="1" maxlength="400" placeholder="Ne istersin? Örneğin “İzmir’de hava nasıl?”" enterkeyhint="send"></textarea>
+          <span class="sayac" id="niyet-sayac" aria-hidden="true"></span>
+          <button type="submit" class="dugme dugme-renkli" id="gonder">Kutu öner</button>
+        </div>
+        <p class="istek-durum" id="istek-durum" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="bildirimler" id="bildirimler" aria-live="polite"></div>
+  </div>
+
+  <dialog class="pencere" id="ayar-penceresi" aria-labelledby="ayar-baslik">
+    <form method="dialog" class="pencere-ic" id="ayar-formu">
+      <h2 id="ayar-baslik">Yapay zekâ</h2>
+      <p>Ebru isteklerin çoğunu kendi kural katmanıyla, internete çıkmadan çözer. Kuralların çözemediği isteklerde Google Gemini’ye sorar.</p>
+      <p class="ayar-yol" id="ayar-yol"></p>
+      <label class="alan">Kendi Gemini anahtarın (isteğe bağlı)
+        <input name="anahtar" type="password" autocomplete="off" spellcheck="false" placeholder="AI Studio’dan aldığın anahtar">
+      </label>
+      <p class="ince">Anahtar yalnızca bu tarayıcıda saklanır ve doğrudan Google’a gönderilir. Sunucu aracısı kuruluysa anahtar gerekmez.</p>
+      <label class="alan">Model
+        <input name="model" spellcheck="false">
+      </label>
+      <div class="pencere-dugmeler">
+        <button class="dugme" value="sil" type="submit" id="anahtar-sil">Anahtarı sil</button>
+        <button class="dugme" value="iptal" type="submit">Vazgeç</button>
+        <button class="dugme dugme-renkli" value="kaydet" type="submit">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

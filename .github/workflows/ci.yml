@@ -1,0 +1,27 @@
+name: Testler
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Birim testleri (kural katmanı, şema, yapay zekâ hataları, aracı)
+        run: npm test
+      - name: Yerel yapılandırma
+        run: cp js/yapilandirma.ornek.js js/yapilandirma.js
+      - run: npx playwright install --with-deps chromium
+      - name: Uçtan uca ve ekran görüntüsü testleri
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-raporu
+          path: playwright-report

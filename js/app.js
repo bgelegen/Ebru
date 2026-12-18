@@ -1,0 +1,745 @@
+// Ebru — uygulama akışı: giriş, tuval, istek -> önizleme -> "Saklayayım mı?" -> kalıcılık.
+import * as kimlik from './kimlik.js';
+import { depoOlustur } from './depo.js';
+import { coz, duzenle } from './niyet.js';
+import { dogrula } from './sema.js';
+import { sor, ZekaHatasi, hataMesaji } from './zeka.js';
+import { MODEL } from './istem.js';
+import { TURLER, RENKLER } from './katalog.js';
+import { kutuIcerigi, el, ekle, yenile } from './kutular.js';
+import { ikon } from './ikonlar.js';
+import { Tekne, tohumlu, ozet, kenarEbrusu } from './desen.js';
+import { sesBaslat } from './ses.js';
+
+const YAP = window.EBRU_YAPILANDIRMA ?? {};
+const $ = (s) => document.querySelector(s);
+const azHareket = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Tema ve renkler ----------
+const PIGMENT = {
+  acik: { civit: '#2f4a8a', lahor: '#1d6d76', toprak: '#3f7347', zerdecal: '#b9800f', kokboya: '#a8342b', gul: '#a95767', su: '#dfe7e5', kagit: '#fcfdfb' },
+  koyu: { civit: '#8ea6e6', lahor: '#5fb7bf', toprak: '#84b98a', zerdecal: '#e2b04a', kokboya: '#e57a6e', gul: '#e19aa8', su: '#0f1d21', kagit: '#172a2f' }
+};
+const tema = () => (document.documentElement.dataset.tema === 'koyu' ? 'koyu' : 'acik');
+const pigment = (ad) => PIGMENT[tema()][ad];
+
+function temaUygula(t) {
+  document.documentElement.dataset.tema = t;
+  const d = $('#tema-dugme');
+  d.replaceChildren(ikon(t === 'koyu' ? 'gunes' : 'ay'));
+  d.setAttribute('aria-label', t === 'koyu' ? 'Açık temaya geç' : 'Koyu temaya geç');
+  try { localStorage.setItem('ebru:tema', t); } catch { /* yok */ }
+  kutularinKenariniYenile();
+  arkaPlaniCiz();
+}
+
+// ---------- Durum ----------
+const S = {
+  kullanici: null,
+  depo: null,
+  kutular: [],
+  grid: null,
+  cizilen: new Map(),   // id -> { el, temizle }
+  duzenlenen: null,     // kutu id
+  oneri: null,          // { tanim, iz, onceki? }
+  mesgul: false,
+  iptal: null,
+  silinen: null
+};
+
+// ---------- Bildirimler ----------
+function bildir(metin, { eylem = null, sure = 4000 } = {}) {
+  const kutu = $('#bildirimler');
+  const b = el('div', { sinif: 'bildirim' }, el('span', { metin }));
+  if (eylem) b.append(el('button', { type: 'button', sinif: 'baglanti-dugme', metin: eylem.ad, onclick: () => { eylem.yap(); b.remove(); } }));
+  kutu.append(b);
+  setTimeout(() => b.classList.add('gidiyor'), sure - 300);
+  setTimeout(() => b.remove(), sure);
+}
+
+function kayitDurumu(d, mesaj) {
+  const p = $('#kayit-durumu');
+  p.dataset.durum = d;
+  p.textContent = { kaydediliyor: 'Kaydediliyor…', kaydedildi: 'Kaydedildi', cihazda: 'Bu cihazda kaydedildi', hata: mesaj ?? 'Kaydedilemedi' }[d] ?? '';
+}
+
+// ---------- Giriş ekranı ve tekne canlandırması ----------
+let girisAnim = null;
+function girisTeknesi() {
+  const tuval = $('#giris-tekne');
+  const ctx = tuval.getContext('2d');
+  const oran = Math.min(2, devicePixelRatio || 1);
+  let G, Y, t;
+  const rnd = tohumlu(Date.now() & 0xffff);
+  const renkler = ['civit', 'zerdecal', 'kokboya', 'lahor', 'toprak', 'gul'];
+  const boyutla = () => {
+    G = tuval.clientWidth; Y = tuval.clientHeight;
+    tuval.width = G * oran; tuval.height = Y * oran;
+    t = new Tekne(G, Y);
+      // Açılışta tekne boş değil: birkaç damla ve bir tarak geçişiyle hazır bir desen.
+    for (let i = 0; i < 20; i++) {
+      const x = rnd() * G, y = rnd() * Y, r = 30 + rnd() * Math.min(G, Y) * 0.1;
+      t.damla(x, y, r, pigment(renkler[i % 6]));
+      if (i % 2 === 0) t.damla(x, y, r * 0.55, pigment(renkler[(i + 2) % 6]));
+      if (i % 4 === 0) t.damla(x, y, r * 0.25, pigment('kagit'));
+    }
+    t.tarak(0, Y * (0.3 + rnd() * 0.4), 1, 0, 120, 40);
+    for (let i = 0; i < 5; i++) t.tarak((i + 0.5) * G / 5, 0, 0, i % 2 ? 1 : -1, 60, 24);
+    t.ciz(ctx, { zemin: pigment('su'), olcek: oran });
+  };
+  boyutla();
+  let son = 0, sayac = 0, damlaAnim = null;
+  const damlat = (x, y, r, renk) => {
+    const taban = t.kopya();
+    const bas = performance.now();
+    damlaAnim = () => {
+      const p = Math.min(1, (performance.now() - bas) / 650);
+      const e = 1 - (1 - p) ** 3;
+      const k = taban.kopya();
+      k.damla(x, y, Math.max(1, r * e), renk);
+      if (p >= 1) { t = k; damlaAnim = null; }
+      k.ciz(ctx, { zemin: pigment('su'), olcek: oran });
+    };
+  };
+  const tarakAnim = { aktif: null };
+  const tara = () => {
+    const yatay = sayac % 2 === 0;
+    const taban = t.kopya();
+    const bas = performance.now();
+    const konum = yatay ? (0.2 + rnd() * 0.6) * Y : (0.2 + rnd() * 0.6) * G;
+    const yon = rnd() > 0.5 ? 1 : -1;
+    tarakAnim.aktif = () => {
+      const p = Math.min(1, (performance.now() - bas) / 1400);
+      const e = p * p * (3 - 2 * p);
+      const k = taban.kopya();
+      if (yatay) k.tarak(0, konum, yon, 0, 140 * e, 36); else k.tarak(konum, 0, 0, yon, 140 * e, 36);
+      if (p >= 1) { t = k; tarakAnim.aktif = null; }
+      k.ciz(ctx, { zemin: pigment('su'), olcek: oran });
+    };
+  };
+  const dongu = (an) => {
+    if (damlaAnim) damlaAnim();
+    else if (tarakAnim.aktif) tarakAnim.aktif();
+    else if (an - son > 1600 && !azHareket()) {
+      son = an; sayac++;
+      if (sayac % 5 === 0) tara();
+      else damlat(rnd() * G, rnd() * Y, 26 + rnd() * Math.min(G, Y) * 0.08, pigment(renkler[sayac % 6]));
+    }
+    girisAnim = requestAnimationFrame(dongu);
+  };
+  tuval.addEventListener('pointerdown', (e) => {
+    const r = tuval.getBoundingClientRect();
+    if (!damlaAnim && !tarakAnim.aktif) damlat(e.clientX - r.left, e.clientY - r.top, 30 + Math.random() * 40, pigment(renkler[Math.floor(Math.random() * 6)]));
+  });
+  addEventListener('resize', boyutla);
+  girisAnim = requestAnimationFrame(dongu);
+  return () => { cancelAnimationFrame(girisAnim); removeEventListener('resize', boyutla); };
+}
+
+function girisEkrani(kip) {
+  $('#uygulama').hidden = true;
+  $('#giris').hidden = false;
+  document.querySelector('[data-kip="firebase"]').hidden = kip !== 'firebase';
+  document.querySelector('[data-kip="yerel"]').hidden = kip !== 'yerel';
+  if (!girisEkrani.durdur) girisEkrani.durdur = girisTeknesi();
+}
+
+function girisBagla() {
+  let kayit = false;
+  const form = $('#eposta-formu');
+  const hata = $('#giris-hata');
+  const mesgul = (m) => form.querySelectorAll('button, input').forEach((x) => { x.disabled = m; });
+  $('#kayit-gecis').addEventListener('click', () => {
+    kayit = !kayit;
+    $('#ad-alani').hidden = !kayit;
+    $('#eposta-gonder').textContent = kayit ? 'Hesap oluştur' : 'Giriş yap';
+    $('#kayit-gecis').textContent = kayit ? 'Hesabın var mı? Giriş yap' : 'Hesabın yok mu? Hesap oluştur';
+    form.sifre.autocomplete = kayit ? 'new-password' : 'current-password';
+    hata.textContent = '';
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hata.textContent = '';
+    const eposta = form.eposta.value.trim(), sifre = form.sifre.value;
+    if (!eposta || !sifre) { hata.textContent = 'E-posta ve şifreyi yaz.'; return; }
+    mesgul(true);
+    try {
+      if (kayit) await kimlik.kayitOl(eposta, sifre, form.ad.value.trim());
+      else await kimlik.epostaIleGir(eposta, sifre);
+    } catch (er) { hata.textContent = kimlik.kimlikHatasi(er); }
+    mesgul(false);
+  });
+  $('#sifre-unuttum').addEventListener('click', async () => {
+    const eposta = form.eposta.value.trim();
+    if (!eposta) { hata.textContent = 'Önce e-posta adresini yaz.'; form.eposta.focus(); return; }
+    try { await kimlik.sifreSifirla(eposta); hata.textContent = 'Şifre sıfırlama bağlantısı gönderildi.'; } catch (er) { hata.textContent = kimlik.kimlikHatasi(er); }
+  });
+  $('#google-giris').addEventListener('click', async () => {
+    hata.textContent = '';
+    try { await kimlik.googleIleGir(); } catch (er) { hata.textContent = kimlik.kimlikHatasi(er); }
+  });
+  $('#yerel-formu').addEventListener('submit', (e) => {
+    e.preventDefault();
+    try { kimlik.yerelGir(e.target.ad.value); } catch (er) { e.target.ad.setCustomValidity(er.message); e.target.reportValidity(); }
+  });
+}
+
+// ---------- Arka plan teknesi: kutularından doğan desen ----------
+let tekneDurumu = null;
+function arkaPlanTeknesi(kutular, son = null) {
+  const tuval = $('#tekne');
+  const G = 1200, Y = 800;
+  const t = new Tekne(G, Y);
+  const sirali = [...kutular].sort((a, b) => a.olusturma - b.olusturma);
+  const adim = (k, tk) => {
+    const r = tohumlu(ozet(k.id));
+    const x = ((k.x + k.w / 2) / 12) * G * 0.8 + G * 0.1 + (r() - 0.5) * 120;
+    const y = Y * (0.15 + r() * 0.7);
+    const yaricap = 40 + Math.sqrt(k.w * k.h) * 22;
+    return { x, y, yaricap, renk: pigment(k.renk), tarak: ozet(k.id) % 3 === 0, yon: r() > 0.5 ? 1 : -1, r };
+  };
+  for (const k of sirali) {
+    if (son && k.id === son.id) continue;
+    const a = adim(k, t);
+    t.damla(a.x, a.y, a.yaricap, a.renk);
+    t.damla(a.x, a.y, a.yaricap * 0.45, pigment('su'));
+    if (a.tarak) t.tarak(0, a.y, a.yon, 0, 90, 30);
+  }
+  tekneDurumu = { t, G, Y, tuval, adim };
+  return tekneDurumu;
+}
+
+function arkaPlaniCiz() {
+  if (!tekneDurumu) return;
+  const { t, tuval, G, Y } = tekneDurumu;
+  tuval.width = G; tuval.height = Y;
+  t.ciz(tuval.getContext('2d'), { zemin: pigment('su'), kontur: null });
+}
+
+function arkaPlaniYenile(yeniKutu = null) {
+  const d = arkaPlanTeknesi(S.kutular, yeniKutu);
+  if (!yeniKutu || azHareket()) {
+    if (yeniKutu) { const a = d.adim(yeniKutu); d.t.damla(a.x, a.y, a.yaricap, a.renk); d.t.damla(a.x, a.y, a.yaricap * 0.45, pigment('su')); }
+    arkaPlaniCiz();
+    return;
+  }
+  const a = d.adim(yeniKutu);
+  const taban = d.t.kopya();
+  const bas = performance.now();
+  const ctx = d.tuval.getContext('2d');
+  d.tuval.width = d.G; d.tuval.height = d.Y;
+  const kare = () => {
+    const p = Math.min(1, (performance.now() - bas) / 900);
+    const e = 1 - (1 - p) ** 3;
+    const k = taban.kopya();
+    k.damla(a.x, a.y, Math.max(1, a.yaricap * e), a.renk);
+    if (p > 0.45) k.damla(a.x, a.y, Math.max(1, a.yaricap * 0.45 * ((p - 0.45) / 0.55)), pigment('su'));
+    k.ciz(ctx, { zemin: pigment('su'), kontur: null });
+    if (p < 1) requestAnimationFrame(kare);
+    else { if (a.tarak) k.tarak(0, a.y, a.yon, 0, 90, 30); tekneDurumu.t = k; arkaPlaniCiz(); }
+  };
+  requestAnimationFrame(kare);
+}
+
+// ---------- Kutu çizimi ----------
+function kenarUrl(k) {
+  return kenarEbrusu(k.id, [pigment(k.renk), pigment(k.renk) + 'aa', pigment('kagit')], pigment('su'));
+}
+function kutularinKenariniYenile() {
+  for (const [id, c] of S.cizilen) {
+    const k = S.kutular.find((x) => x.id === id);
+    if (k) c.el.querySelector('.kutu-kenar').style.backgroundImage = `url(${kenarUrl(k)})`;
+  }
+}
+
+function kutuKabugu(k, { onizleme = false } = {}) {
+  const baslikId = `${k.id}-baslik`;
+  const kabuk = el('article', {
+    sinif: `kutu${onizleme ? ' kutu-onizleme' : ''}${k.sabit ? ' sabit' : ''}`, 'data-renk': k.renk, 'data-tur': k.tur,
+    'aria-labelledby': baslikId, tabindex: onizleme ? null : '0'
+  });
+  const kenar = el('div', { sinif: 'kutu-kenar', 'aria-hidden': 'true' });
+  kenar.style.backgroundImage = `url(${kenarUrl(k)})`;
+  kenar.style.setProperty('--kenar-x', `${-(ozet(k.id) % 360)}px`);
+  const araclar = onizleme ? null : el('div', { sinif: 'kutu-araclar' },
+    el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'sabitle', 'aria-pressed': String(!!k.sabit), 'aria-label': k.sabit ? 'Sabitlemeyi kaldır' : 'Yerine sabitle', title: k.sabit ? 'Sabitlemeyi kaldır' : 'Yerine sabitle' }, ikon(k.sabit ? 'raptiyeDolu' : 'raptiye', { boyut: 16 })),
+    el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'gelistir', 'aria-label': `${k.baslik} kutusunu geliştir`, title: 'Geliştir' }, ikon('gelistir', { boyut: 16 })),
+    el('button', { type: 'button', sinif: 'dugme-simge dugme-simge-kucuk', 'data-eylem': 'sil', 'aria-label': `${k.baslik} kutusunu sil`, title: 'Sil' }, ikon('sil', { boyut: 16 })));
+  const bas = el('header', { sinif: 'kutu-bas' },
+    el('h3', { id: baslikId, metin: k.baslik }),
+    el('span', { sinif: `kutu-koken koken-${k.kaynak ?? 'kural'}`, title: k.kaynak === 'gemini' ? 'Yapay zekâ ile oluşturuldu' : 'Kural katmanıyla oluşturuldu', metin: k.kaynak === 'gemini' ? 'YZ' : '' }),
+    araclar);
+  const { govde, temizle } = kutuIcerigi(k, {
+    onizleme, kimlik: onizleme ? `on-${k.id}` : k.id,
+    degisti: (yama) => kutuGuncelle(k.id, yama)
+  });
+  ekle(kabuk, kenar, bas, govde);
+  return { kabuk, temizle };
+}
+
+function kutuCiz(k) {
+  const eski = S.cizilen.get(k.id);
+  const { kabuk, temizle } = kutuKabugu(k);
+  if (eski) {
+    eski.temizle();
+    const odak = eski.el.contains(document.activeElement) ? document.activeElement.dataset?.eylem : null;
+    eski.el.replaceWith(kabuk);
+    S.cizilen.set(k.id, { el: kabuk, temizle });
+    if (odak) kabuk.querySelector(`[data-eylem="${odak}"]`)?.focus();
+    return kabuk;
+  }
+  S.cizilen.set(k.id, { el: kabuk, temizle });
+  return kabuk;
+}
+
+function izgaraOgesi(k) {
+  const icerik = kutuCiz(k);
+  const oge = el('div', { sinif: 'grid-stack-item', 'gs-id': k.id }, el('div', { sinif: 'grid-stack-item-content' }, icerik));
+  return oge;
+}
+
+function tuvaliKur(kutular) {
+  for (const c of S.cizilen.values()) c.temizle();
+  S.cizilen.clear();
+  S.grid.removeAll(true);
+  S.kutular = kutular;
+  S.grid.batchUpdate();
+  for (const k of kutular) {
+    const oge = izgaraOgesi(k);
+    S.grid.el.append(oge);
+    S.grid.makeWidget(oge, { x: k.x, y: k.y, w: k.w, h: k.h, id: k.id, noMove: k.sabit, noResize: k.sabit, locked: k.sabit, minW: TURLER[k.tur].enAz[0], minH: TURLER[k.tur].enAz[1] });
+  }
+  S.grid.batchUpdate(false);
+  bosDurum();
+  arkaPlaniYenile();
+}
+
+function bosDurum() {
+  $('#bos-tuval').hidden = S.kutular.length > 0;
+  document.body.classList.toggle('tuval-bos', S.kutular.length === 0);
+}
+
+function kaydet() {
+  S.depo?.kaydet(S.kutular);
+}
+
+function kutuGuncelle(id, yama) {
+  const i = S.kutular.findIndex((k) => k.id === id);
+  if (i < 0) return;
+  const k = { ...S.kutular[i], ...yama, guncelleme: Date.now() };
+  S.kutular[i] = k;
+  kutuCiz(k);
+  kaydet();
+}
+
+// ---------- Kutu eylemleri ----------
+function sabitle(id) {
+  const k = S.kutular.find((x) => x.id === id);
+  if (!k) return;
+  const sabit = !k.sabit;
+  const oge = S.grid.engine.nodes.find((n) => n.id === id)?.el;
+  if (oge) S.grid.update(oge, { noMove: sabit, noResize: sabit, locked: sabit });
+  kutuGuncelle(id, { sabit });
+  bildir(sabit ? `“${k.baslik}” yerine sabitlendi.` : `“${k.baslik}” artık taşınabilir.`);
+}
+
+function sil(id) {
+  const i = S.kutular.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  const k = S.kutular[i];
+  const oge = S.grid.engine.nodes.find((n) => n.id === id)?.el;
+  S.cizilen.get(id)?.temizle();
+  S.cizilen.delete(id);
+  if (oge) S.grid.removeWidget(oge, true, false);
+  S.kutular.splice(i, 1);
+  if (S.duzenlenen === id) duzenlemeyiBirak();
+  S.silinen = k;
+  kaydet();
+  bosDurum();
+  arkaPlaniYenile();
+  bildir(`“${k.baslik}” silindi.`, { eylem: { ad: 'Geri al', yap: () => geriAl(k) }, sure: 7000 });
+}
+
+function geriAl(k) {
+  if (S.kutular.some((x) => x.id === k.id)) return;
+  kutuEkle(k, { canlandir: false });
+  bildir(`“${k.baslik}” geri geldi.`);
+}
+
+function kutuEkle(k, { canlandir = true } = {}) {
+  S.kutular.push(k);
+  const oge = izgaraOgesi(k);
+  S.grid.el.append(oge);
+  const tip = TURLER[k.tur];
+  S.grid.makeWidget(oge, { x: k.x, y: k.y, w: k.w, h: k.h, id: k.id, autoPosition: k.x === undefined, minW: tip.enAz[0], minH: tip.enAz[1], noMove: k.sabit, noResize: k.sabit, locked: k.sabit });
+  const n = S.grid.engine.nodes.find((x) => x.id === k.id);
+  if (n) { k.x = n.x; k.y = n.y; k.w = n.w; k.h = n.h; }
+  bosDurum();
+  kaydet();
+  arkaPlaniYenile(canlandir ? k : null);
+  if (canlandir && !azHareket()) {
+    const kab = S.cizilen.get(k.id).el;
+    kab.classList.add('yeni');
+    setTimeout(() => kab.classList.remove('yeni'), 900);
+    kab.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function duzenlemeyeBasla(id) {
+  const k = S.kutular.find((x) => x.id === id);
+  if (!k) return;
+  S.duzenlenen = id;
+  $('#duzenlenen').hidden = false;
+  $('#duzenlenen-metin').textContent = `Geliştiriliyor: ${k.baslik}`;
+  $('#niyet').placeholder = `“${k.baslik}” kutusunda neyi değiştireyim? Örneğin “büyüt”, “rengi yeşil olsun”`;
+  for (const [kid, c] of S.cizilen) c.el.classList.toggle('secili', kid === id);
+  $('#niyet').focus();
+}
+
+function duzenlemeyiBirak() {
+  S.duzenlenen = null;
+  $('#duzenlenen').hidden = true;
+  $('#niyet').placeholder = 'Ne istersin? Örneğin “İzmir’de hava nasıl?”';
+  for (const c of S.cizilen.values()) c.el.classList.remove('secili');
+}
+
+// Klavye ile taşıma ve boyutlandırma (Alt + ok, Alt + Shift + ok).
+function klavyeIleTasi(e) {
+  const kab = e.target.closest?.('.kutu');
+  if (!kab || e.target !== kab || !e.altKey) return;
+  const yon = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!yon) return;
+  e.preventDefault();
+  const id = [...S.cizilen].find(([, c]) => c.el === kab)?.[0];
+  const n = S.grid.engine.nodes.find((x) => x.id === id);
+  const k = S.kutular.find((x) => x.id === id);
+  if (!n || !k || k.sabit) { bildir('Sabitlenmiş kutu taşınamaz.'); return; }
+  if (e.shiftKey) S.grid.update(n.el, { w: Math.max(TURLER[k.tur].enAz[0], n.w + yon[0]), h: Math.max(TURLER[k.tur].enAz[1], n.h + yon[1]) });
+  else S.grid.update(n.el, { x: Math.max(0, n.x + yon[0]), y: Math.max(0, n.y + yon[1]) });
+  kab.focus();
+}
+
+// ---------- İstek işleme ----------
+function istekDurumu(metin, tur = '') {
+  const p = $('#istek-durum');
+  p.textContent = metin;
+  p.dataset.tur = tur;
+}
+
+function yapayZekaYolu(tokenVar) {
+  let anahtar = '', model = '';
+  try { anahtar = localStorage.getItem('ebru:gemini-anahtar') ?? ''; model = localStorage.getItem('ebru:gemini-model') ?? ''; } catch { /* yok */ }
+  if (anahtar) return { tur: 'anahtar', anahtar, model: model || MODEL };
+  if (YAP.araciUrl && tokenVar) return { tur: 'araci', url: YAP.araciUrl };
+  return null;
+}
+
+async function isle(niyet) {
+  if (S.mesgul) return;
+  const mevcut = S.duzenlenen ? S.kutular.find((k) => k.id === S.duzenlenen) : null;
+  const simdi = new Date();
+  const kural = mevcut ? duzenle(niyet, mevcut, { simdi }) : coz(niyet, { simdi });
+
+  if (kural.durum === 'red') { istekDurumu(kural.mesaj, 'hata'); return; }
+  // Kısmi kural sonucu: yapay zekâ bağlıysa ona sor; değilse kuralların yapabildiğini öner.
+  const tokenOnce = kural.durum === 'kismi' ? await kimlik.jeton().catch(() => null) : null;
+  if (kural.durum === 'kismi' && !yapayZekaYolu(!!tokenOnce)) {
+    kural.durum = 'tamam';
+    kural.notlar = [`${kural.neden} Yapay zekâ bağlı olmadığı için yalnızca anlaşılan kısmı uyguladım.`];
+  }
+  if (kural.durum === 'tamam') {
+    const d = dogrula(kural.tanim);
+    if (d.ok) {
+      oneriGoster({ tanim: d.tanim, niyet, onceki: mevcut, iz: { katman: 'kural', sure: kural.sure ?? 0, guven: kural.guven, nedenler: kural.nedenler, degisiklikler: kural.degisiklikler, notlar: kural.notlar } });
+      return;
+    }
+  }
+
+  // Kural katmanı emin değil: yapay zekâya sor.
+  const token = await kimlik.jeton().catch(() => null);
+  const yol = yapayZekaYolu(!!token);
+  if (yol?.tur === 'araci') yol.token = token;
+  if (!yol) {
+    istekDurumu(`${kural.neden ?? ''} ${hataMesaji('anahtar-yok')}`.trim(), 'hata');
+    return;
+  }
+  S.mesgul = true;
+  S.iptal = new AbortController();
+  formMesgul(true);
+  istekDurumu('Yapay zekâya soruluyor…', 'bekle');
+  try {
+    const r = await sor({ niyet, mevcut, simdi: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, yol, { sinyal: S.iptal.signal });
+    if (mevcut && r.tanim.tur === mevcut.tur) r.tanim.ayar = { ...mevcut.ayar, ...r.tanim.ayar };
+    oneriGoster({ tanim: r.tanim, niyet, onceki: mevcut, iz: { katman: 'gemini', sure: r.sure, model: r.model, kullanim: r.kullanim, maliyet: r.maliyet, kuralNedeni: kural.neden, aciklama: r.tanim.aciklama } });
+  } catch (e) {
+    const mesaj = e instanceof ZekaHatasi ? e.message : 'Beklenmeyen bir hata oluştu. Yeniden dene.';
+    istekDurumu(e?.kod === 'iptal' ? 'İstek iptal edildi.' : mesaj, 'hata');
+    if (e?.kod !== 'iptal') console.warn('Yapay zekâ hatası:', e?.kod, e?.ayrinti ?? e);
+  } finally {
+    S.mesgul = false;
+    S.iptal = null;
+    formMesgul(false);
+  }
+}
+
+function formMesgul(m) {
+  const g = $('#gonder');
+  g.disabled = m;
+  g.textContent = m ? 'Düşünüyor…' : 'Kutu öner';
+  $('#istek-formu').classList.toggle('mesgul', m);
+}
+
+const sayiYaz = (n, b = 0) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: b }).format(n);
+
+function izSatiri(iz) {
+  const parcalar = [];
+  if (iz.katman === 'kural') {
+    parcalar.push(el('strong', { metin: 'Kural katmanı' }), ` karar verdi · ${sayiYaz(iz.sure, 1)} ms`);
+    if (iz.guven) parcalar.push(` · güven %${Math.round(iz.guven * 100)}`);
+    parcalar.push(' · internete çıkmadı');
+  } else {
+    parcalar.push(el('strong', { metin: 'Gemini' }), ` (${iz.model}) · ${sayiYaz(iz.sure)} ms`);
+    if (iz.kullanim) parcalar.push(` · ${sayiYaz(iz.kullanim.girdi + iz.kullanim.cikti)} token`);
+    if (iz.maliyet !== undefined) parcalar.push(` · ≈ $${iz.maliyet.toFixed(5)}`);
+  }
+  return el('p', { sinif: `iz iz-${iz.katman}` }, el('span', { sinif: 'iz-damla', 'aria-hidden': 'true' }), ...parcalar);
+}
+
+function oneriGoster(oneri) {
+  oneriKapat(true);
+  S.oneri = oneri;
+  istekDurumu('');
+  const { tanim, onceki } = oneri;
+  const gecici = { ...tanim, id: 'onizleme-' + Math.random().toString(36).slice(2, 8), kaynak: oneri.iz.katman === 'gemini' ? 'gemini' : 'kural', durum: onceki?.durum ?? {}, olusturma: Date.now() };
+  if (onceki) gecici.id = onceki.id;
+  const bolum = $('#onizleme');
+  const kartlar = el('div', { sinif: `onizleme-kartlar${onceki ? ' iki' : ''}` });
+  const kart = (k, etiket) => {
+    const { kabuk, temizle } = kutuKabugu(k, { onizleme: true });
+    S.oneri.temizleyiciler = [...(S.oneri.temizleyiciler ?? []), temizle];
+    kabuk.style.setProperty('--w', Math.min(k.w, 6));
+    kabuk.style.setProperty('--h', Math.min(k.h, 5));
+    return el('figure', { sinif: 'onizleme-kart' }, etiket ? el('figcaption', { metin: etiket }) : null, kabuk);
+  };
+  if (onceki) kartlar.append(kart({ ...onceki, id: `${onceki.id}` }, 'Önce'), kart(gecici, 'Sonra'));
+  else kartlar.append(kart(gecici, null));
+
+  const notlar = [...(oneri.iz.notlar ?? []), ...(oneri.iz.degisiklikler?.length ? [`Değişiklik: ${oneri.iz.degisiklikler.join(', ')}.`] : []), ...(oneri.iz.aciklama ? [oneri.iz.aciklama] : [])];
+  const jsonAc = el('details', { sinif: 'tanim' }, el('summary', {}, ikon('kod', { boyut: 14 }), 'Kutu tanımı (JSON)'),
+    el('pre', { metin: JSON.stringify({ tur: tanim.tur, baslik: tanim.baslik, renk: tanim.renk, w: tanim.w, h: tanim.h, ayar: tanim.ayar }, null, 2) }));
+  const evet = el('button', { type: 'button', sinif: 'dugme dugme-renkli', id: 'evet', onclick: oneriyiSakla }, ikon('tamam', { boyut: 16 }), onceki ? 'Evet, uygula' : 'Evet, sakla');
+  const hayir = el('button', { type: 'button', sinif: 'dugme', id: 'hayir', onclick: oneriyiReddet }, 'Hayır');
+  yenile(bolum,
+    el('div', { sinif: 'onizleme-ust' }, izSatiri(oneri.iz)),
+    kartlar,
+    notlar.length ? el('ul', { sinif: 'onizleme-notlar' }, notlar.map((n) => el('li', { metin: n }))) : null,
+    el('div', { sinif: 'karar' }, el('p', { sinif: 'karar-soru', id: 'karar-soru', metin: onceki ? 'Değişikliği uygulayayım mı?' : 'Saklayayım mı?' }), el('div', { sinif: 'karar-dugmeler', role: 'group', 'aria-labelledby': 'karar-soru' }, hayir, evet)),
+    jsonAc);
+  bolum.hidden = false;
+  bolum.classList.remove('kapaniyor');
+  bolum.classList.add('aciliyor');
+  setTimeout(() => bolum.classList.remove('aciliyor'), 700);
+  evet.focus({ preventScroll: true });
+}
+
+function oneriKapat(hemen = false) {
+  const bolum = $('#onizleme');
+  S.oneri?.temizleyiciler?.forEach((t) => t());
+  S.oneri = null;
+  if (hemen || azHareket()) { bolum.hidden = true; bolum.replaceChildren(); return; }
+  bolum.classList.add('kapaniyor');
+  setTimeout(() => { if (!S.oneri) { bolum.hidden = true; bolum.replaceChildren(); bolum.classList.remove('kapaniyor'); } }, 380);
+}
+
+function oneriyiSakla() {
+  const o = S.oneri;
+  if (!o) return;
+  const kaynak = o.iz.katman === 'gemini' ? 'gemini' : 'kural';
+  const { aciklama, ...tanim } = o.tanim;
+  if (o.onceki) {
+    const id = o.onceki.id;
+    const k = S.kutular.find((x) => x.id === id);
+    if (k) {
+      const tasindi = { ...k, ...tanim, kaynak: kaynak === 'gemini' || k.kaynak === 'gemini' ? 'gemini' : 'kural', guncelleme: Date.now() };
+      if (tanim.tur !== k.tur) tasindi.durum = {};
+      const idx = S.kutular.indexOf(k);
+      S.kutular[idx] = tasindi;
+      const n = S.grid.engine.nodes.find((x) => x.id === id);
+      kutuCiz(tasindi);
+      if (n) S.grid.update(n.el, { w: tasindi.w, h: tasindi.h, minW: TURLER[tasindi.tur].enAz[0], minH: TURLER[tasindi.tur].enAz[1] });
+      kaydet();
+      arkaPlaniYenile();
+      bildir(`“${tasindi.baslik}” güncellendi.`);
+    }
+    oneriKapat();
+    duzenlemeyiBirak();
+  } else {
+    const k = { id: `k-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, ...tanim, durum: {}, sabit: false, kaynak, niyet: o.niyet, olusturma: Date.now() };
+    oneriKapat(true);
+    kutuEkle(k);
+    bildir(`“${k.baslik}” tuvaline eklendi.`);
+  }
+  const g = $('#niyet');
+  g.value = '';
+  sayacGuncelle();
+  g.focus({ preventScroll: true });
+}
+
+function oneriyiReddet() {
+  if (!S.oneri) return;
+  oneriKapat();
+  bildir('Öneri atıldı. İsteği değiştirip yeniden deneyebilirsin.');
+  $('#niyet').focus({ preventScroll: true });
+}
+
+function sayacGuncelle() {
+  const g = $('#niyet');
+  const n = g.value.length;
+  $('#niyet-sayac').textContent = n > 300 ? `${n}/400` : '';
+  g.style.height = 'auto';
+  g.style.height = `${Math.min(g.scrollHeight, 120)}px`;
+}
+
+// ---------- Öneriler (boş tuval) ----------
+const ORNEKLER = [
+  'İzmir’de hava nasıl?', 'Final sınavıma geri sayım: 12 Ocak 09:00', 'Alışveriş listesi: süt, ekmek, yumurta',
+  'Tokyo ve New York saatleri', 'Dolar ve euro kaç TL', 'Günde 8 bardak su takibi', '50/10 pomodoro',
+  'Bu yıl 24 kitap okuma hedefi', 'Günün atasözü'
+];
+function onerileriCiz() {
+  const r = tohumlu(Math.floor(Date.now() / 864e5));
+  const secili = [...ORNEKLER].sort(() => r() - 0.5).slice(0, 4);
+  $('#oneriler').replaceChildren(...secili.map((o) => el('li', {}, el('button', { type: 'button', sinif: 'oneri', metin: o, onclick: () => { $('#niyet').value = o; sayacGuncelle(); $('#niyet').focus(); } }))));
+}
+
+// ---------- Ayarlar penceresi ----------
+function ayarBagla() {
+  const p = $('#ayar-penceresi');
+  const f = $('#ayar-formu');
+  $('#ayar-dugme').replaceChildren(ikon('ayar'));
+  $('#ayar-dugme').addEventListener('click', () => {
+    let anahtar = '', model = '';
+    try { anahtar = localStorage.getItem('ebru:gemini-anahtar') ?? ''; model = localStorage.getItem('ebru:gemini-model') ?? ''; } catch { /* yok */ }
+    f.anahtar.value = anahtar;
+    f.model.value = model || MODEL;
+    $('#ayar-yol').textContent = anahtar ? 'Şu an: kendi anahtarınla doğrudan Gemini.'
+      : YAP.araciUrl && kimlik.kipi() === 'firebase' ? 'Şu an: Ebru sunucu aracısı (anahtar sunucuda, oturumun doğrulanır).'
+        : 'Şu an: yalnızca kural katmanı. Yapay zekâ için anahtar ekle.';
+    p.showModal();
+  });
+  p.addEventListener('close', () => {
+    try {
+      if (p.returnValue === 'kaydet') {
+        const a = f.anahtar.value.trim();
+        if (a) localStorage.setItem('ebru:gemini-anahtar', a); else localStorage.removeItem('ebru:gemini-anahtar');
+        localStorage.setItem('ebru:gemini-model', f.model.value.trim() || MODEL);
+        bildir(a ? 'Anahtar bu tarayıcıya kaydedildi.' : 'Ayarlar kaydedildi.');
+      } else if (p.returnValue === 'sil') {
+        localStorage.removeItem('ebru:gemini-anahtar');
+        bildir('Anahtar silindi.');
+      }
+    } catch { bildir('Ayar kaydedilemedi.'); }
+  });
+}
+
+// ---------- Oturum ----------
+async function oturumAc(k) {
+  S.kullanici = k;
+  girisEkrani.durdur?.();
+  girisEkrani.durdur = null;
+  $('#giris').hidden = true;
+  $('#uygulama').hidden = false;
+  $('#profil-harf').textContent = (k.ad[0] ?? '?').toLocaleUpperCase('tr-TR');
+  $('#profil-ad').textContent = k.ad;
+  $('#profil-eposta').textContent = k.saglayici === 'yerel' ? 'Yerel profil (yalnızca bu cihaz)' : k.eposta;
+  S.depo?.kapat();
+  S.depo = depoOlustur(k.uid, kayitDurumu);
+  onerileriCiz();
+  const ilk = await S.depo.ilkYukleme();
+  if (S.kullanici?.uid !== k.uid) return;
+  tuvaliKur(ilk.kutular);
+  kayitDurumu(ilk.hata ? 'hata' : ilk.kaynak === 'bulut' ? 'kaydedildi' : 'cihazda', ilk.hata ? 'Bulut okunamadı; bu cihazdaki kopya gösteriliyor.' : undefined);
+  S.depo.abone((kutular) => { tuvaliKur(kutular); bildir('Tuvalin başka bir cihazda güncellendi.'); });
+  if (!S.kutular.length) $('#niyet').focus({ preventScroll: true });
+}
+
+function oturumKapat() {
+  S.depo?.kapat();
+  S.depo = null;
+  S.kullanici = null;
+  oneriKapat(true);
+  duzenlemeyiBirak();
+  for (const c of S.cizilen.values()) c.temizle();
+  S.cizilen.clear();
+  S.grid?.removeAll(true);
+  S.kutular = [];
+  girisEkrani(kimlik.kipi());
+}
+
+// ---------- Başlat ----------
+async function baslat() {
+  const kayitliTema = (() => { try { return localStorage.getItem('ebru:tema'); } catch { return null; } })();
+  document.documentElement.dataset.tema = kayitliTema ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik');
+  temaUygula(document.documentElement.dataset.tema);
+  $('#tema-dugme').addEventListener('click', () => temaUygula(tema() === 'koyu' ? 'acik' : 'koyu'));
+  $('#duzenleme-iptal').replaceChildren(ikon('kapat', { boyut: 14 }));
+  $('#duzenleme-iptal').addEventListener('click', duzenlemeyiBirak);
+  girisBagla();
+  ayarBagla();
+
+  S.grid = window.GridStack.init({
+    column: 12, cellHeight: 78, margin: 7, float: false, animate: !azHareket(), handle: '.kutu-bas',
+    resizable: { handles: 'se' },
+    columnOpts: { breakpoints: [{ w: 760, c: 1 }], layout: 'list' }
+  }, '#izgara');
+  S.grid.on('change', (_e, nodes) => {
+    let degisti = false;
+    for (const n of nodes ?? []) {
+      const k = S.kutular.find((x) => x.id === n.id);
+      if (k && S.grid.getColumn() === 12 && (k.x !== n.x || k.y !== n.y || k.w !== n.w || k.h !== n.h)) { Object.assign(k, { x: n.x, y: n.y, w: n.w, h: n.h }); degisti = true; }
+    }
+    if (degisti) kaydet();
+  });
+
+  $('#izgara').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-eylem]');
+    if (!d) return;
+    const id = d.closest('.grid-stack-item')?.getAttribute('gs-id');
+    if (!id) return;
+    if (d.dataset.eylem === 'sil') sil(id);
+    if (d.dataset.eylem === 'sabitle') sabitle(id);
+    if (d.dataset.eylem === 'gelistir') (S.duzenlenen === id ? duzenlemeyiBirak() : duzenlemeyeBasla(id));
+  });
+  $('#izgara').addEventListener('keydown', klavyeIleTasi);
+
+  const g = $('#niyet');
+  g.addEventListener('input', () => { sayacGuncelle(); if ($('#istek-durum').dataset.tur === 'hata') istekDurumu(''); });
+  g.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#istek-formu').requestSubmit(); } });
+  $('#istek-formu').addEventListener('submit', (e) => { e.preventDefault(); isle(g.value); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (S.mesgul) S.iptal?.abort();
+      else if (S.oneri) oneriyiReddet();
+      else if (S.duzenlenen) duzenlemeyiBirak();
+    }
+    if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); g.focus(); }
+  });
+  $('#cikis-dugme').addEventListener('click', async () => { await S.depo?.simdiYaz(); kimlik.cikis(); });
+  addEventListener('beforeunload', () => { S.depo?.simdiYaz(); });
+
+  sesBaslat($('#mikrofon'), g, {
+    ara: (m) => { g.value = m; sayacGuncelle(); },
+    son: (m) => { g.value = m; sayacGuncelle(); if (m.trim()) $('#istek-formu').requestSubmit(); },
+    hata: (m) => istekDurumu(m, 'hata')
+  });
+
+  kimlik.dinle((k) => { if (k) oturumAc(k); else oturumKapat(); });
+  const { mod } = await kimlik.baslat(YAP);
+  if (!kimlik.kullanici()) girisEkrani(mod);
+  document.documentElement.classList.add('hazir');
+}
+
+baslat();
+
+// Testler ve hata ayıklama için küçük bir pencere (durumu değiştirmez).
+window.ebru = { durum: () => structuredClone(S.kutular) };

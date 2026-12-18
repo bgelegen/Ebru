@@ -1,0 +1,90 @@
+// README için ekran görüntüleri (docs/). Hava ve kur değerleri e2e/yardimci.mjs içindeki sabit
+// test verisidir; canlı sitede gerçek Open-Meteo ve Avrupa Merkez Bankası verisi görünür.
+// Kullanım: python3 -m http.server 8080 & node scripts/ekran-goruntuleri.mjs
+import { chromium } from '@playwright/test';
+import { disariyiSabitle } from '../e2e/yardimci.mjs';
+
+const KOK = process.env.KOK ?? 'http://localhost:8080';
+const AN = new Date('2026-12-18T14:00:00+03:00');
+const ISTEKLER = ["İzmir'de hava nasıl?", 'Final sınavıma geri sayım: 12 Ocak 09:00', 'Alışveriş listesi: süt, ekmek, yumurta ve peynir',
+  'Tokyo ve New York saatleri', 'Dolar ve euro kaç TL', 'Haftalık çalışma grafiği: Pazartesi 3, Salı 5, Çarşamba 2, Perşembe 4, Cuma 6',
+  '30 günlük kitap okuma alışkanlığı', 'günün atasözü', '50/10 pomodoro'];
+
+async function oturum(tarayici, { tema = 'light', boyut = { width: 1440, height: 900 }, mobil = false } = {}) {
+  const c = await tarayici.newContext({ viewport: boyut, deviceScaleFactor: 2, isMobile: mobil, hasTouch: mobil, timezoneId: 'Europe/Istanbul', locale: 'tr-TR', colorScheme: tema, reducedMotion: 'reduce' });
+  const p = await c.newPage();
+  await disariyiSabitle(p);
+  await p.clock.install({ time: AN });
+  await p.addInitScript(() => { let s = 11; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); });
+  return p;
+}
+
+async function gir(p, ad = 'Batuhan') {
+  await p.goto(`${KOK}/?yerel`);
+  await p.evaluate(() => document.fonts.ready);
+  await p.fill('#yerel-formu input[name=ad]', ad);
+  await p.click('#yerel-formu button[type=submit]');
+  await p.waitForSelector('#bos-tuval:not([hidden])');
+}
+
+async function doldur(p, istekler) {
+  for (const [i, n] of istekler.entries()) {
+    await p.fill('#niyet', n);
+    await p.press('#niyet', 'Enter');
+    await p.click('#evet');
+    if (i === 3) {
+      // Gerçek kullanımdaki gibi: listeden iki madde işaretlenir, alışkanlık günleri dolar.
+      await p.getByRole('checkbox', { name: 'Süt' }).check();
+      await p.getByRole('checkbox', { name: 'Ekmek' }).check();
+    }
+  }
+  const gunler = p.locator('.k-zincir-gun');
+  if (await gunler.count()) for (const i of [12, 13, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]) await p.locator('.k-zincir-gun').nth(i).click();
+  await p.locator('.bildirim').evaluateAll((l) => l.forEach((x) => x.remove()));
+  await p.mouse.move(1, 1);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.clock.runFor(1000); // kayıt göstergesi "Kaydedildi"ye dönsün
+  await p.waitForTimeout(300);
+}
+
+const t = await chromium.launch();
+
+let p = await oturum(t);
+await p.goto(`${KOK}/?yerel`);
+await p.evaluate(() => document.fonts.ready);
+await p.screenshot({ path: 'docs/giris.png' });
+await gir(p);
+await p.screenshot({ path: 'docs/bos-tuval.png' });
+await p.fill('#niyet', "İzmir'de hava nasıl?");
+await p.press('#niyet', 'Enter');
+await p.waitForSelector('#evet');
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'docs/onizleme.png' });
+await p.click('#evet');
+await doldur(p, ISTEKLER.slice(1));
+await p.screenshot({ path: 'docs/dolu-tuval.png' });
+const hava = p.locator('.kutu', { hasText: 'İzmir havası' });
+await hava.hover();
+await hava.locator('[data-eylem=gelistir]').click();
+await p.fill('#niyet', 'Trabzon yap ve büyüt');
+await p.press('#niyet', 'Enter');
+await p.waitForSelector('#evet');
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'docs/gelistir.png' });
+await p.context().close();
+
+p = await oturum(t, { tema: 'dark' });
+await gir(p, 'Gece');
+await doldur(p, ISTEKLER);
+await p.screenshot({ path: 'docs/koyu-tema.png' });
+await p.context().close();
+
+p = await oturum(t, { boyut: { width: 390, height: 844 }, mobil: true });
+await gir(p, 'Mobil');
+await doldur(p, ISTEKLER.slice(0, 3));
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.screenshot({ path: 'docs/mobil.png' });
+await p.context().close();
+
+await t.close();
+console.log('docs/ güncellendi');

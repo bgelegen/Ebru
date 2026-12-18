@@ -1,0 +1,247 @@
+# ebru — söyle, tuval şekillensin
+
+Ebru, boş bir tuvalle başlayan kişisel bir sayfa. Ne istediğini Türkçe yazarsın ya da söylersin
+(“İzmir’de hava nasıl?”, “Final sınavıma geri sayım: 12 Ocak 09:00”). Ebru isteğine uygun bir kutu
+önerir, önce önizlemesini gösterir ve sorar: **Saklayayım mı?** Evet dersen kutu tuvale eklenir,
+Hayır dersen atılır. Kutuları sürükleyip boyutlandırabilir, yerine sabitleyebilir, yeni bir istekle
+geliştirebilir ya da silebilirsin. Tuvalin hesabına bağlıdır ve yalnızca sen görürsün.
+
+| | |
+|---|---|
+| **Canlı site** | _yayın adresi buraya_ |
+| **Tanıtım videosu** | _YouTube bağlantısı buraya_ |
+| **Ders** | YZM301 · bonus ödev, 2. görev |
+
+![Dolu tuval](docs/dolu-tuval.png)
+
+## Adı neden ebru?
+
+Ebru sanatında sanatçı suyla dolu bir teknenin yüzeyine boya damlatır. Her damla öncekileri iterek
+yayılır ve ortaya her seferinde başka bir desen çıkar. Bu sayfadaki fikir de aynı:
+
+- **Tuval tekne, her istek bir damla.** Sakladığın her kutu, sayfanın arka planındaki teknede kendi
+  renginde bir damla olarak açılır. Desen kutularından hesaplandığı için iki kişinin tuvali aynı görünmez.
+- **Gerçek bir ebru benzetimi.** Giriş ekranındaki desen çizilmiş bir resim değil. Jaffer ve Lu’nun
+  *Mathematical Marbling* (2012) çalışmasındaki damla ve tarak dönüşümleriyle tarayıcıda hesaplanır.
+  Tekneye tıklayınca sen de damla atarsın.
+- **Kenar ebrusu.** Eski kitap ciltlerinin kenarlarına ebru basılırdı. Her kutunun üst kenarında, kimliğinden
+  türetilmiş küçük bir ebru şeridi vardır.
+- **Renkler ebru boyalarından.** Çivit, lahor, toprak yeşili, zerdeçal, kök boya ve gül kurusu.
+  Koyu temada her biri karanlık zemine göre ayrıca seçilmiştir.
+
+## Gereksinimler nasıl karşılanıyor?
+
+| | Gereksinim | Uygulama |
+|---|---|---|
+| Z1 | Giriş, herkes yalnızca kendi tuvalini görür | Firebase Authentication (Google ya da e-posta/şifre). Tuval `ebru_tuvaller/{uid}` belgesinde durur. Firestore kuralı belgeyi yalnızca sahibine açar ([firestore.rules](firestore.rules)). |
+| Z2 | İlk girişte tuval boş | Yeni kullanıcıda belge yoktur. “Tuvalin boş.” ekranı ve dört başlangıç önerisi görünür. |
+| Z3 | Niyetten kutu (sesli giriş artı puan) | Yazıyla ya da mikrofonla (Web Speech API, `tr-TR`). Ayrıntı: [Niyet motoru](#niyet-motoru-iki-katman). |
+| Z4 | Önce önizleme, sonra “Saklayayım mı?” | Öneri tuvale eklenmeden ayrı bir kâğıtta açılır. **Evet** saklar, **Hayır** atar. `Esc` de Hayır demektir. |
+| Z5 | Sabitleme, sürükleme, boyutlandırma | gridstack.js ızgarası; kutu başlığından sürüklenir, sağ alt köşeden büyütülür. Raptiye kutuyu kilitler. Klavyeyle de olur: kutuya odaklanıp `Alt + ok` taşır, `Alt + Shift + ok` boyutlandırır. |
+| Z6 | Var olan kutuyu geliştirme ve silme | Kalem simgesi kutuyu seçer, sonraki istek o kutuyu değiştirir. **Önce / Sonra** önizlemesiyle sorulur. Silme anında yapılır ve 7 saniye boyunca **Geri al** ile geri getirilebilir. |
+| Z7 | Yenileme ve yeniden girişte kalıcılık | Her değişiklik önce bu cihaza, 0,5 saniye sonra Firestore’a yazılır. Yenilemede önce cihazdaki kopya çizilir, ardından bulut sürümü gelir. Başka bir sekmede ya da cihazda yapılan değişiklik canlı yansır. |
+| Z8 | Canlı yayın | Vercel (site ve aracı aynı alan adında) ve GitHub Pages iş akışı ([pages.yml](.github/workflows/pages.yml)). |
+| Z9 | Hata, zaman aşımı ve bozuk çıktı | 8 saniyelik zaman aşımı (`AbortController`). Ağ, kota, yetki ve sunucu hataları ayrı ayrı açıklanır. JSON olmayan ya da şemaya uymayan çıktı reddedilir; kutu oluşmaz. Hepsinin testi var. |
+
+## Niyet motoru: iki katman
+
+```mermaid
+flowchart LR
+  A[Kullanıcının isteği] --> B{Katman 0<br/>giriş denetimi}
+  B -- boş, 400+ karakter,<br/>istem enjeksiyonu --> R[Anlaşılır ret mesajı]
+  B --> C{Katman 1<br/>Türkçe kural çözücü}
+  C -- emin --> V[Şema doğrulayıcı]
+  C -- belirsiz ya da kısmi --> D[Katman 2<br/>Gemini, JSON şeması<br/>sıcaklık 0, sabit model]
+  D --> V
+  V -- geçerli --> P[Önizleme:<br/>Saklayayım mı?]
+  V -- geçersiz --> R
+  P -- Evet --> T[(Tuval<br/>Firestore + cihaz)]
+  P -- Hayır --> X[Atılır]
+```
+
+**Katman 1, kural çözücü** ([js/niyet.js](js/niyet.js)) isteklerin çoğunu internete çıkmadan,
+milisaniyeler içinde çözer:
+
+- 81 il, halk arasındaki adları (Antep, Urfa, İzmit…) ve 90 dünya şehri, saat dilimleriyle birlikte tanınır.
+  “İzmir’de”, “izmirin”, “Londra’nın” gibi ekli biçimler de anlaşılır.
+- Tarihler: “12 Ocak 09:00”, “yarın”, “cuma 14:00”, “3 gün sonra”, “yılbaşı”, `15.01.2027`. Geçmiş bir gün yazılırsa sonraki yıl alınır.
+- Sayılar yazıyla da okunur (“sekiz bardak”, “on beş dakika”) ve 17 para birimi tanınır.
+- Türkçeye özgü tuzaklara önlem vardır. “şu” kelimesi “su takibi” sanılmaz, “karşı” Kars şehri olmaz, “cumartesi” içindeki “cuma” yanlış eşleşmez.
+- Emin olamadığında karar vermez. İki tür arasında kalırsa ya da isteğin bir kısmını anlamazsa
+  (“bunu Ege için haftalık ve daha ferah yap”) isteği yapay zekâya bırakır.
+
+**Katman 2, Gemini** ([js/istem.js](js/istem.js), [js/zeka.js](js/zeka.js)):
+
+- Model yalnızca şemaya uygun JSON döndürür. Bunun için `responseMimeType: application/json` ve `responseSchema` kullanılır.
+- Sıcaklık 0’dır, `seed` sabittir ve model `gemini-3.1-flash-lite` olarak sabitlenmiştir.
+- Model HTML ya da kod üretmez. Hava ve kur değerlerini de yazmaz; kutular bu verileri kendileri çeker.
+
+**Karar izi.** Her önizlemenin üstünde kararı hangi katmanın verdiği, ne kadar sürdüğü ve yapay zekâ
+kullanıldıysa token sayısı ile tahmini maliyet yazar. “Kutu tanımı (JSON)” açılınca tanımın kendisi görünür.
+
+## Kutu kataloğu (14 tür)
+
+| Tür | Örnek istek | Veri |
+|---|---|---|
+| Hava durumu | “Trabzon için haftalık hava” | Open-Meteo (anahtarsız) |
+| Döviz | “100 euro kaç dolar” | Avrupa Merkez Bankası / Frankfurter; 30 günlük eğilim çizgisi |
+| Dünya saatleri | “Tokyo ve New York saatleri” | Yerel `Intl`; gece/gündüz ve saat farkı |
+| Geri sayım | “Annemin doğum gününe geri sayım 4 mart” | İlerleme çubuğu |
+| Yapılacaklar | “Alışveriş listesi: süt, ekmek, yumurta” | İşaretlenir, madde eklenir |
+| Not | “not al: yarın 10’da toplantı” | Kutunun içine yazılır |
+| Alışkanlık zinciri | “30 günlük kitap okuma alışkanlığı” | Günler işaretlenir, seri sayılır |
+| Su takibi | “günde 8 bardak su takibi” | Her gün sıfırlanır |
+| Odak zamanlayıcı | “50/10 pomodoro” | Biten oturumlar sayılır |
+| Hedef | “5000 TL biriktirme hedefi, 1200 TL biriktirdim” | Artırılıp azaltılır |
+| Bağlantılar | “GitHub, YouTube ve Kaggle linklerim” | Yalnızca https adresler |
+| Günün atasözü | “günün atasözü” | 58 atasözü, her gün biri |
+| Ders programı | “Pazartesi 09:00 Matematik, Salı 13:30 Fizik” | Bugün ve sıradaki ders vurgulanır |
+| Grafik | “Haftalık çalışma grafiği: Pazartesi 3, Salı 5…” | Çubuk ya da çizgi; tablo görünümü ve ipucu |
+
+## Güvenlik
+
+- **Model HTML üretmez.** Yapay zekâ yalnızca JSON tanım döndürür. Tanım [js/sema.js](js/sema.js) doğrulayıcısından geçer:
+  - bilinmeyen tür ya da tip hatası olan tanım reddedilir;
+  - tanınmayan alanlar atılır ve uzun metinler kırpılır;
+  - yön değiştiren görünmez Unicode karakterleri temizlenir.
+- **Çizim güvenlidir.** Kutuları kendi bileşenlerim çizer ve metin yalnızca `textContent` ile basılır.
+  Test edildi: `<img src=x onerror=alert(1)>` içeren not, metin olarak görünür.
+- **Bağlantılar süzülür.** Yalnızca `https` kabul edilir; `javascript:`, `http:` ve kullanıcı adı/şifre içeren adresler reddedilir.
+- **Anahtar depoda değil.** Gemini anahtarı yalnızca Vercel ortam değişkenindedir. Aracı ([api/niyet.js](api/niyet.js)) şu adımları uygular:
+  - Firebase oturum jetonunu Google’ın açık anahtarlarıyla (`jose`) doğrular;
+  - kullanıcı başına hız sınırı uygular (dakikada 12, günde 150 istek);
+  - isteği giriş denetiminden geçirir;
+  - istemi sunucuda kendisi kurar, yani genel amaçlı bir Gemini geçidi olarak kullanılamaz.
+- **Kendi anahtarın (isteğe bağlı).** Ayarlar penceresinden kendi Gemini anahtarını girebilirsin. Anahtar yalnızca bu tarayıcıda saklanır ve doğrudan Google’a gider.
+- **İçerik güvenlik politikası (CSP)** yalnızca gereken alan adlarına izin verir. `.env` ve üretilen `js/yapilandirma.js` `.gitignore`’dadır; depoda hiçbir anahtar yoktur.
+
+## Teknolojiler
+
+- Derleme adımı olmayan, sade bir web uygulaması: HTML, CSS ve ES modülleri.
+- [gridstack.js](https://gridstackjs.com) 14 (`vendor/` içinde, MIT lisanslı).
+- Firebase Authentication ve Cloud Firestore (çevrimdışı önbellekle).
+- Google Gemini API (`gemini-3.1-flash-lite`, yapılandırılmış çıktı).
+- Vercel sunucusuz işlevi (Node 22, `jose`).
+- Veri kaynakları: Open-Meteo ve Frankfurter.
+- Tarayıcı API’leri: Web Speech API, Web Audio (zamanlayıcı sesi), Canvas 2D (ebru benzetimi).
+- Testler: `node:test` ve Playwright 1.63; GitHub Actions ile otomatik çalışır.
+- Yazı tipleri: Alegreya (başlıklar) ve Commissioner (arayüz).
+
+## Dizin yapısı
+
+```
+index.html            tek sayfa
+css/ebru.css          tasarım (açık/koyu tema, azaltılmış hareket, dar ekran)
+js/app.js             akış: giriş, tuval, önizleme, kayıt
+js/niyet.js           katman 0 ve 1: denetim + Türkçe kural çözücü
+js/metin.js           Türkçe metin, sayı ve tarih okuma
+js/sehirler.js        81 il, dünya şehirleri, para birimleri
+js/katalog.js         14 kutu türünün alanları ve sınırları (tek kaynak)
+js/sema.js            doğrulayıcı
+js/istem.js           Gemini istemi ve yanıt şeması
+js/zeka.js            yapay zekâ çağrısı, zaman aşımı, hata eşleme
+js/kutular.js         kutu çizicileri
+js/desen.js           ebru benzetimi (damla + tarak)
+js/kimlik.js          Firebase Auth / yerel mod
+js/depo.js            Firestore + cihaz kopyası
+js/veri.js            Open-Meteo, Frankfurter (önbellekli)
+api/niyet.js          Vercel aracısı
+tests/                birim testleri ve golden.json
+e2e/                  Playwright uçtan uca ve ekran görüntüsü testleri
+scripts/llm-eval.mjs  Gemini’yi altın set üzerinde ölçer
+```
+
+## Kurulum
+
+### Yerelde çalıştırmak (anahtarsız)
+
+```bash
+npm install
+cp js/yapilandirma.ornek.js js/yapilandirma.js
+npm run serve                      # http://localhost:8080
+```
+
+Firebase yapılandırması olmadan site **yerel modda** açılır: bir ad yazıp bu tarayıcıda profil
+oluşturursun. Her ad ayrı bir tuvaldir. Kural katmanı tamamen çalışır. Yapay zekâ için ayarlar
+penceresinden kendi Gemini anahtarını girebilirsin.
+
+### Bulutla yayınlamak
+
+1. **Firebase**
+   - Authentication’da Google ve E-posta/Şifre yöntemlerini aç.
+   - Yayın alan adını “Authorized domains” listesine ekle.
+   - [firestore.rules](firestore.rules) içeriğini Firestore kurallarına ekleyip yayımla.
+2. **Gemini**: [Google AI Studio](https://aistudio.google.com/apikey)’dan bir API anahtarı al.
+3. **Vercel**: depoyu içe aktar ve şu ortam değişkenlerini gir ([.env.example](.env.example)):
+   - `GEMINI_API_KEY`
+   - `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_APP_ID`
+   - `EBRU_KOKENLER` (aracıya istek atabilecek alan adları)
+
+   Derleme adımı (`node scripts/yapilandirma-yaz.mjs`), Firebase yapılandırmasını bu değişkenlerden üretir.
+4. **GitHub Pages (isteğe bağlı)**
+   - Depo ayarlarında Pages kaynağını “GitHub Actions” yap.
+   - Aynı Firebase değerlerini depo değişkeni (Variables) olarak gir.
+   - `EBRU_ARACI_URL` olarak Vercel’deki `/api/niyet` adresini ver.
+
+## Testler
+
+```bash
+npm test                 # birim testleri
+npx playwright test      # uçtan uca ve ekran görüntüsü testleri
+GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
+```
+
+| Takım | Sonuç | Kapsam |
+|---|---|---|
+| Birim (`node:test`) | **77 / 77 geçti** (0,6 s) | Altın setin 28 niyeti ve uç durumlar; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
+| Uçtan uca (Playwright) | **16 / 16 geçti** (38 s) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları |
+| Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
+| Yapay zekâ ölçümü | _anahtar eklenince doldurulacak_ | Altın setin 26 niyeti doğrudan Gemini’ye; tür doğruluğu, alan doğruluğu, iki çalıştırma arasında aynılık, gecikme, token |
+
+[tests/golden.json](tests/golden.json), niyetleri ve beklenen kutu tanımlarını içerir: 24 kutu, 2 “belirsiz”
+ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
+
+Uçtan uca testlerde hava, kur ve Gemini yanıtları [e2e/yardimci.mjs](e2e/yardimci.mjs) içindeki sabit
+örneklerden gelir; ekran görüntülerindeki hava ve kur değerleri de bu yüzden örnek veridir. Canlı sitede
+gerçek veriler görünür.
+
+## Sorgu başına maliyet
+
+- **Kural katmanı:** Hiçbir ağ çağrısı yapmaz, maliyeti sıfırdır. Altın setteki isteklerin %86’sını (24/28) bu katman çözer.
+- **Yapay zekâ katmanı:** Bir istekte sistem istemi, kutu kataloğu ve yanıt şeması birlikte yaklaşık 5.900 karakter tutar. Bu, tahminen 1.600–2.000 girdi tokeni ve 100 civarı çıktı tokeni eder. Ücretli katman fiyatıyla ($0,25 girdi / $1,50 çıktı, 1M token başına) hesap şöyle:
+
+  2.000 × 0,25 / 10⁶ + 100 × 1,50 / 10⁶ ≈ **$0,00065**. Bu, 1 dolara yaklaşık 1.500 sorgu demektir. Ölçülen değerler yapay zekâ ölçümünden sonra buraya yazılacak.
+
+  Gemini API’nin ücretsiz katmanında bu tutar ödenmez. Uygulama her yapay zekâ çağrısında gerçek token sayısını ve tahmini maliyeti karar izinde gösterir.
+
+## Ekran görüntüleri
+
+| Boş tuval | Önizleme: “Saklayayım mı?” |
+|---|---|
+| ![Boş tuval](docs/bos-tuval.png) | ![Önizleme](docs/onizleme.png) |
+
+| Geliştirme: önce / sonra | Koyu tema |
+|---|---|
+| ![Geliştirme](docs/gelistir.png) | ![Koyu tema](docs/koyu-tema.png) |
+
+| Giriş (ebru teknesi) | Telefon |
+|---|---|
+| ![Giriş](docs/giris.png) | ![Mobil](docs/mobil.png) |
+
+## Erişilebilirlik
+
+- Bütün işlemler klavyeyle yapılabilir; `/` istek alanına götürür.
+- Ekran okuyucu için durum alanları (`aria-live`) ve etiketler vardır.
+- Grafikler için tablo görünümü vardır ve renk tek başına anlam taşımaz.
+- Hareketi azaltma tercihi ile yüksek karşıtlık (`forced-colors`) modu desteklenir.
+- Dar ekranda ızgara tek sütuna geçer.
+
+## Sınırlar
+
+- Hava ve kur verisi dış servislere bağlıdır. Servis yanıt vermezse kutu son kaydedilen veriyi “bağlantı yok” etiketiyle gösterir.
+- Sesli giriş, Web Speech API’yi destekleyen tarayıcılarda (Chrome, Edge, Safari) görünür.
+- Aracının hız sınırı sunucu örneği başına tutulur; çok örnekli bir yayında kesin sınır için paylaşılan bir depo gerekir.
+
+---
+
+Batuhan Gelegen · 241478052

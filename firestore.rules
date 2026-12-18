@@ -1,0 +1,16 @@
+rules_version = '2';
+// Ebru tuvali: her kullanıcı yalnızca kendi belgesini okuyup yazabilir.
+// (Aynı Firebase projesindeki diğer uygulamaların kurallarıyla birlikte yayımlanır.)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ebru_tuvaller/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kutular', 'surum', 'guncellendi'])
+        && request.resource.data.kutular is list
+        && request.resource.data.kutular.size() <= 40
+        && request.resource.data.surum is int
+        && request.resource.data.guncellendi == request.time;
+    }
+  }
+}

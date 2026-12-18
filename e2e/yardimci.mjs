@@ -1,0 +1,75 @@
+// Testlerde dış dünyayı sabitler: yazı tipleri yerelden, hava/kur/Gemini yanıtları sabit örneklerden gelir.
+// Böylece ekran görüntüsü testleri her çalıştırmada aynı pikselleri üretir.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const dosya = (paket, ad) => readFileSync(require.resolve(`${paket}/files/${ad}`));
+
+const YAZI = [
+  ['Alegreya', 500], ['Alegreya', 600], ['Alegreya', 700],
+  ['Commissioner', 400], ['Commissioner', 500], ['Commissioner', 600]
+];
+const ARALIK = {
+  latin: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
+  'latin-ext': 'U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF'
+};
+const yaziCss = YAZI.flatMap(([aile, agirlik]) => ['latin', 'latin-ext'].map((alt) =>
+  `@font-face{font-family:'${aile}';font-style:normal;font-weight:${agirlik};font-display:block;src:url(https://fonts.gstatic.com/yerel/${aile.toLowerCase()}-${alt}-${agirlik}-normal.woff2) format('woff2');unicode-range:${ARALIK[alt]};}`)).join('\n');
+
+export const HAVA = {
+  current: { temperature_2m: 14.2, apparent_temperature: 12.8, weather_code: 2, wind_speed_10m: 11.3, relative_humidity_2m: 64, is_day: 1 },
+  daily: {
+    time: ['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+    weather_code: [2, 61, 3, 0, 1, 80, 2], temperature_2m_max: [15, 13, 12, 16, 17, 12, 14], temperature_2m_min: [8, 9, 7, 6, 8, 7, 6],
+    precipitation_probability_max: [10, 80, 30, 0, 5, 70, 20]
+  }
+};
+export const KUR = { amount: 1, base: 'TRY', date: '2026-12-17', rates: { USD: 0.02341, EUR: 0.02228, GBP: 0.01853, JPY: 3.62 } };
+
+function seri(baz, karsi) {
+  const rates = {};
+  const temel = { USD: 42.7, EUR: 44.9, GBP: 53.9, JPY: 0.276 }[baz] ?? 1;
+  for (let i = 0; i < 22; i++) {
+    const d = new Date(Date.UTC(2026, 10, 17 + i + Math.floor(i / 5) * 2)).toISOString().slice(0, 10);
+    rates[d] = { [karsi]: +(temel * (1 + i * 0.0011 + Math.sin(i / 2) * 0.002)).toFixed(4) };
+  }
+  return { base: baz, rates };
+}
+
+// gemini: (govde) => yanıt nesnesi | 'zaman-asimi' | { durum: 500 }
+export async function disariyiSabitle(sayfa, { gemini = null } = {}) {
+  await sayfa.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: yaziCss }));
+  await sayfa.route('https://fonts.gstatic.com/yerel/**', (r) => {
+    const ad = r.request().url().split('/').pop();
+    const paket = ad.startsWith('alegreya') ? '@fontsource/alegreya' : '@fontsource/commissioner';
+    r.fulfill({ contentType: 'font/woff2', body: dosya(paket, ad), headers: { 'access-control-allow-origin': '*' } });
+  });
+  await sayfa.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
+  await sayfa.route('https://geocoding-api.open-meteo.com/**', (r) => {
+    const u = new URL(r.request().url());
+    const ad = u.searchParams.get('name');
+    if (/yok/i.test(ad)) return r.fulfill({ json: {} });
+    r.fulfill({ json: { results: [{ name: ad, latitude: 38.42, longitude: 27.14, country_code: u.searchParams.get('countryCode') ?? 'TR' }] } });
+  });
+  await sayfa.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: HAVA }));
+  await sayfa.route('https://api.frankfurter.dev/**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname.includes('..')) return r.fulfill({ json: seri(u.searchParams.get('base'), u.searchParams.get('symbols')) });
+    r.fulfill({ json: KUR });
+  });
+  await sayfa.route('https://generativelanguage.googleapis.com/**', async (r) => {
+    if (!gemini) return r.fulfill({ status: 500, json: {} });
+    const govde = JSON.parse(r.request().postData() ?? '{}');
+    const y = await gemini(govde);
+    if (y === 'zaman-asimi') return; // hiç yanıt verme
+    if (y?.durum) return r.fulfill({ status: y.durum, json: {} });
+    r.fulfill({ json: { candidates: [{ content: { parts: [{ text: typeof y === 'string' ? y : JSON.stringify(y) }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1630, candidatesTokenCount: 96 } } });
+  });
+}
+
+// Saat ve rastgeleliği sabitler (ekran görüntüleri için).
+export async function zamaniSabitle(sayfa, an = '2026-12-18T14:00:00+03:00') {
+  await sayfa.clock.install({ time: new Date(an) });
+  await sayfa.clock.pauseAt(new Date(an));
+}

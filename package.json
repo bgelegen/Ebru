@@ -1,0 +1,21 @@
+{
+  "name": "ebru-tuval",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ebru: niyetle şekillenen kişisel tuval",
+  "scripts": {
+    "test": "TZ=Europe/Istanbul node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "eval": "node scripts/llm-eval.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/commissioner": "^5.3.1",
+    "@playwright/test": "^1.63.0"
+  }
+}

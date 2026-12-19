@@ -503,7 +503,9 @@ async function isle(niyet) {
   formMesgul(true);
   istekDurumu('Yapay zekâya soruluyor…', 'bekle');
   try {
-    const r = await sor({ niyet, mevcut, simdi: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, yol, { sinyal: S.iptal.signal });
+    // Kural katmanı türü tanıyıp dolduramadıysa tür ipucu gider; model yalnızca o türün alanlarını görür.
+    const turIpucu = !mevcut && kural.durum === 'belirsiz' && kural.tur ? kural.tur : null;
+    const r = await sor({ niyet, mevcut, simdi: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, tur: turIpucu }, yol, { sinyal: S.iptal.signal });
     if (mevcut && r.tanim.tur === mevcut.tur) r.tanim.ayar = { ...mevcut.ayar, ...r.tanim.ayar };
     // Kurallar isteğin bir kısmını kesin olarak anladıysa ("haftalık" -> 7 gün), o alanları
     // modelin önerisinin üstüne yaz: iki katman birlikte karar verir.

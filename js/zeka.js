@@ -53,7 +53,7 @@ export async function sor(girdi, yol, { fetchImpl = globalThis.fetch, zamanAsimi
       cevap = await fetchImpl(yol.url, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${yol.token}` },
-        body: JSON.stringify({ niyet: girdi.niyet, mevcut: girdi.mevcut ?? null, simdi: girdi.simdi, tz: girdi.tz }),
+        body: JSON.stringify({ niyet: girdi.niyet, mevcut: girdi.mevcut ?? null, simdi: girdi.simdi, tz: girdi.tz, tur: girdi.tur ?? null }),
         signal: kontrol.signal
       });
     } else {

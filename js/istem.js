@@ -138,7 +138,7 @@ Kurallar:
    - olcum: kullanıcının söylediği geçmiş ölçümler ayara yazılmaz; yalnızca ad, birim ve hedef_deger.
    - Hesaplayıcılarda (birim_cevirici, kredi, yuzde, hesap_bolme, vki) istekteki sayıları ilgili alanlara yaz; söylenmeyeni boş bırak.`;
 
-export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOString(), tz = 'Europe/Istanbul' }) {
+export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOString(), tz = 'Europe/Istanbul', tur = null }) {
   const GUN = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];
   let gun = '';
   try { gun = GUN[new Date(new Date(simdi).toLocaleString('en-US', { timeZone: tz })).getDay()]; } catch { /* tarih okunamadı */ }
@@ -149,9 +149,32 @@ export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOStr
     parcalar.push(`İSTEK: <<<${niyet}>>>`);
   } else {
     parcalar.push('GÖREV: Bu isteğe uyan yeni kutuyu tanımla.');
+    if (tur && Object.hasOwn(TURLER, tur)) parcalar.push(`TÜR: Kural katmanı isteğin türünü "${tur}" (${TURLER[tur].ad}) olarak belirledi. Bu türün alanlarını eksiksiz doldur; istek bu türe hiç uymuyorsa anlasilmadi döndür.`);
     parcalar.push(`İSTEK: <<<${niyet}>>>`);
   }
   return parcalar.join('\n');
+}
+
+// Kural katmanı türü tanıdı ama alanları dolduramadıysa ("Lahmacun tarifi"), modele yalnızca o
+// türün alanlarını içeren daraltılmış bir şema verilir. 60 türün alanlarını birleştiren tam şemada
+// küçük model türü doğru seçip yanlış alanları doldurabiliyordu (tarif için "zamanlar").
+export function yanitSemasi(tur = null) {
+  const t = tur && Object.hasOwn(TURLER, tur) ? TURLER[tur] : null;
+  if (!t) return YANIT_SEMASI;
+  const tam = YANIT_SEMASI.properties.ayar.properties;
+  const ayar = {};
+  for (const [a, spec] of Object.entries(t.alanlar)) {
+    if (!tam[a]) continue;
+    ayar[a] = spec.tip === 'secim' ? S('STRING', { enum: spec.secenekler }) : tam[a];
+  }
+  const zorunlu = Object.entries(t.alanlar).filter(([a, spec]) => spec.zorunlu && ayar[a]).map(([a]) => a);
+  const { ayar: _, tur: __, ...diger } = YANIT_SEMASI.properties;
+  const properties = {
+    ...diger,
+    tur: S('STRING', { enum: [tur] }),
+    ...(Object.keys(ayar).length ? { ayar: S('OBJECT', { properties: ayar, ...(zorunlu.length ? { required: zorunlu } : {}) }) } : {})
+  };
+  return { ...YANIT_SEMASI, properties, propertyOrdering: YANIT_SEMASI.propertyOrdering.filter((a) => a in properties) };
 }
 
 // Gemini generateContent gövdesi.
@@ -159,7 +182,7 @@ export function govdeOlustur(girdi) {
   return {
     systemInstruction: { parts: [{ text: SISTEM }] },
     contents: [{ role: 'user', parts: [{ text: istemOlustur(girdi) }] }],
-    generationConfig: { ...URETIM, responseMimeType: 'application/json', responseSchema: YANIT_SEMASI }
+    generationConfig: { ...URETIM, responseMimeType: 'application/json', responseSchema: yanitSemasi(girdi.mevcut ? null : girdi.tur) }
   };
 }
 

@@ -2,6 +2,7 @@
 // jetonuyla doğrulanır, sonra hız sınırından ve giriş denetiminden geçer; istem sunucuda kurulur
 // (aracı genel amaçlı bir Gemini geçidi olarak kullanılamaz).
 import { govdeOlustur, yanitCoz, MODEL } from '../js/istem.js';
+import { TURLER } from '../js/katalog.js';
 import { denetle } from '../js/niyet.js';
 import { dogrula, gecerliTz } from '../js/sema.js';
 
@@ -38,6 +39,8 @@ export async function isle({ govde, yetki }, { dogrulayici, fetchImpl = fetch, e
   }
   const simdi = typeof govde.simdi === 'string' && Number.isFinite(Date.parse(govde.simdi)) ? govde.simdi.slice(0, 40) : new Date().toISOString();
   const tz = gecerliTz(govde.tz) ? govde.tz : 'Europe/Istanbul';
+  // Kural katmanının tanıdığı tür (isteğe bağlı): yalnızca katalogdaki adlar kabul edilir.
+  const tur = !mevcut && typeof govde.tur === 'string' && Object.hasOwn(TURLER, govde.tur) ? govde.tur : null;
   const model = env.GEMINI_MODEL || MODEL;
 
   const k = new AbortController();
@@ -47,7 +50,7 @@ export async function isle({ govde, yetki }, { dogrulayici, fetchImpl = fetch, e
     c = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify(govdeOlustur({ niyet: d.metin, mevcut, simdi, tz })),
+      body: JSON.stringify(govdeOlustur({ niyet: d.metin, mevcut, simdi, tz, tur })),
       signal: k.signal
     });
   } catch {

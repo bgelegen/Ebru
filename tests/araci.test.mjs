@@ -63,3 +63,24 @@ test('geçersiz mevcut kutu reddedilir', async () => {
   const r = await isle({ govde: { niyet: 'büyüt', mevcut: { tur: 'script' } }, yetki: 'Bearer iyi' }, { dogrulayici, env, fetchImpl: gemini({}) });
   assert.equal(r.durum, 400);
 });
+
+test('tür ipucu: tanınan tür daraltılmış şemayla gider, bilinmeyen tür ve düzenleme tam şemayı kullanır', async () => {
+  const govdeAl = async (ek) => {
+    let g;
+    await isle({ govde: { niyet: 'Lahmacun tarifi', ...ek }, yetki: 'Bearer iyi' }, { dogrulayici, env, fetchImpl: async (_u, o) => { g = JSON.parse(o.body); return gemini({ tur: 'not' })(); } });
+    return g;
+  };
+  const dar = await govdeAl({ tur: 'tarif' });
+  const sema = dar.generationConfig.responseSchema;
+  assert.deepEqual(sema.properties.tur.enum, ['tarif']);
+  assert.deepEqual(Object.keys(sema.properties.ayar.properties).sort(), ['adimlar', 'malzemeler', 'porsiyon']);
+  assert.deepEqual(sema.properties.ayar.required, ['malzemeler', 'adimlar']);
+  assert.ok(sema.propertyOrdering.every((a) => a in sema.properties));
+  assert.match(dar.contents[0].parts[0].text, /TÜR: .*"tarif"/);
+  const bilinmeyen = await govdeAl({ tur: '__proto__' });
+  assert.ok(bilinmeyen.generationConfig.responseSchema.properties.tur.enum.length >= 60);
+  assert.doesNotMatch(bilinmeyen.contents[0].parts[0].text, /TÜR:/);
+  const alansiz = await govdeAl({ tur: 'ruh_hali' });
+  assert.equal(alansiz.generationConfig.responseSchema.properties.ayar, undefined);
+  assert.ok(!alansiz.generationConfig.responseSchema.propertyOrdering.includes('ayar'));
+});

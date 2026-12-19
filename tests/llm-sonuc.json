@@ -1,6 +1,6 @@
 {
   "ozet": {
-    "tarih": "2026-12-19T11:32:29.302Z",
+    "tarih": "2026-12-19T11:50:25.330Z",
     "model": "gemini-3.1-flash-lite",
     "fiyat": {
       "girdi": 0.25,
@@ -20,44 +20,72 @@
     "kuralDisi": 0,
     "belirlenimci": 62,
     "gecikmeMs": {
-      "medyan": 635,
-      "p90": 1226
+      "medyan": 731,
+      "p90": 2880
     },
     "ortalamaToken": {
       "girdi": 4782,
       "cikti": 115
     },
-    "sorguBasinaMaliyetUSD": 0.001368
+    "sorguBasinaMaliyetUSD": 0.001368,
+    "ipuclu": {
+      "ornek": 57,
+      "tamDogru": 48,
+      "kismi": 7,
+      "hata": 2,
+      "gecikmeMedyanMs": 924,
+      "ortalamaToken": {
+        "girdi": 4835,
+        "cikti": 136
+      },
+      "sorguBasinaMaliyetUSD": 0.00141275
+    }
   },
   "sonuclar": [
     {
       "id": "hava-sehir",
       "niyet": "İzmir'de hava nasıl?",
-      "sure": 1107,
+      "sure": 1167,
       "kullanim": {
         "girdi": 4779,
         "cikti": 102
       },
       "belirlenimci": true,
       "tur": "hava",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 138
+        },
+        "sure": 780
+      }
     },
     {
       "id": "hava-varsayilan",
       "niyet": "hava durumu",
-      "sure": 781,
+      "sure": 884,
       "kullanim": {
         "girdi": 4773,
         "cikti": 97
       },
       "belirlenimci": true,
       "tur": "hava",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4824,
+          "cikti": 134
+        },
+        "sure": 680
+      }
     },
     {
       "id": "hava-haftalik",
       "niyet": "Trabzon için haftalık hava tahmini",
-      "sure": 759,
+      "sure": 810,
       "kullanim": {
         "girdi": 4779,
         "cikti": 92
@@ -65,48 +93,81 @@
       "belirlenimci": true,
       "tur": "hava",
       "sonuc": "kismi",
-      "not": ".ayar.tahmin_gun: beklenen 7, gelen 3"
+      "not": ".ayar.tahmin_gun: beklenen 7, gelen 3",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 139
+        },
+        "sure": 643,
+        "not": ".ayar.tahmin_gun: beklenen 7, gelen 3"
+      }
     },
     {
       "id": "saat-iki-sehir",
       "niyet": "Tokyo ve New York saatleri",
-      "sure": 924,
+      "sure": 820,
       "kullanim": {
         "girdi": 4777,
         "cikti": 134
       },
       "belirlenimci": true,
       "tur": "saat",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 150
+        },
+        "sure": 949
+      }
     },
     {
       "id": "saat-tek",
       "niyet": "Londra'nın saati",
-      "sure": 733,
+      "sure": 751,
       "kullanim": {
         "girdi": 4777,
         "cikti": 106
       },
       "belirlenimci": true,
       "tur": "saat",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 116
+        },
+        "sure": 1327
+      }
     },
     {
       "id": "doviz-dolar",
       "niyet": "dolar kaç TL",
-      "sure": 1233,
+      "sure": 2418,
       "kullanim": {
         "girdi": 4775,
         "cikti": 86
       },
       "belirlenimci": true,
       "tur": "doviz",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4828,
+          "cikti": 156
+        },
+        "sure": 1572
+      }
     },
     {
       "id": "doviz-capraz",
       "niyet": "100 euro kaç dolar",
-      "sure": 625,
+      "sure": 660,
       "kullanim": {
         "girdi": 4777,
         "cikti": 115
@@ -114,24 +175,40 @@
       "belirlenimci": true,
       "tur": "doviz",
       "sonuc": "kismi",
-      "not": ".ayar.karsi: beklenen \"USD\", gelen \"TRY\" | .ayar.paralar: beklenen [\"EUR\"], gelen [\"EUR\",\"USD\"]"
+      "not": ".ayar.karsi: beklenen \"USD\", gelen \"TRY\" | .ayar.paralar: beklenen [\"EUR\"], gelen [\"EUR\",\"USD\"]",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 143
+        },
+        "sure": 767
+      }
     },
     {
       "id": "doviz-genel",
       "niyet": "döviz kurları",
-      "sure": 714,
+      "sure": 608,
       "kullanim": {
         "girdi": 4777,
         "cikti": 108
       },
       "belirlenimci": true,
       "tur": "doviz",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 97
+        },
+        "sure": 562
+      }
     },
     {
       "id": "geri-sayim-sinav",
       "niyet": "Final sınavıma geri sayım: 12 Ocak 09:00",
-      "sure": 707,
+      "sure": 597,
       "kullanim": {
         "girdi": 4788,
         "cikti": 107
@@ -139,12 +216,21 @@
       "belirlenimci": true,
       "tur": "geri_sayim",
       "sonuc": "kismi",
-      "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı\""
+      "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı\"",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4843,
+          "cikti": 109
+        },
+        "sure": 3369,
+        "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı\""
+      }
     },
     {
       "id": "geri-sayim-yilbasi",
       "niyet": "yılbaşına kaç gün kaldı",
-      "sure": 676,
+      "sure": 719,
       "kullanim": {
         "girdi": 4778,
         "cikti": 117
@@ -152,12 +238,20 @@
       "belirlenimci": true,
       "tur": "geri_sayim",
       "sonuc": "kismi",
-      "not": ".ayar.etiket: beklenen \"Yılbaşı\", gelen \"\""
+      "not": ".ayar.etiket: beklenen \"Yılbaşı\", gelen \"\"",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4833,
+          "cikti": 118
+        },
+        "sure": 669
+      }
     },
     {
       "id": "geri-sayim-hatirlat",
       "niyet": "Cuma 14:00 sunum var hatırlat",
-      "sure": 635,
+      "sure": 750,
       "kullanim": {
         "girdi": 4784,
         "cikti": 106
@@ -165,24 +259,41 @@
       "belirlenimci": true,
       "tur": "geri_sayim",
       "sonuc": "kismi",
-      "not": ".ayar.tarih: beklenen \"2026-12-25T14:00:00+03:00\", gelen \"2026-12-18T14:00:00+03:00\""
+      "not": ".ayar.tarih: beklenen \"2026-12-25T14:00:00+03:00\", gelen \"2026-12-18T14:00:00+03:00\"",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4839,
+          "cikti": 129
+        },
+        "sure": 660,
+        "not": ".ayar.tarih: beklenen \"2026-12-25T14:00:00+03:00\", gelen \"2026-12-18T14:00:00+03:00\""
+      }
     },
     {
       "id": "liste-alisveris",
       "niyet": "Alışveriş listesi: süt, ekmek, yumurta ve peynir",
-      "sure": 713,
+      "sure": 723,
       "kullanim": {
         "girdi": 4788,
         "cikti": 137
       },
       "belirlenimci": true,
       "tur": "liste",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4840,
+          "cikti": 165
+        },
+        "sure": 769
+      }
     },
     {
       "id": "not",
       "niyet": "not al: yarın 10'da toplantı var",
-      "sure": 628,
+      "sure": 623,
       "kullanim": {
         "girdi": 4784,
         "cikti": 79
@@ -190,60 +301,101 @@
       "belirlenimci": true,
       "tur": "not",
       "sonuc": "kismi",
-      "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın 10:00'da toplantı var.\""
+      "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın 10:00'da toplantı var.\"",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4833,
+          "cikti": 140
+        },
+        "sure": 773,
+        "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın (19 Aralık 2026) saat 10:00'da toplantı var.\""
+      }
     },
     {
       "id": "not-renk",
       "niyet": "kırmızı bir not",
-      "sure": 640,
+      "sure": 673,
       "kullanim": {
         "girdi": 4775,
         "cikti": 67
       },
       "belirlenimci": true,
       "tur": "not",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4824,
+          "cikti": 113
+        },
+        "sure": 700
+      }
     },
     {
       "id": "su",
       "niyet": "günde 8 bardak su takibi",
-      "sure": 650,
+      "sure": 571,
       "kullanim": {
         "girdi": 4780,
         "cikti": 97
       },
       "belirlenimci": true,
       "tur": "su",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 82
+        },
+        "sure": 626
+      }
     },
     {
       "id": "pomodoro-kisa",
       "niyet": "50/10 pomodoro",
-      "sure": 554,
+      "sure": 594,
       "kullanim": {
         "girdi": 4778,
         "cikti": 97
       },
       "belirlenimci": true,
       "tur": "pomodoro",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4832,
+          "cikti": 95
+        },
+        "sure": 670
+      }
     },
     {
       "id": "pomodoro-cumle",
       "niyet": "25 dakika odak, 5 dakika mola",
-      "sure": 2718,
+      "sure": 585,
       "kullanim": {
         "girdi": 4781,
         "cikti": 93
       },
       "belirlenimci": true,
       "tur": "pomodoro",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4835,
+          "cikti": 93
+        },
+        "sure": 637
+      }
     },
     {
       "id": "hedef-kitap",
       "niyet": "Bu yıl 24 kitap okuma hedefi",
-      "sure": 615,
+      "sure": 614,
       "kullanim": {
         "girdi": 4781,
         "cikti": 120
@@ -251,12 +403,20 @@
       "belirlenimci": true,
       "tur": "hedef",
       "sonuc": "kismi",
-      "not": ".ayar.birim: beklenen \"kitap\", gelen \"\""
+      "not": ".ayar.birim: beklenen \"kitap\", gelen \"\"",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4832,
+          "cikti": 113
+        },
+        "sure": 865
+      }
     },
     {
       "id": "hedef-para",
       "niyet": "5000 TL biriktirme hedefi, 1200 TL biriktirdim",
-      "sure": 623,
+      "sure": 666,
       "kullanim": {
         "girdi": 4792,
         "cikti": 123
@@ -264,12 +424,20 @@
       "belirlenimci": true,
       "tur": "hedef",
       "sonuc": "kismi",
-      "not": ".ayar.birim: beklenen \"TL\", gelen \"\""
+      "not": ".ayar.birim: beklenen \"TL\", gelen \"\"",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4843,
+          "cikti": 127
+        },
+        "sure": 2149
+      }
     },
     {
       "id": "baglantilar",
       "niyet": "GitHub, YouTube ve kaggle linklerim",
-      "sure": 722,
+      "sure": 675,
       "kullanim": {
         "girdi": 4779,
         "cikti": 161
@@ -277,12 +445,21 @@
       "belirlenimci": true,
       "tur": "baglantilar",
       "sonuc": "kismi",
-      "not": ".ayar.ogeler: beklenen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://www.youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://www.kaggle.com/\"}], gelen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://kaggle.com/\"}]"
+      "not": ".ayar.ogeler: beklenen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://www.youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://www.kaggle.com/\"}], gelen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://kaggle.com/\"}]",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4833,
+          "cikti": 207
+        },
+        "sure": 3119,
+        "not": ".ayar.ogeler: beklenen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://www.youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://www.kaggle.com/\"}], gelen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://kaggle.com/\"}]"
+      }
     },
     {
       "id": "soz",
       "niyet": "günün atasözü",
-      "sure": 620,
+      "sure": 3204,
       "kullanim": {
         "girdi": 4776,
         "cikti": 99
@@ -290,48 +467,80 @@
       "belirlenimci": true,
       "tur": "soz",
       "sonuc": "kismi",
-      "not": ".ayar.kip: beklenen \"gunluk\", gelen \"sabit\""
+      "not": ".ayar.kip: beklenen \"gunluk\", gelen \"sabit\"",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4829,
+          "cikti": 121
+        },
+        "sure": 853
+      }
     },
     {
       "id": "ders-programi",
       "niyet": "Haftalık ders programı: Pazartesi 09:00 Matematik, Salı 13:30 Fizik",
-      "sure": 755,
+      "sure": 650,
       "kullanim": {
         "girdi": 4800,
         "cikti": 149
       },
       "belirlenimci": true,
       "tur": "ders_programi",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4855,
+          "cikti": 165
+        },
+        "sure": 775
+      }
     },
     {
       "id": "grafik",
       "niyet": "Haftalık çalışma grafiği: Pazartesi 3, Salı 5, Çarşamba 2, Perşembe 4",
-      "sure": 845,
+      "sure": 731,
       "kullanim": {
         "girdi": 4802,
         "cikti": 205
       },
       "belirlenimci": true,
       "tur": "grafik",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4853,
+          "cikti": 249
+        },
+        "sure": 997
+      }
     },
     {
       "id": "aliskanlik",
       "niyet": "30 günlük kitap okuma alışkanlığı",
-      "sure": 1226,
+      "sure": 568,
       "kullanim": {
         "girdi": 4780,
         "cikti": 97
       },
       "belirlenimci": true,
       "tur": "aliskanlik",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4834,
+          "cikti": 92
+        },
+        "sure": 986
+      }
     },
     {
       "id": "belirsiz-siir",
       "niyet": "bana bir şiir yaz",
-      "sure": 1010,
+      "sure": 1259,
       "kullanim": {
         "girdi": 4777,
         "cikti": 248
@@ -353,31 +562,47 @@
     {
       "id": "takvim",
       "niyet": "Takvim: 15 Ocak sınav, 20 Ocak doğum günü",
-      "sure": 717,
+      "sure": 806,
       "kullanim": {
         "girdi": 4786,
         "cikti": 148
       },
       "belirlenimci": true,
       "tur": "takvim",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4837,
+          "cikti": 164
+        },
+        "sure": 924
+      }
     },
     {
       "id": "hesap-makinesi",
       "niyet": "Hesap makinesi",
-      "sure": 424,
+      "sure": 530,
       "kullanim": {
         "girdi": 4775,
         "cikti": 54
       },
       "belirlenimci": true,
       "tur": "hesap_makinesi",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 69
+        },
+        "sure": 648
+      }
     },
     {
       "id": "zamanlayici",
       "niyet": "10 dakikalık zamanlayıcı",
-      "sure": 621,
+      "sure": 565,
       "kullanim": {
         "girdi": 4779,
         "cikti": 86
@@ -385,24 +610,40 @@
       "belirlenimci": true,
       "tur": "zamanlayici",
       "sonuc": "kismi",
-      "not": ".ayar.dakika: beklenen 10, gelen 5"
+      "not": ".ayar.dakika: beklenen 10, gelen 5",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4834,
+          "cikti": 102
+        },
+        "sure": 711
+      }
     },
     {
       "id": "kronometre",
       "niyet": "kronometre",
-      "sure": 491,
+      "sure": 582,
       "kullanim": {
         "girdi": 4774,
         "cikti": 55
       },
       "belirlenimci": true,
       "tur": "zamanlayici",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4829,
+          "cikti": 82
+        },
+        "sure": 3020
+      }
     },
     {
       "id": "harcama",
       "niyet": "Harcamalar: market 450, kira 9000, bütçe 20000",
-      "sure": 663,
+      "sure": 1575,
       "kullanim": {
         "girdi": 4798,
         "cikti": 168
@@ -410,84 +651,141 @@
       "belirlenimci": true,
       "tur": "harcama",
       "sonuc": "kismi",
-      "not": ".ayar.kalemler: beklenen [{\"ad\":\"Market\",\"tutar\":450},{\"ad\":\"Kira\",\"tutar\":9000}], gelen []"
+      "not": ".ayar.kalemler: beklenen [{\"ad\":\"Market\",\"tutar\":450},{\"ad\":\"Kira\",\"tutar\":9000}], gelen []",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4852,
+          "cikti": 118
+        },
+        "sure": 1929,
+        "not": ".ayar.kalemler: beklenen [{\"ad\":\"Market\",\"tutar\":450},{\"ad\":\"Kira\",\"tutar\":9000}], gelen []"
+      }
     },
     {
       "id": "sayac",
       "niyet": "Kaç kahve içtiğimi say",
-      "sure": 568,
+      "sure": 555,
       "kullanim": {
         "girdi": 4780,
         "cikti": 85
       },
       "belirlenimci": true,
       "tur": "sayac",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 122
+        },
+        "sure": 2128
+      }
     },
     {
       "id": "kelime-karti",
       "niyet": "Kelime kartları: apple = elma, book = kitap",
-      "sure": 685,
+      "sure": 1940,
       "kullanim": {
         "girdi": 4784,
         "cikti": 119
       },
       "belirlenimci": true,
       "tur": "kelime_karti",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4840,
+          "cikti": 119
+        },
+        "sure": 1262
+      }
     },
     {
       "id": "karar-secim",
       "niyet": "pizza mı makarna mı döner mi",
-      "sure": 519,
+      "sure": 618,
       "kullanim": {
         "girdi": 4778,
         "cikti": 92
       },
       "belirlenimci": true,
       "tur": "karar",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 149
+        },
+        "sure": 6160
+      }
     },
     {
       "id": "karar-yazitura",
       "niyet": "Yazı tura at",
-      "sure": 506,
+      "sure": 5455,
       "kullanim": {
         "girdi": 4777,
         "cikti": 80
       },
       "belirlenimci": true,
       "tur": "karar",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4829,
+          "cikti": 121
+        },
+        "sure": 694
+      }
     },
     {
       "id": "namaz",
       "niyet": "İzmir namaz vakitleri",
-      "sure": 499,
+      "sure": 579,
       "kullanim": {
         "girdi": 4779,
         "cikti": 91
       },
       "belirlenimci": true,
       "tur": "namaz",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4833,
+          "cikti": 142
+        },
+        "sure": 934
+      }
     },
     {
       "id": "deprem",
       "niyet": "Son depremler",
-      "sure": 573,
+      "sure": 665,
       "kullanim": {
         "girdi": 4774,
         "cikti": 122
       },
       "belirlenimci": true,
       "tur": "deprem",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4826,
+          "cikti": 139
+        },
+        "sure": 762
+      }
     },
     {
       "id": "serbest-satranc",
       "niyet": "Satranç açılışları kopya kâğıdı",
-      "sure": 928,
+      "sure": 1035,
       "kullanim": {
         "girdi": 4784,
         "cikti": 339
@@ -500,7 +798,7 @@
     {
       "id": "serbest-yemek",
       "niyet": "Haftalık yemek planı: pazartesi mercimek, salı tavuk, çarşamba makarna",
-      "sure": 608,
+      "sure": 634,
       "kullanim": {
         "girdi": 4793,
         "cikti": 132
@@ -522,7 +820,7 @@
     {
       "id": "birim-mil-km",
       "niyet": "5 mil kaç km",
-      "sure": 2811,
+      "sure": 822,
       "kullanim": {
         "girdi": 4775,
         "cikti": 104
@@ -530,12 +828,16 @@
       "belirlenimci": true,
       "tur": "birim_cevirici",
       "sonuc": "kismi",
-      "not": ".ayar.birim: beklenen \"mil\", gelen undefined | .ayar.hedef_birim: beklenen \"km\", gelen undefined"
+      "not": ".ayar.birim: beklenen \"mil\", gelen undefined | .ayar.hedef_birim: beklenen \"km\", gelen undefined",
+      "ipuclu": {
+        "sonuc": "hata",
+        "not": "bozuk-json: Yapay zekâ geçerli bir JSON döndürmedi; güvenlik için kutu oluşturulmadı."
+      }
     },
     {
       "id": "birim-sicaklik",
       "niyet": "100 fahrenheit kaç derece",
-      "sure": 643,
+      "sure": 1555,
       "kullanim": {
         "girdi": 4778,
         "cikti": 152
@@ -543,12 +845,16 @@
       "belirlenimci": true,
       "tur": "birim_cevirici",
       "sonuc": "kismi",
-      "not": ".ayar.birim: beklenen \"°F\", gelen undefined | .ayar.hedef_birim: beklenen \"°C\", gelen undefined"
+      "not": ".ayar.birim: beklenen \"°F\", gelen undefined | .ayar.hedef_birim: beklenen \"°C\", gelen undefined",
+      "ipuclu": {
+        "sonuc": "hata",
+        "not": "bozuk-json: Yapay zekâ geçerli bir JSON döndürmedi; güvenlik için kutu oluşturulmadı."
+      }
     },
     {
       "id": "vki",
       "niyet": "Vücut kitle indeksi hesapla: 1.75 boy 72 kilo",
-      "sure": 647,
+      "sure": 1778,
       "kullanim": {
         "girdi": 4791,
         "cikti": 88
@@ -556,36 +862,61 @@
       "belirlenimci": true,
       "tur": "vki",
       "sonuc": "kismi",
-      "not": ".ayar.boy: beklenen 175, gelen 50"
+      "not": ".ayar.boy: beklenen 175, gelen 50",
+      "ipuclu": {
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4847,
+          "cikti": 137
+        },
+        "sure": 825,
+        "not": ".ayar.boy: beklenen 175, gelen 50"
+      }
     },
     {
       "id": "kredi",
       "niyet": "100 bin TL kredi 12 ay %3 faiz",
-      "sure": 679,
+      "sure": 681,
       "kullanim": {
         "girdi": 4785,
         "cikti": 120
       },
       "belirlenimci": true,
       "tur": "kredi",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4838,
+          "cikti": 155
+        },
+        "sure": 2908
+      }
     },
     {
       "id": "yuzde-indirim",
       "niyet": "1500 TL’ye %20 indirim",
-      "sure": 3161,
+      "sure": 2806,
       "kullanim": {
         "girdi": 4783,
         "cikti": 106
       },
       "belirlenimci": true,
       "tur": "yuzde",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4838,
+          "cikti": 149
+        },
+        "sure": 864
+      }
     },
     {
       "id": "hesap-bolme",
       "niyet": "Hesabı 5 kişiye böl 3500 TL %10 bahşiş",
-      "sure": 616,
+      "sure": 565,
       "kullanim": {
         "girdi": 4790,
         "cikti": 102
@@ -593,48 +924,80 @@
       "belirlenimci": true,
       "tur": "hesap_bolme",
       "sonuc": "kismi",
-      "not": ".ayar.kisi: beklenen 5, gelen 4"
+      "not": ".ayar.kisi: beklenen 5, gelen 4",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4846,
+          "cikti": 148
+        },
+        "sure": 2783
+      }
     },
     {
       "id": "not-ortalamasi",
       "niyet": "Not ortalaması: Matematik 6 BA, Fizik 5 BB",
-      "sure": 624,
+      "sure": 2880,
       "kullanim": {
         "girdi": 4787,
         "cikti": 145
       },
       "belirlenimci": true,
       "tur": "not_ortalamasi",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4843,
+          "cikti": 154
+        },
+        "sure": 1398
+      }
     },
     {
       "id": "yas",
       "niyet": "Yaşımı hesapla: 14.05.2004",
-      "sure": 564,
+      "sure": 4601,
       "kullanim": {
         "girdi": 4788,
         "cikti": 91
       },
       "belirlenimci": true,
       "tur": "yas",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4840,
+          "cikti": 142
+        },
+        "sure": 3556
+      }
     },
     {
       "id": "ilac",
       "niyet": "İlaç takibi: vitamin 09:00, demir 21:00",
-      "sure": 594,
+      "sure": 1509,
       "kullanim": {
         "girdi": 4793,
         "cikti": 135
       },
       "belirlenimci": true,
       "tur": "ilac",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4847,
+          "cikti": 180
+        },
+        "sure": 4336
+      }
     },
     {
       "id": "abonelik",
       "niyet": "Aboneliklerim: Netflix 229, Spotify 99",
-      "sure": 633,
+      "sure": 725,
       "kullanim": {
         "girdi": 4786,
         "cikti": 133
@@ -642,72 +1005,120 @@
       "belirlenimci": true,
       "tur": "abonelik",
       "sonuc": "kismi",
-      "not": ".ayar.kalemler: beklenen [{\"ad\":\"Netflix\",\"tutar\":229},{\"ad\":\"Spotify\",\"tutar\":99}], gelen []"
+      "not": ".ayar.kalemler: beklenen [{\"ad\":\"Netflix\",\"tutar\":229},{\"ad\":\"Spotify\",\"tutar\":99}], gelen []",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4839,
+          "cikti": 128
+        },
+        "sure": 1887
+      }
     },
     {
       "id": "pano",
       "niyet": "Görev panosu: rapor yaz, slayt hazırla",
-      "sure": 532,
+      "sure": 5011,
       "kullanim": {
         "girdi": 4783,
         "cikti": 126
       },
       "belirlenimci": true,
       "tur": "pano",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4835,
+          "cikti": 173
+        },
+        "sure": 815
+      }
     },
     {
       "id": "kripto",
       "niyet": "Bitcoin ve Ethereum fiyatı",
-      "sure": 599,
+      "sure": 3176,
       "kullanim": {
         "girdi": 4776,
         "cikti": 103
       },
       "belirlenimci": true,
       "tur": "kripto",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 102
+        },
+        "sure": 680
+      }
     },
     {
       "id": "altin",
       "niyet": "Gram altın kaç TL",
-      "sure": 471,
+      "sure": 509,
       "kullanim": {
         "girdi": 4775,
         "cikti": 69
       },
       "belirlenimci": true,
       "tur": "altin",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4826,
+          "cikti": 117
+        },
+        "sure": 3780
+      }
     },
     {
       "id": "hava-kalitesi",
       "niyet": "İstanbul hava kalitesi",
-      "sure": 2185,
+      "sure": 576,
       "kullanim": {
         "girdi": 4775,
         "cikti": 85
       },
       "belirlenimci": true,
       "tur": "hava_kalitesi",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 92
+        },
+        "sure": 2342
+      }
     },
     {
       "id": "vikipedi",
       "niyet": "Mimar Sinan kimdir",
-      "sure": 541,
+      "sure": 512,
       "kullanim": {
         "girdi": 4777,
         "cikti": 77
       },
       "belirlenimci": true,
       "tur": "vikipedi",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4828,
+          "cikti": 123
+        },
+        "sure": 987
+      }
     },
     {
       "id": "tatil",
       "niyet": "Kurban bayramı ne zaman",
-      "sure": 579,
+      "sure": 1079,
       "kullanim": {
         "girdi": 4778,
         "cikti": 129
@@ -715,19 +1126,35 @@
       "belirlenimci": true,
       "tur": "geri_sayim",
       "sonuc": "yanlis-tur",
-      "not": ".tur: beklenen \"tatil\", gelen \"geri_sayim\""
+      "not": ".tur: beklenen \"tatil\", gelen \"geri_sayim\"",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4832,
+          "cikti": 135
+        },
+        "sure": 1052
+      }
     },
     {
       "id": "xox",
       "niyet": "XOX oynayalım",
-      "sure": 483,
+      "sure": 1001,
       "kullanim": {
         "girdi": 4776,
         "cikti": 72
       },
       "belirlenimci": true,
       "tur": "xox",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4827,
+          "cikti": 119
+        },
+        "sure": 833
+      }
     },
     {
       "id": "tarif-menemen",
@@ -736,55 +1163,95 @@
       "kullanim": null,
       "belirlenimci": true,
       "sonuc": "hata",
-      "not": "sema: Yapay zekânın önerdiği kutu şemaya uymadı (ayar.malzemeler eksik; ayar.adimlar eksik); güvenlik için reddedildi."
+      "not": "sema: Yapay zekânın önerdiği kutu şemaya uymadı (ayar.malzemeler eksik; ayar.adimlar eksik); güvenlik için reddedildi.",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4825,
+          "cikti": 383
+        },
+        "sure": 1457
+      }
     },
     {
       "id": "nefes",
       "niyet": "4-7-8 nefes egzersizi",
-      "sure": 510,
+      "sure": 944,
       "kullanim": {
         "girdi": 4781,
         "cikti": 92
       },
       "belirlenimci": true,
       "tur": "nefes",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4836,
+          "cikti": 134
+        },
+        "sure": 1207
+      }
     },
     {
       "id": "ses-beyaz",
       "niyet": "Beyaz gürültü",
-      "sure": 619,
+      "sure": 1826,
       "kullanim": {
         "girdi": 4777,
         "cikti": 85
       },
       "belirlenimci": true,
       "tur": "ses_ortami",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 121
+        },
+        "sure": 851
+      }
     },
     {
       "id": "alarm",
       "niyet": "Alarm kur: kalk 07:30",
-      "sure": 544,
+      "sure": 927,
       "kullanim": {
         "girdi": 4781,
         "cikti": 99
       },
       "belirlenimci": true,
       "tur": "alarm",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 102
+        },
+        "sure": 766
+      }
     },
     {
       "id": "gun-sayaci",
       "niyet": "Sigarayı bırakalı kaç gün oldu: 1 ekim",
-      "sure": 672,
+      "sure": 1423,
       "kullanim": {
         "girdi": 4784,
         "cikti": 160
       },
       "belirlenimci": true,
       "tur": "gun_sayaci",
-      "sonuc": "dogru"
+      "sonuc": "dogru",
+      "ipuclu": {
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4838,
+          "cikti": 142
+        },
+        "sure": 1369
+      }
     }
   ]
 }

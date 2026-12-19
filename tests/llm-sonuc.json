@@ -1,6 +1,6 @@
 {
   "ozet": {
-    "tarih": "2026-12-19T12:10:08.568Z",
+    "tarih": "2026-12-19T11:50:25.330Z",
     "model": "gemini-3.1-flash-lite",
     "fiyat": {
       "girdi": 0.25,
@@ -8,44 +8,44 @@
     },
     "ornek": 62,
     "kutuOrnegi": 57,
-    "kutuTamDogru": 13,
-    "kutuTurDogru": 21,
+    "kutuTamDogru": 38,
+    "kutuTurDogru": 55,
     "belirsizOrnegi": 5,
-    "belirsizDogru": 0,
-    "tamDogru": 13,
-    "turDogru": 21,
-    "kismi": 8,
-    "yanlisTur": 0,
-    "hata": 36,
-    "kuralDisi": 5,
-    "belirlenimci": 55,
+    "belirsizDogru": 5,
+    "tamDogru": 43,
+    "turDogru": 60,
+    "kismi": 17,
+    "yanlisTur": 1,
+    "hata": 1,
+    "kuralDisi": 0,
+    "belirlenimci": 62,
     "gecikmeMs": {
-      "medyan": 1042,
-      "p90": 1715
+      "medyan": 731,
+      "p90": 2880
     },
     "ortalamaToken": {
-      "girdi": 4780,
-      "cikti": 109
+      "girdi": 4782,
+      "cikti": 115
     },
-    "sorguBasinaMaliyetUSD": 0.0013585,
+    "sorguBasinaMaliyetUSD": 0.001368,
     "ipuclu": {
       "ornek": 57,
-      "tamDogru": 14,
-      "kismi": 4,
-      "hata": 39,
-      "gecikmeMedyanMs": 1064,
+      "tamDogru": 48,
+      "kismi": 7,
+      "hata": 2,
+      "gecikmeMedyanMs": 924,
       "ortalamaToken": {
-        "girdi": 4832,
-        "cikti": 125
+        "girdi": 4835,
+        "cikti": 136
       },
-      "sorguBasinaMaliyetUSD": 0.0013955
+      "sorguBasinaMaliyetUSD": 0.00141275
     }
   },
   "sonuclar": [
     {
       "id": "hava-sehir",
       "niyet": "İzmir'de hava nasıl?",
-      "sure": 1809,
+      "sure": 1167,
       "kullanim": {
         "girdi": 4779,
         "cikti": 102
@@ -57,15 +57,15 @@
         "sonuc": "dogru",
         "kullanim": {
           "girdi": 4830,
-          "cikti": 102
+          "cikti": 138
         },
-        "sure": 859
+        "sure": 780
       }
     },
     {
       "id": "hava-varsayilan",
       "niyet": "hava durumu",
-      "sure": 970,
+      "sure": 884,
       "kullanim": {
         "girdi": 4773,
         "cikti": 97
@@ -77,15 +77,15 @@
         "sonuc": "dogru",
         "kullanim": {
           "girdi": 4824,
-          "cikti": 98
+          "cikti": 134
         },
-        "sure": 876
+        "sure": 680
       }
     },
     {
       "id": "hava-haftalik",
       "niyet": "Trabzon için haftalık hava tahmini",
-      "sure": 896,
+      "sure": 810,
       "kullanim": {
         "girdi": 4779,
         "cikti": 92
@@ -95,18 +95,19 @@
       "sonuc": "kismi",
       "not": ".ayar.tahmin_gun: beklenen 7, gelen 3",
       "ipuclu": {
-        "sonuc": "dogru",
+        "sonuc": "kismi",
         "kullanim": {
           "girdi": 4830,
-          "cikti": 148
+          "cikti": 139
         },
-        "sure": 895
+        "sure": 643,
+        "not": ".ayar.tahmin_gun: beklenen 7, gelen 3"
       }
     },
     {
       "id": "saat-iki-sehir",
       "niyet": "Tokyo ve New York saatleri",
-      "sure": 1454,
+      "sure": 820,
       "kullanim": {
         "girdi": 4777,
         "cikti": 134
@@ -120,13 +121,13 @@
           "girdi": 4830,
           "cikti": 150
         },
-        "sure": 1046
+        "sure": 949
       }
     },
     {
       "id": "saat-tek",
       "niyet": "Londra'nın saati",
-      "sure": 876,
+      "sure": 751,
       "kullanim": {
         "girdi": 4777,
         "cikti": 106
@@ -140,13 +141,13 @@
           "girdi": 4830,
           "cikti": 116
         },
-        "sure": 1385
+        "sure": 1327
       }
     },
     {
       "id": "doviz-dolar",
       "niyet": "dolar kaç TL",
-      "sure": 1203,
+      "sure": 2418,
       "kullanim": {
         "girdi": 4775,
         "cikti": 86
@@ -160,13 +161,13 @@
           "girdi": 4828,
           "cikti": 156
         },
-        "sure": 1004
+        "sure": 1572
       }
     },
     {
       "id": "doviz-capraz",
       "niyet": "100 euro kaç dolar",
-      "sure": 1129,
+      "sure": 660,
       "kullanim": {
         "girdi": 4777,
         "cikti": 115
@@ -179,15 +180,15 @@
         "sonuc": "dogru",
         "kullanim": {
           "girdi": 4830,
-          "cikti": 157
+          "cikti": 143
         },
-        "sure": 3074
+        "sure": 767
       }
     },
     {
       "id": "doviz-genel",
       "niyet": "döviz kurları",
-      "sure": 1715,
+      "sure": 608,
       "kullanim": {
         "girdi": 4777,
         "cikti": 108
@@ -201,13 +202,13 @@
           "girdi": 4830,
           "cikti": 97
         },
-        "sure": 869
+        "sure": 562
       }
     },
     {
       "id": "geri-sayim-sinav",
       "niyet": "Final sınavıma geri sayım: 12 Ocak 09:00",
-      "sure": 980,
+      "sure": 597,
       "kullanim": {
         "girdi": 4788,
         "cikti": 107
@@ -222,14 +223,14 @@
           "girdi": 4843,
           "cikti": 109
         },
-        "sure": 1180,
+        "sure": 3369,
         "not": ".baslik: beklenen \"Final sınavım\", gelen \"Final sınavı\""
       }
     },
     {
       "id": "geri-sayim-yilbasi",
       "niyet": "yılbaşına kaç gün kaldı",
-      "sure": 1110,
+      "sure": 719,
       "kullanim": {
         "girdi": 4778,
         "cikti": 117
@@ -244,13 +245,13 @@
           "girdi": 4833,
           "cikti": 118
         },
-        "sure": 1512
+        "sure": 669
       }
     },
     {
       "id": "geri-sayim-hatirlat",
       "niyet": "Cuma 14:00 sunum var hatırlat",
-      "sure": 1029,
+      "sure": 750,
       "kullanim": {
         "girdi": 4784,
         "cikti": 106
@@ -265,14 +266,14 @@
           "girdi": 4839,
           "cikti": 129
         },
-        "sure": 1064,
+        "sure": 660,
         "not": ".ayar.tarih: beklenen \"2026-12-25T14:00:00+03:00\", gelen \"2026-12-18T14:00:00+03:00\""
       }
     },
     {
       "id": "liste-alisveris",
       "niyet": "Alışveriş listesi: süt, ekmek, yumurta ve peynir",
-      "sure": 976,
+      "sure": 723,
       "kullanim": {
         "girdi": 4788,
         "cikti": 137
@@ -286,13 +287,13 @@
           "girdi": 4840,
           "cikti": 165
         },
-        "sure": 893
+        "sure": 769
       }
     },
     {
       "id": "not",
       "niyet": "not al: yarın 10'da toplantı var",
-      "sure": 977,
+      "sure": 623,
       "kullanim": {
         "girdi": 4784,
         "cikti": 79
@@ -307,14 +308,14 @@
           "girdi": 4833,
           "cikti": 140
         },
-        "sure": 1535,
+        "sure": 773,
         "not": ".ayar.metin: beklenen \"yarın 10'da toplantı var\", gelen \"Yarın (19 Aralık 2026) saat 10:00'da toplantı var.\""
       }
     },
     {
       "id": "not-renk",
       "niyet": "kırmızı bir not",
-      "sure": 919,
+      "sure": 673,
       "kullanim": {
         "girdi": 4775,
         "cikti": 67
@@ -328,13 +329,13 @@
           "girdi": 4824,
           "cikti": 113
         },
-        "sure": 946
+        "sure": 700
       }
     },
     {
       "id": "su",
       "niyet": "günde 8 bardak su takibi",
-      "sure": 1042,
+      "sure": 571,
       "kullanim": {
         "girdi": 4780,
         "cikti": 97
@@ -346,20 +347,20 @@
         "sonuc": "dogru",
         "kullanim": {
           "girdi": 4831,
-          "cikti": 134
+          "cikti": 82
         },
-        "sure": 1119
+        "sure": 626
       }
     },
     {
       "id": "pomodoro-kisa",
       "niyet": "50/10 pomodoro",
-      "sure": 965,
+      "sure": 594,
       "kullanim": {
         "girdi": 4778,
         "cikti": 97
       },
-      "belirlenimci": false,
+      "belirlenimci": true,
       "tur": "pomodoro",
       "sonuc": "dogru",
       "ipuclu": {
@@ -368,18 +369,18 @@
           "girdi": 4832,
           "cikti": 95
         },
-        "sure": 765
+        "sure": 670
       }
     },
     {
       "id": "pomodoro-cumle",
       "niyet": "25 dakika odak, 5 dakika mola",
-      "sure": 1179,
+      "sure": 585,
       "kullanim": {
         "girdi": 4781,
         "cikti": 93
       },
-      "belirlenimci": false,
+      "belirlenimci": true,
       "tur": "pomodoro",
       "sonuc": "dogru",
       "ipuclu": {
@@ -388,13 +389,13 @@
           "girdi": 4835,
           "cikti": 93
         },
-        "sure": 1399
+        "sure": 637
       }
     },
     {
       "id": "hedef-kitap",
       "niyet": "Bu yıl 24 kitap okuma hedefi",
-      "sure": 2001,
+      "sure": 614,
       "kullanim": {
         "girdi": 4781,
         "cikti": 120
@@ -404,105 +405,150 @@
       "sonuc": "kismi",
       "not": ".ayar.birim: beklenen \"kitap\", gelen \"\"",
       "ipuclu": {
-        "sonuc": "kismi",
+        "sonuc": "dogru",
         "kullanim": {
           "girdi": 4832,
-          "cikti": 129
+          "cikti": 113
         },
-        "sure": 1295,
-        "not": ".ayar.birim: beklenen \"kitap\", gelen \"\""
+        "sure": 865
       }
     },
     {
       "id": "hedef-para",
       "niyet": "5000 TL biriktirme hedefi, 1200 TL biriktirdim",
-      "sure": null,
-      "kullanim": null,
+      "sure": 666,
+      "kullanim": {
+        "girdi": 4792,
+        "cikti": 123
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "hedef",
+      "sonuc": "kismi",
+      "not": ".ayar.birim: beklenen \"TL\", gelen \"\"",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4843,
+          "cikti": 127
+        },
+        "sure": 2149
       }
     },
     {
       "id": "baglantilar",
       "niyet": "GitHub, YouTube ve kaggle linklerim",
-      "sure": 1202,
+      "sure": 675,
       "kullanim": {
         "girdi": 4779,
         "cikti": 161
       },
-      "belirlenimci": false,
+      "belirlenimci": true,
       "tur": "baglantilar",
       "sonuc": "kismi",
       "not": ".ayar.ogeler: beklenen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://www.youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://www.kaggle.com/\"}], gelen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://kaggle.com/\"}]",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4833,
+          "cikti": 207
+        },
+        "sure": 3119,
+        "not": ".ayar.ogeler: beklenen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://www.youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://www.kaggle.com/\"}], gelen [{\"ad\":\"GitHub\",\"url\":\"https://github.com/\"},{\"ad\":\"YouTube\",\"url\":\"https://youtube.com/\"},{\"ad\":\"Kaggle\",\"url\":\"https://kaggle.com/\"}]"
       }
     },
     {
       "id": "soz",
       "niyet": "günün atasözü",
-      "sure": null,
-      "kullanim": null,
+      "sure": 3204,
+      "kullanim": {
+        "girdi": 4776,
+        "cikti": 99
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "soz",
+      "sonuc": "kismi",
+      "not": ".ayar.kip: beklenen \"gunluk\", gelen \"sabit\"",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4829,
+          "cikti": 121
+        },
+        "sure": 853
       }
     },
     {
       "id": "ders-programi",
       "niyet": "Haftalık ders programı: Pazartesi 09:00 Matematik, Salı 13:30 Fizik",
-      "sure": null,
-      "kullanim": null,
+      "sure": 650,
+      "kullanim": {
+        "girdi": 4800,
+        "cikti": 149
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "ders_programi",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4855,
+          "cikti": 165
+        },
+        "sure": 775
       }
     },
     {
       "id": "grafik",
       "niyet": "Haftalık çalışma grafiği: Pazartesi 3, Salı 5, Çarşamba 2, Perşembe 4",
-      "sure": null,
-      "kullanim": null,
+      "sure": 731,
+      "kullanim": {
+        "girdi": 4802,
+        "cikti": 205
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "grafik",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4853,
+          "cikti": 249
+        },
+        "sure": 997
       }
     },
     {
       "id": "aliskanlik",
       "niyet": "30 günlük kitap okuma alışkanlığı",
-      "sure": null,
-      "kullanim": null,
-      "belirlenimci": false,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "sure": 568,
+      "kullanim": {
+        "girdi": 4780,
+        "cikti": 97
+      },
+      "belirlenimci": true,
+      "tur": "aliskanlik",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4834,
+          "cikti": 92
+        },
+        "sure": 986
       }
     },
     {
       "id": "belirsiz-siir",
       "niyet": "bana bir şiir yaz",
-      "sure": null,
-      "kullanim": null,
-      "belirlenimci": false,
-      "sonuc": "kural-disi",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+      "sure": 1259,
+      "kullanim": {
+        "girdi": 4777,
+        "cikti": 248
+      },
+      "belirlenimci": true,
+      "tur": "serbest",
+      "sonuc": "dogru",
+      "not": "serbest: Kış Güneşi (3 blok)"
     },
     {
       "id": "belirsiz-tarihsiz",
@@ -510,175 +556,257 @@
       "sure": null,
       "kullanim": null,
       "belirlenimci": true,
-      "sonuc": "kural-disi",
-      "not": "model kutu üretti: kota"
+      "sonuc": "dogru",
+      "not": "Geri sayım başlatmak için bir hedef tarih veya süre belirtmeniz gerekiyor. · öneriler: 2027-01-01 tarihine geri sayım başlat / Sınav tarihine geri sayım ekle"
     },
     {
       "id": "takvim",
       "niyet": "Takvim: 15 Ocak sınav, 20 Ocak doğum günü",
-      "sure": 1036,
+      "sure": 806,
       "kullanim": {
         "girdi": 4786,
         "cikti": 148
       },
-      "belirlenimci": false,
+      "belirlenimci": true,
       "tur": "takvim",
       "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4837,
+          "cikti": 164
+        },
+        "sure": 924
       }
     },
     {
       "id": "hesap-makinesi",
       "niyet": "Hesap makinesi",
-      "sure": null,
-      "kullanim": null,
+      "sure": 530,
+      "kullanim": {
+        "girdi": 4775,
+        "cikti": 54
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "hesap_makinesi",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 69
+        },
+        "sure": 648
       }
     },
     {
       "id": "zamanlayici",
       "niyet": "10 dakikalık zamanlayıcı",
-      "sure": null,
-      "kullanim": null,
+      "sure": 565,
+      "kullanim": {
+        "girdi": 4779,
+        "cikti": 86
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "zamanlayici",
+      "sonuc": "kismi",
+      "not": ".ayar.dakika: beklenen 10, gelen 5",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4834,
+          "cikti": 102
+        },
+        "sure": 711
       }
     },
     {
       "id": "kronometre",
       "niyet": "kronometre",
-      "sure": null,
-      "kullanim": null,
+      "sure": 582,
+      "kullanim": {
+        "girdi": 4774,
+        "cikti": 55
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "zamanlayici",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4829,
+          "cikti": 82
+        },
+        "sure": 3020
       }
     },
     {
       "id": "harcama",
       "niyet": "Harcamalar: market 450, kira 9000, bütçe 20000",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1575,
+      "kullanim": {
+        "girdi": 4798,
+        "cikti": 168
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "harcama",
+      "sonuc": "kismi",
+      "not": ".ayar.kalemler: beklenen [{\"ad\":\"Market\",\"tutar\":450},{\"ad\":\"Kira\",\"tutar\":9000}], gelen []",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4852,
+          "cikti": 118
+        },
+        "sure": 1929,
+        "not": ".ayar.kalemler: beklenen [{\"ad\":\"Market\",\"tutar\":450},{\"ad\":\"Kira\",\"tutar\":9000}], gelen []"
       }
     },
     {
       "id": "sayac",
       "niyet": "Kaç kahve içtiğimi say",
-      "sure": null,
-      "kullanim": null,
+      "sure": 555,
+      "kullanim": {
+        "girdi": 4780,
+        "cikti": 85
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "sayac",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 122
+        },
+        "sure": 2128
       }
     },
     {
       "id": "kelime-karti",
       "niyet": "Kelime kartları: apple = elma, book = kitap",
-      "sure": 1048,
+      "sure": 1940,
       "kullanim": {
         "girdi": 4784,
         "cikti": 119
       },
-      "belirlenimci": false,
+      "belirlenimci": true,
       "tur": "kelime_karti",
       "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4840,
+          "cikti": 119
+        },
+        "sure": 1262
       }
     },
     {
       "id": "karar-secim",
       "niyet": "pizza mı makarna mı döner mi",
-      "sure": null,
-      "kullanim": null,
+      "sure": 618,
+      "kullanim": {
+        "girdi": 4778,
+        "cikti": 92
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "karar",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 149
+        },
+        "sure": 6160
       }
     },
     {
       "id": "karar-yazitura",
       "niyet": "Yazı tura at",
-      "sure": null,
-      "kullanim": null,
+      "sure": 5455,
+      "kullanim": {
+        "girdi": 4777,
+        "cikti": 80
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "karar",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4829,
+          "cikti": 121
+        },
+        "sure": 694
       }
     },
     {
       "id": "namaz",
       "niyet": "İzmir namaz vakitleri",
-      "sure": null,
-      "kullanim": null,
+      "sure": 579,
+      "kullanim": {
+        "girdi": 4779,
+        "cikti": 91
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "namaz",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4833,
+          "cikti": 142
+        },
+        "sure": 934
       }
     },
     {
       "id": "deprem",
       "niyet": "Son depremler",
-      "sure": null,
-      "kullanim": null,
+      "sure": 665,
+      "kullanim": {
+        "girdi": 4774,
+        "cikti": 122
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "deprem",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4826,
+          "cikti": 139
+        },
+        "sure": 762
       }
     },
     {
       "id": "serbest-satranc",
       "niyet": "Satranç açılışları kopya kâğıdı",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1035,
+      "kullanim": {
+        "girdi": 4784,
+        "cikti": 339
+      },
       "belirlenimci": true,
-      "sonuc": "kural-disi",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+      "tur": "serbest",
+      "sonuc": "dogru",
+      "not": "serbest: Satranç açılışları (5 blok)"
     },
     {
       "id": "serbest-yemek",
       "niyet": "Haftalık yemek planı: pazartesi mercimek, salı tavuk, çarşamba makarna",
-      "sure": null,
-      "kullanim": null,
+      "sure": 634,
+      "kullanim": {
+        "girdi": 4793,
+        "cikti": 132
+      },
       "belirlenimci": true,
-      "sonuc": "kural-disi",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+      "tur": "serbest",
+      "sonuc": "dogru",
+      "not": "serbest: Haftalık yemek planı (1 blok)"
     },
     {
       "id": "ret-oyun",
@@ -686,228 +814,346 @@
       "sure": null,
       "kullanim": null,
       "belirlenimci": true,
-      "sonuc": "kural-disi",
-      "not": "model kutu üretti: kota"
+      "sonuc": "dogru",
+      "not": "Satranç oyunu şu anki tuval özelliklerim arasında bulunmuyor. · öneriler: XOX oyunu başlat / Hafıza oyunu başlat"
     },
     {
       "id": "birim-mil-km",
       "niyet": "5 mil kaç km",
-      "sure": null,
-      "kullanim": null,
+      "sure": 822,
+      "kullanim": {
+        "girdi": 4775,
+        "cikti": 104
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "birim_cevirici",
+      "sonuc": "kismi",
+      "not": ".ayar.birim: beklenen \"mil\", gelen undefined | .ayar.hedef_birim: beklenen \"km\", gelen undefined",
       "ipuclu": {
         "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "not": "bozuk-json: Yapay zekâ geçerli bir JSON döndürmedi; güvenlik için kutu oluşturulmadı."
       }
     },
     {
       "id": "birim-sicaklik",
       "niyet": "100 fahrenheit kaç derece",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1555,
+      "kullanim": {
+        "girdi": 4778,
+        "cikti": 152
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "birim_cevirici",
+      "sonuc": "kismi",
+      "not": ".ayar.birim: beklenen \"°F\", gelen undefined | .ayar.hedef_birim: beklenen \"°C\", gelen undefined",
       "ipuclu": {
         "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "not": "bozuk-json: Yapay zekâ geçerli bir JSON döndürmedi; güvenlik için kutu oluşturulmadı."
       }
     },
     {
       "id": "vki",
       "niyet": "Vücut kitle indeksi hesapla: 1.75 boy 72 kilo",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1778,
+      "kullanim": {
+        "girdi": 4791,
+        "cikti": 88
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "vki",
+      "sonuc": "kismi",
+      "not": ".ayar.boy: beklenen 175, gelen 50",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "kismi",
+        "kullanim": {
+          "girdi": 4847,
+          "cikti": 137
+        },
+        "sure": 825,
+        "not": ".ayar.boy: beklenen 175, gelen 50"
       }
     },
     {
       "id": "kredi",
       "niyet": "100 bin TL kredi 12 ay %3 faiz",
-      "sure": null,
-      "kullanim": null,
+      "sure": 681,
+      "kullanim": {
+        "girdi": 4785,
+        "cikti": 120
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "kredi",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4838,
+          "cikti": 155
+        },
+        "sure": 2908
       }
     },
     {
       "id": "yuzde-indirim",
       "niyet": "1500 TL’ye %20 indirim",
-      "sure": null,
-      "kullanim": null,
+      "sure": 2806,
+      "kullanim": {
+        "girdi": 4783,
+        "cikti": 106
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "yuzde",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4838,
+          "cikti": 149
+        },
+        "sure": 864
       }
     },
     {
       "id": "hesap-bolme",
       "niyet": "Hesabı 5 kişiye böl 3500 TL %10 bahşiş",
-      "sure": null,
-      "kullanim": null,
+      "sure": 565,
+      "kullanim": {
+        "girdi": 4790,
+        "cikti": 102
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "hesap_bolme",
+      "sonuc": "kismi",
+      "not": ".ayar.kisi: beklenen 5, gelen 4",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4846,
+          "cikti": 148
+        },
+        "sure": 2783
       }
     },
     {
       "id": "not-ortalamasi",
       "niyet": "Not ortalaması: Matematik 6 BA, Fizik 5 BB",
-      "sure": null,
-      "kullanim": null,
+      "sure": 2880,
+      "kullanim": {
+        "girdi": 4787,
+        "cikti": 145
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "not_ortalamasi",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4843,
+          "cikti": 154
+        },
+        "sure": 1398
       }
     },
     {
       "id": "yas",
       "niyet": "Yaşımı hesapla: 14.05.2004",
-      "sure": null,
-      "kullanim": null,
+      "sure": 4601,
+      "kullanim": {
+        "girdi": 4788,
+        "cikti": 91
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "yas",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4840,
+          "cikti": 142
+        },
+        "sure": 3556
       }
     },
     {
       "id": "ilac",
       "niyet": "İlaç takibi: vitamin 09:00, demir 21:00",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1509,
+      "kullanim": {
+        "girdi": 4793,
+        "cikti": 135
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "ilac",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4847,
+          "cikti": 180
+        },
+        "sure": 4336
       }
     },
     {
       "id": "abonelik",
       "niyet": "Aboneliklerim: Netflix 229, Spotify 99",
-      "sure": null,
-      "kullanim": null,
+      "sure": 725,
+      "kullanim": {
+        "girdi": 4786,
+        "cikti": 133
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "abonelik",
+      "sonuc": "kismi",
+      "not": ".ayar.kalemler: beklenen [{\"ad\":\"Netflix\",\"tutar\":229},{\"ad\":\"Spotify\",\"tutar\":99}], gelen []",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4839,
+          "cikti": 128
+        },
+        "sure": 1887
       }
     },
     {
       "id": "pano",
       "niyet": "Görev panosu: rapor yaz, slayt hazırla",
-      "sure": null,
-      "kullanim": null,
+      "sure": 5011,
+      "kullanim": {
+        "girdi": 4783,
+        "cikti": 126
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "pano",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4835,
+          "cikti": 173
+        },
+        "sure": 815
       }
     },
     {
       "id": "kripto",
       "niyet": "Bitcoin ve Ethereum fiyatı",
-      "sure": null,
-      "kullanim": null,
+      "sure": 3176,
+      "kullanim": {
+        "girdi": 4776,
+        "cikti": 103
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "kripto",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 102
+        },
+        "sure": 680
       }
     },
     {
       "id": "altin",
       "niyet": "Gram altın kaç TL",
-      "sure": null,
-      "kullanim": null,
+      "sure": 509,
+      "kullanim": {
+        "girdi": 4775,
+        "cikti": 69
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "altin",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4826,
+          "cikti": 117
+        },
+        "sure": 3780
       }
     },
     {
       "id": "hava-kalitesi",
       "niyet": "İstanbul hava kalitesi",
-      "sure": null,
-      "kullanim": null,
+      "sure": 576,
+      "kullanim": {
+        "girdi": 4775,
+        "cikti": 85
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "hava_kalitesi",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 92
+        },
+        "sure": 2342
       }
     },
     {
       "id": "vikipedi",
       "niyet": "Mimar Sinan kimdir",
-      "sure": null,
-      "kullanim": null,
+      "sure": 512,
+      "kullanim": {
+        "girdi": 4777,
+        "cikti": 77
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "vikipedi",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4828,
+          "cikti": 123
+        },
+        "sure": 987
       }
     },
     {
       "id": "tatil",
       "niyet": "Kurban bayramı ne zaman",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1079,
+      "kullanim": {
+        "girdi": 4778,
+        "cikti": 129
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "geri_sayim",
+      "sonuc": "yanlis-tur",
+      "not": ".tur: beklenen \"tatil\", gelen \"geri_sayim\"",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4832,
+          "cikti": 135
+        },
+        "sure": 1052
       }
     },
     {
       "id": "xox",
       "niyet": "XOX oynayalım",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1001,
+      "kullanim": {
+        "girdi": 4776,
+        "cikti": 72
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "xox",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4827,
+          "cikti": 119
+        },
+        "sure": 833
       }
     },
     {
@@ -917,62 +1163,94 @@
       "kullanim": null,
       "belirlenimci": true,
       "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "not": "sema: Yapay zekânın önerdiği kutu şemaya uymadı (ayar.malzemeler eksik; ayar.adimlar eksik); güvenlik için reddedildi.",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4825,
+          "cikti": 383
+        },
+        "sure": 1457
       }
     },
     {
       "id": "nefes",
       "niyet": "4-7-8 nefes egzersizi",
-      "sure": null,
-      "kullanim": null,
+      "sure": 944,
+      "kullanim": {
+        "girdi": 4781,
+        "cikti": 92
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "nefes",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4836,
+          "cikti": 134
+        },
+        "sure": 1207
       }
     },
     {
       "id": "ses-beyaz",
       "niyet": "Beyaz gürültü",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1826,
+      "kullanim": {
+        "girdi": 4777,
+        "cikti": 85
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "ses_ortami",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4831,
+          "cikti": 121
+        },
+        "sure": 851
       }
     },
     {
       "id": "alarm",
       "niyet": "Alarm kur: kalk 07:30",
-      "sure": null,
-      "kullanim": null,
+      "sure": 927,
+      "kullanim": {
+        "girdi": 4781,
+        "cikti": 99
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "alarm",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4830,
+          "cikti": 102
+        },
+        "sure": 766
       }
     },
     {
       "id": "gun-sayaci",
       "niyet": "Sigarayı bırakalı kaç gün oldu: 1 ekim",
-      "sure": null,
-      "kullanim": null,
+      "sure": 1423,
+      "kullanim": {
+        "girdi": 4784,
+        "cikti": 160
+      },
       "belirlenimci": true,
-      "sonuc": "hata",
-      "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene.",
+      "tur": "gun_sayaci",
+      "sonuc": "dogru",
       "ipuclu": {
-        "sonuc": "hata",
-        "not": "kota: Yapay zekâ kullanım sınırı doldu. Bir dakika bekleyip yeniden dene."
+        "sonuc": "dogru",
+        "kullanim": {
+          "girdi": 4838,
+          "cikti": 142
+        },
+        "sure": 1369
       }
     }
   ]

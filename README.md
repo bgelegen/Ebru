@@ -26,8 +26,9 @@ yayılır ve ortaya her seferinde başka bir desen çıkar. Bu sayfadaki fikir d
   Tekneye tıklayınca sen de damla atarsın.
 - **Kenar ebrusu.** Eski kitap ciltlerinin kenarlarına ebru basılırdı. Her kutunun üst kenarında, kimliğinden
   türetilmiş küçük bir ebru şeridi vardır.
-- **Renkler ebru boyalarından.** Çivit, lahor, toprak yeşili, zerdeçal, kök boya ve gül kurusu.
-  Koyu temada her biri karanlık zemine göre ayrıca seçilmiştir.
+- **Renkler ebru boyalarından.** Çivit, lahor, toprak yeşili, zerdeçal, kök boya, gül kurusu, lavanta, zeytin,
+  kahve, is karası, mercan ve gök mavisi. Her biri açık ve koyu zeminde ayrı seçildi; hepsinin kâğıda karşıtlığı
+  en az 4,5:1’dir.
 
 ## Gereksinimler nasıl karşılanıyor?
 
@@ -36,8 +37,8 @@ yayılır ve ortaya her seferinde başka bir desen çıkar. Bu sayfadaki fikir d
 | Z1 | Giriş, herkes yalnızca kendi tuvalini görür | Ebru’ya ayrılmış `ebru-tuval` Firebase projesi: Authentication (Google ya da e-posta/şifre). Tuval `ebru_tuvaller/{uid}` belgesinde durur. Firestore kuralı belgeyi yalnızca sahibine açar ([firestore.rules](firestore.rules)). |
 | Z2 | İlk girişte tuval boş | Yeni kullanıcıda belge yoktur. “Tuvalin boş.” ekranı ve dört başlangıç önerisi görünür. |
 | Z3 | Niyetten kutu (sesli giriş artı puan) | Yazıyla ya da mikrofonla (Web Speech API, `tr-TR`). Ayrıntı: [Niyet motoru](#niyet-motoru-iki-katman). |
-| Z4 | Önce önizleme, sonra “Saklayayım mı?” | Öneri tuvale eklenmeden önizlemede açılır, yan yana **üç tasarım seçeneğiyle** ([aşağıda](#tasarım-seçenekleri)). Biri seçilir; **Evet** saklar, **Hayır** atar. `Esc` de Hayır demektir. |
-| Z5 | Sabitleme, sürükleme, boyutlandırma | gridstack.js ızgarası, serbest yerleşimle (kutu bırakıldığı yerde kalır); kutu başlığından sürüklenir, sağ alt köşeden büyütülür. Raptiye kutuyu kilitler. Klavyeyle de olur: kutuya odaklanıp `Alt + ok` taşır, `Alt + Shift + ok` boyutlandırır. |
+| Z4 | Önce önizleme, sonra “Saklayayım mı?” | Öneri tuvale eklenmeden önizlemede açılır, yan yana **üç tasarım seçeneğiyle**; istenirse 576 bileşimli **tasarım stüdyosuna** geçilir ([aşağıda](#tasarım-stüdyosu)). Biri seçilir; **Evet** saklar, **Hayır** atar. `Esc` de Hayır demektir. |
+| Z5 | Sabitleme, sürükleme, boyutlandırma | gridstack.js ızgarası, serbest yerleşimle (kutu bırakıldığı yerde kalır); kutu başlığından sürüklenir, sağ alt köşeden büyütülür. Raptiye kutuyu kilitler; raptiye kaldırılınca kutu yeniden sürüklenir. Sürükleme 8 kutulu tuvalde sabit 60 fps ([ölçüm](#sürükleme-akıcılığı)). Klavyeyle de olur: kutuya odaklanıp `Alt + ok` taşır, `Alt + Shift + ok` boyutlandırır. |
 | Z6 | Var olan kutuyu geliştirme ve silme | Kalem simgesi kutuyu seçer, sonraki istek o kutuyu değiştirir. **Önce / Sonra** önizlemesiyle sorulur. Silme anında yapılır ve 7 saniye boyunca **Geri al** ile geri getirilebilir. |
 | Z7 | Yenileme ve yeniden girişte kalıcılık | Her değişiklik önce bu cihaza, 0,5 saniye sonra Firestore’a yazılır. Yenilemede önce cihazdaki kopya çizilir, ardından bulut sürümü gelir. Başka bir sekmede ya da cihazda yapılan değişiklik canlı yansır. |
 | Z8 | Canlı yayın | Vercel (site ve aracı aynı alan adında) ve GitHub Pages iş akışı ([pages.yml](.github/workflows/pages.yml)). |
@@ -88,61 +89,54 @@ kullanıldıysa token sayısı ile tahmini maliyet yazar. “Kutu tanımı (JSON
 
 Bir istek sırayla üç basamaktan geçer; böylece “yapamam” cevabı nadir olur ve çıktığında da kullanıcıyı çıkmazda bırakmaz.
 
-1. **Hazır tür:** 23 türden biri uyuyorsa o kullanılır (kural katmanı ya da Gemini).
+1. **Hazır tür:** 59 türden biri uyuyorsa o kullanılır (kural katmanı ya da Gemini).
 2. **Serbest kutu:** Hiçbir tür uymuyor ama istek bilgi, plan, liste ya da not olarak gösterilebiliyorsa, Gemini kutuyu güvenli yapı taşlarından kurar. Örnekler: “Satranç açılışları kopya kâğıdı”, “Haftalık yemek planı”.
    - Yapı taşları: başlık, paragraf, madde listesi, numaralı liste, yapılacaklar, etiketler, sayı, ilerleme çubuğu, alıntı, bağlantı, ayraç.
    - Model yine yalnızca JSON üretir; her parçayı uygulamanın kendi bileşenleri çizer, metin `textContent` ile basılır.
    - Her blok türünün zorunlu alanları doğrulayıcıda tanımlıdır ([js/katalog.js](js/katalog.js) `BLOK_KURALI`). Eksik alanlı blok, kutunun tamamını reddettirir.
-3. **Yönlendirme:** İstek bir kutuyla karşılanamıyorsa (oynanabilir oyun, canlı borsa verisi) ya da yapay zekâ bağlı değilse boş bir ret yerine bir panel açılır:
+3. **Yönlendirme:** İstek bir kutuyla karşılanamıyorsa ya da yapay zekâ bağlı değilse boş bir ret yerine bir panel açılır:
    - nedenini anlatan bir cümle;
-   - tıklayınca doğrudan önizlemesi gelen, en yakın 2–3 öneri: modelin önerdikleri ve konuya göre yerel eşleşmeler (oyun → zar, yazı-tura, satranç kopya kâğıdı);
-   - “Yapabildiklerim” listesi: 24 türün her biri, örnek bir istekle.
+   - tıklayınca doğrudan önizlemesi gelen, en yakın 2–3 öneri: modelin önerdikleri ve konuya göre yerel eşleşmeler;
+   - “Yapabildiklerim” listesi: 60 tür altı grupta (Düzen, Takip, Hesaplayıcılar, Canlı veri, Odak, Eğlence), her biri örnek bir istekle.
 
    Yapay zekâ bağlı değilken yalnızca kural katmanının gerçekten çözebildiği öneriler gösterilir; her öneri gösterilmeden önce kural katmanından geçirilir.
 
-## Tasarım seçenekleri
+## Tasarım stüdyosu
 
-Her yeni öneri yan yana üç seçenekle gelir; fareyle, ok tuşlarıyla ya da `1`, `2`, `3` ile seçilir. Seçenekler yapay zekâya yeniden sorulmadan, tek tanımdan kurallarla türetilir ([js/secenekler.js](js/secenekler.js)), yani **üç seçenek bir sorgu maliyetindedir**.
+Kutunun verisi ile görünüşü ayrı tutulur. Görünüş üç eksende seçilir ve hiçbiri veriye dokunmaz:
 
-- **Birinci seçenek** isteğin kendisidir.
-- **Diğer ikisi** görünümü ve türe göre içeriği değiştirir. Örneğin hava kutusunda “yalnızca şu an” ve “haftalık”, grafikte çubuk ya da çizgi, geri sayımda ilerleme çubuklu ya da çubuksuz.
-- **Üç görünüm:**
-  - **Ebru:** kenar ebrulu kâğıt.
-  - **Mürekkep:** kutunun rengi zemine dolar. Yazı rengi her boya için karşıtlığı yeterli olacak şekilde ayrıca seçilmiştir; örneğin zerdeçalda koyu mürekkep kullanılır.
-  - **Sade:** kenar ve gölge yok, suya yakın yarı saydam kâğıt.
-- Kullanıcının verdiği bilgiler (şehir, tarih, maddeler, sayılar) hiçbir seçenekte değişmez. Bu, her altın set örneği için birim testiyle doğrulanır.
-- Görünüm sonradan da değiştirilebilir: kutuyu seçip “mürekkep yap” ya da “sade olsun” yazmak yeterli.
+- **12 stil:** Ebru (kenar ebrulu kâğıt), Mürekkep (renk zemine dolar), Sade, Çini (İznik bordürü), Defter (çizgili sayfa, kırmızı kenar çizgisi), Gece (her temada koyu, ışıyan renk), Kontur, Gazete (çift çizgi), Pastel, Tezhip (altın yaldızlı çerçeve), Blok (kalın çerçeve, keskin gölge), Degrade.
+- **12 renk:** ebru boyaları; koyu temada ve Gece stilinde her biri ayrıca seçilmiş.
+- **4 yazı:** Klasik (Alegreya), Modern (Commissioner), Daktilo (IBM Plex Mono), El yazısı (Caveat).
+
+Toplam **576 bileşim**. Bunların üstünde birbirine yakışan **16 hazır tema** var: İznik, Gece mavisi, Okul defteri, Saray, Sabah gazetesi, Lokum, Zeytinlik, Afiş, Gün batımı, Lavanta, Terminal, Kahvehane, Lahor suyu, Çizgi roman, Yalın ve Klasik ebru ([js/tasarim.js](js/tasarim.js)).
+
+Stüdyoya üç yoldan girilir:
+
+- her kutunun araç çubuğundaki **palet** düğmesi;
+- kutuyu seçip “tasarımını değiştir”, “daha şık olsun”, “rengini değiştir” ya da “yazı tipini değiştir” yazmak (sonuncular stüdyoyu ilgili grupta açar);
+- yeni kutu önizlemesindeki **576 tasarımdan seç** bağlantısı.
+
+Stüdyoda solda canlı önizleme, sağda stil, renk ve yazı seçicileri bulunur. **Karıştır** rastgele ama uyumlu bir bileşim getirir. Gruplar ok tuşlarıyla gezilir; **Evet, uygula** saklar, **Hayır** hiçbir şeyi değiştirmez. Belirli bir istek (“gece modu yap”, “çini olsun”, “el yazısıyla”, “mor yap”) stüdyo açılmadan doğrudan Önce / Sonra önizlemesiyle uygulanır.
+
+Yeni kutunun üç seçeneği de bu sistemden gelir: birincisi isteğin kendisidir, diğer ikisi isteğe göre seçilen farklı hazır temalardır (aynı istek her seferinde aynı seçenekleri getirir). Kullanıcı rengi kendisi söylediyse (“kırmızı bir not”) seçenekler rengi korur. Seçenekler yapay zekâya yeniden sorulmadan türetilir ([js/secenekler.js](js/secenekler.js)), yani **üç seçenek bir sorgu maliyetindedir**.
 
 Önizlemedeki tek satırlık karar izi (hangi katman, kaç ms, kaç token) her zaman görünür. Yapay zekânın ürettiği ham JSON tanımı ise varsayılan olarak gizlidir; **Ayarlar > Teknik ayrıntıları göster** ile açılır.
 
-## Kutu kataloğu (23 hazır tür + serbest kutu)
+## Kutu kataloğu (59 hazır tür + serbest kutu)
 
-| Tür | Örnek istek | Veri / davranış |
+Her türün alanları, sınırları ve örnek isteği tek bir yerde tanımlıdır ([js/katalog.js](js/katalog.js), [js/katalog-ek.js](js/katalog-ek.js)). Doğrulayıcı, istem ve çizim bu tanımdan beslenir. Altın setin dışında her türün örnek isteği, uçtan uca testte kural katmanından hatasız bir kutuya dönüşür.
+
+| Grup | Türler ve örnek istekler | Veri |
 |---|---|---|
-| Hava durumu | “Trabzon için haftalık hava” | Open-Meteo (anahtarsız) |
-| Döviz | “100 euro kaç dolar” | Avrupa Merkez Bankası / Frankfurter; 30 günlük eğilim çizgisi |
-| Dünya saatleri | “Tokyo ve New York saatleri” | Yerel `Intl`; gece/gündüz ve saat farkı |
-| Namaz vakitleri | “İzmir namaz vakitleri” | Aladhan, Diyanet yöntemi; sıradaki vakte kalan süre |
-| Son depremler | “4 ve üzeri dünyadaki depremler” | USGS deprem kataloğu; Türkiye ya da dünya |
-| Takvim | “Takvim: 15 Ocak sınav, 20 Ocak doğum günü” | Ay görünümü, günlere not, yaklaşan not |
-| Geri sayım | “Annemin doğum gününe geri sayım 4 mart” | İlerleme çubuğu |
-| Yapılacaklar | “Alışveriş listesi: süt, ekmek, yumurta” | İşaretlenir, madde eklenir |
-| Not | “not al: yarın 10’da toplantı” | Kutunun içine yazılır |
-| Hesap makinesi | “Hesap makinesi” | Dört işlem, yüzde, parantez; klavyeyle de çalışır, `eval` kullanmaz |
-| Zamanlayıcı / kronometre | “10 dakikalık zamanlayıcı”, “kronometre” | Süre dolunca ses |
-| Odak zamanlayıcı | “50/10 pomodoro” | Biten oturumlar sayılır |
-| Harcamalar | “Harcamalar: market 450, kira 9000, bütçe 20000” | Toplam, bütçe çubuğu, “kahve 85” yazarak ekleme |
-| Hedef | “5000 TL biriktirme hedefi, 1200 TL biriktirdim” | Artırılıp azaltılır |
-| Alışkanlık zinciri | “30 günlük kitap okuma alışkanlığı” | Günler işaretlenir, seri sayılır |
-| Su takibi | “günde 8 bardak su takibi” | Her gün sıfırlanır |
-| Sayaç | “Kaç kahve içtiğimi say” | Dokundukça artar, isteğe bağlı hedef |
-| Kelime kartları | “Kelime kartları: apple = elma, book = kitap” | Çevrilen kartlar, karıştırma |
-| Karar ver | “pizza mı makarna mı döner mi”, “zar at”, “yazı tura” | Rastgele seçim (`crypto.getRandomValues`) |
-| Bağlantılar | “GitHub, YouTube ve Kaggle linklerim” | Yalnızca https adresler |
-| Günün atasözü | “günün atasözü” | 58 atasözü, her gün biri |
-| Ders programı | “Pazartesi 09:00 Matematik, Salı 13:30 Fizik” | Bugün ve sıradaki ders vurgulanır |
-| Grafik | “Haftalık çalışma grafiği: Pazartesi 3, Salı 5…” | Çubuk ya da çizgi; tablo görünümü ve ipucu |
-| Serbest kutu | “Satranç açılışları kopya kâğıdı” | Yalnızca yapay zekâyla; güvenli yapı taşları |
+| **Düzen** (8) | Not · Yapılacaklar (“Alışveriş listesi: süt, ekmek”) · Takvim · Geri sayım · Ders programı · Bağlantılar · Tarif (“Mercimek çorbası tarifi”, porsiyona göre ölçeklenir) · Serbest kutu | Tarifler: 6 klasik tarif yerelde, gerisi yapay zekâyla |
+| **Takip** (13) | Alışkanlık zinciri · Su · Hedef · Grafik · Harcamalar · Sayaç · Ruh hâli (son 35 günün renkli takvimi) · Ölçüm günlüğü (“Kilo takibi, hedef 70 kg”; çizgi grafik) · İlaç takibi (“vitamin 09:00, demir 21:00”) · Abonelikler · Doğum günleri · Gün sayacı (“Sigarayı bırakalı kaç gün oldu: 1 ekim”) · Görev panosu (kanban) | Yerel |
+| **Hesaplayıcılar** (11) | Hesap makinesi · Birim çevirici (uzunluk, ağırlık, hacim ve mutfak ölçüleri, alan, hız, veri, zaman, sıcaklık) · Vücut kitle indeksi · Kredi (BSMV ve KKDF dahil) · Yüzde (indirim, KDV, oran, artış) · Hesap bölme (bahşişli) · Not ortalaması (AKTS ağırlıklı, 4,00 sistemi) · Yaş · Şifre üretici · Kelime sayacı · Plaka kodları | Yerel; şifre `crypto.getRandomValues` ile üretilir, kaydedilmez |
+| **Canlı veri** (13) | Hava · Döviz · Dünya saatleri · Namaz vakitleri · Son depremler · Kripto paralar · Altın (gram, çeyrek, yarım, tam, ons) · Hava kalitesi · Güneş ve Ay (ay evresi yerelde hesaplanır) · Vikipedi özeti (“Mimar Sinan kimdir”) · Resmî tatiller ve bayramlar · Harita (OpenStreetMap) · Video (YouTube, gizlilik modu) | Open-Meteo, Frankfurter, Aladhan (Diyanet), USGS, CoinGecko, Vikipedi, Nager.Date, OpenStreetMap; hepsi anahtarsız |
+| **Odak** (7) | Pomodoro · Zamanlayıcı ve kronometre · Nefes egzersizi (4-7-8, kutu, derin) · Metronom · Odak sesi (beyaz, pembe, kahverengi gürültü, yağmur, dalga) · Alarm · Çizim tahtası | Sesler Web Audio ile tarayıcıda üretilir, hiçbir dosya indirilmez |
+| **Eğlence** (8) | Günün atasözü · Kelime kartları · Karar ver (seçim, zar, yazı-tura) · XOX (minimax ile yenilmez mod) · Hafıza oyunu · Sayı tahmini · Günün İngilizce kelimesi (sesli okuma) · Günün bilgisi | Yerel |
+
+Tuval en fazla 40 kutu alır. Sınır doluysa yeni istek açık bir uyarıyla durur; hiçbir kutu sessizce kaybolmaz.
 
 ## Güvenlik
 
@@ -168,31 +162,37 @@ Her yeni öneri yan yana üç seçenekle gelir; fareyle, ok tuşlarıyla ya da `
 - Firebase Authentication ve Cloud Firestore (çevrimdışı önbellekle).
 - Google Gemini API (`gemini-3.1-flash-lite`, yapılandırılmış çıktı).
 - Vercel sunucusuz işlevi (Node 22, `jose`).
-- Veri kaynakları: Open-Meteo ve Frankfurter.
-- Tarayıcı API’leri: Web Speech API, Web Audio (zamanlayıcı sesi), Canvas 2D (ebru benzetimi).
+- Veri kaynakları: Open-Meteo (hava, hava kalitesi, gün doğumu), Frankfurter, Aladhan, USGS, CoinGecko, Vikipedi, Nager.Date, OpenStreetMap ve YouTube (gömme).
+- Tarayıcı API’leri: Web Speech API (sesli giriş ve okuma), Web Audio (zamanlayıcı, metronom, gürültü üretimi), Canvas 2D (ebru benzetimi, çizim tahtası), Pointer Events.
 - Testler: `node:test` ve Playwright 1.63; GitHub Actions ile otomatik çalışır.
-- Yazı tipleri: Alegreya (başlıklar) ve Commissioner (arayüz).
+- Yazı tipleri: Alegreya (başlıklar), Commissioner (arayüz), Caveat ve IBM Plex Mono (kutu yazı seçenekleri).
 
 ## Dizin yapısı
 
 ```
 index.html            tek sayfa
-css/ebru.css          tasarım (açık/koyu tema, azaltılmış hareket, dar ekran)
-js/app.js             akış: giriş, tuval, önizleme, kayıt
+css/ebru.css          tasarım: 12 stil, 12 renk, 4 yazı; açık/koyu tema, azaltılmış hareket, dar ekran
+js/app.js             akış: giriş, tuval, önizleme, tasarım stüdyosu, kayıt
 js/niyet.js           katman 0 ve 1: denetim + Türkçe kural çözücü
+js/niyet-ek.js        ek 36 türün tanıma ve doldurma kuralları
 js/metin.js           Türkçe metin, sayı ve tarih okuma
 js/sehirler.js        81 il, dünya şehirleri, para birimleri
-js/katalog.js         24 kutu türünün alanları, sınırları ve örnek istekleri (tek kaynak)
+js/katalog.js         türlerin alanları, sınırları, örnek istekleri ve grupları (tek kaynak)
+js/katalog-ek.js      ek 36 tür ve birim çevirici ölçüleri
+js/tasarim.js         hazır temalar, karıştır, belirlenimci tema seçimi
 js/hesap.js           hesap makinesinin güvenli ifade çözücüsü
 js/sema.js            doğrulayıcı
 js/istem.js           Gemini istemi ve yanıt şeması
 js/zeka.js            yapay zekâ çağrısı, zaman aşımı, hata eşleme
+js/dom.js             güvenli DOM yardımcıları (yalnızca textContent)
 js/kutular.js         kutu çizicileri
+js/cizici-ek.js       ek 36 türün çizicileri ve hesap işlevleri (kredi, VKİ, ortalama, minimax…)
 js/secenekler.js      üç tasarım seçeneği (ek sorgu yok)
 js/desen.js           ebru benzetimi (damla + tarak)
 js/kimlik.js          Firebase Auth / yerel mod
 js/depo.js            Firestore + cihaz kopyası
-js/veri.js            Open-Meteo, Frankfurter (önbellekli)
+js/veri.js            dış veri kaynakları (önbellekli, zaman aşımlı)
+js/yerel-veri.js      plaka kodları, günün kelimesi ve bilgisi, tarifler, ay evresi
 api/niyet.js          Vercel aracısı
 tests/                birim testleri ve golden.json
 e2e/                  Playwright uçtan uca ve ekran görüntüsü testleri
@@ -241,13 +241,28 @@ GEMINI_API_KEY=... npm run eval   # yapay zekâ katmanı, altın set üzerinde
 
 | Takım | Sonuç | Kapsam |
 |---|---|---|
-| Birim (`node:test`) | **129 / 129 geçti** (0,9 s; GitHub Actions’ta da) | Altın setin 42 niyeti ve uç durumlar; 35 kutu için tasarım seçeneklerinin veri koruması; hesap makinesi çözücüsü; serbest kutu blok kuralları; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
-| Uçtan uca (Playwright) | **26 / 26 geçti** (1,5 dk) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi; tasarım seçeneğinin klavye ve tıklamayla seçilip kaydedilmesi; JSON görünürlüğü ayarı; yeni 10 türün çizimi ve etkileşimi; serbest kutu (güvenli çizim, eksik blok reddi); yönlendirme paneli ve model önerileri |
+| Birim (`node:test`) | **175 / 175 geçti** (1 s; GitHub Actions’ta da) | Altın setin 64 niyeti ve uç durumlar; 57 kutu için tasarım seçeneklerinin veri koruması ve tema çeşitliliği; hesap makinesi çözücüsü; serbest kutu blok kuralları; 60 türün tamamı için katalog tutarlılığı; şema reddi; zaman aşımı, ağ hatası, HTTP 401/403/429/500/503 ve bozuk JSON taklitleri; aracının jeton, hız sınırı ve enjeksiyon kontrolleri |
+| Uçtan uca (Playwright) | **37 / 37 geçti** (3 dk) | Z1–Z9 akışları; sürükleme, boyutlandırma ve sabitlemenin yenilemeden sonra korunması; **sabitleme kaldırılınca ve kutu yeniden çizilince sürüklemenin sürmesi**; klavyeyle taşıma; XSS denemesi; Gemini taklidiyle geçerli, geçersiz, bozuk, 503 ve 8 saniyelik zaman aşımı senaryoları; kural ve yapay zekâ önerisinin birleşmesi; tasarım seçenekleri ve **tasarım stüdyosu** (palet düğmesi, “tasarımını değiştir”, hazır tema, renk, yazı, karıştır, klavye, Hayır); **36 ek türün her örneğinin hatasız kurulması**; hesaplayıcıların doğruluğu (kredi, VKİ, not ortalaması, birim) ve yazarken odağın korunması; kanban, ilaç ve ölçüm kayıtlarının yenilemeden sonra durması; kripto, altın, Vikipedi, tatil, hava kalitesi, video ve harita; XOX’un yenilmezliği, sayı tahmini, hafıza oyunu; 40 kutu sınırı; serbest kutu; yönlendirme paneli |
 | Ekran görüntüsü | **2 / 2 geçti** | `boş tuval` ve `dolu tuval (6 kutu)`; saat ve rastgelelik sabitlenmiş, piksel karşılaştırmalı (`e2e/ekran/`) |
 | Yapay zekâ ölçümü (Gemini) | **Tür 26 / 26, tam eşleşme 18 / 26, belirlenimcilik 26 / 26** | Altın setin 26 niyeti kural katmanı atlanarak doğrudan Gemini’ye gönderildi, her biri iki kez. Ayrıntı aşağıda. |
 
-[tests/golden.json](tests/golden.json), niyetleri ve beklenen kutu tanımlarını içerir: 35 kutu, 5 “belirsiz”
-(yapay zekâya kalan; serbest kutu ya da ret beklenir) ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
+[tests/golden.json](tests/golden.json), niyetleri ve beklenen kutu tanımlarını içerir: 57 kutu (yeni türlerden 22’si dahil),
+5 “belirsiz” (yapay zekâya kalan; serbest kutu ya da ret beklenir) ve 2 “ret” örneği. Kural katmanı bu setin tamamını geçer.
+
+### Sürükleme akıcılığı
+
+Sürüklerken hafif bir kasma vardı. 8 kutulu bir tuvalde kutuyu 90 adımda sürükleyip her karenin süresini
+`requestAnimationFrame` ile ölçtüm (Playwright, başsız Chromium). Eski durum, eski CSS kuralları geri eklenerek
+yeniden kuruldu; her biri iki kez çalıştırıldı:
+
+| | Ortalama kare | 95. yüzdelik | En uzun kare | 25 ms’yi aşan kare |
+|---|---|---|---|---|
+| Önce (1. / 2. çalıştırma) | 17,9 / 18,8 ms | 33,3 ms | 50 ms | 6 / 92 · 11 / 95 |
+| Sonra (1. / 2. çalıştırma) | 16,7 / 16,7 ms | 16,8 ms | 16,8 ms | 0 / 91 · 0 / 93 |
+
+Neden: Arka plandaki tam ekran ebru tuvalinde bir CSS `filter` vardı. Sayfada herhangi bir yer yeniden boyandığında
+tarayıcı bu süzgeci bütün ekran boyunca yeniden hesaplıyordu. Süzgeç kaldırıldı, tuval kendi katmanına alındı
+(`will-change: transform`) ve kutulara `contain: layout paint style` eklendi. Bir test süzgecin geri gelmesini engeller.
 
 Uçtan uca testlerde hava, kur ve Gemini yanıtları [e2e/yardimci.mjs](e2e/yardimci.mjs) içindeki sabit
 örneklerden gelir; ekran görüntülerindeki hava ve kur değerleri de bu yüzden örnek veridir. Canlı sitede
@@ -303,6 +318,10 @@ Kalan farklar çoğunlukla biçimsel (başlıkta “sınavım” yerine “sına
   Gemini API’nin ücretsiz katmanında bu tutar ödenmez. Uygulama her yapay zekâ çağrısında gerçek token sayısını ve tahmini maliyeti karar izinde gösterir.
 
 ## Ekran görüntüleri
+
+| Ek türlerden seçki: kanban, kripto, not ortalaması, kredi, güneş ve ay, XOX, altın | Tasarım stüdyosu: 12 stil, 12 renk, 4 yazı, 16 hazır tema |
+|---|---|
+| ![Ek türler](docs/cok-tur.png) | ![Tasarım stüdyosu](docs/tasarim-studyosu.png) |
 
 | Yeni hazır türler | Yönlendirme: öneriler ve “Yapabildiklerim” |
 |---|---|

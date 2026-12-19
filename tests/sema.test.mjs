@@ -66,7 +66,11 @@ test('her tür varsayılan tanımla doğrulanır (katalog tutarlılığı)', () 
     geri_sayim: { tarih: '2027-01-01T00:00:00+03:00' }, saat: { sehirler: [{ ad: 'Ankara', tz: 'Europe/Istanbul' }] },
     hava: { sehir: 'Ankara' }, doviz: { paralar: ['USD'] }, aliskanlik: { ad: 'Koşu' }, hedef: { ad: 'Kitap', hedef_deger: 10 },
     baglantilar: { ogeler: [{ ad: 'a', url: 'https://a.com' }] }, grafik: { veriler: [{ etiket: 'a', deger: 1 }, { etiket: 'b', deger: 2 }] },
-    kelime_karti: { kartlar: [{ on: 'a', arka: 'b' }] }, sayac: { ad: 'Kahve' }, namaz: { sehir: 'Ankara' }, serbest: { bloklar: [{ tip: 'paragraf', metin: 'x' }] }
+    kelime_karti: { kartlar: [{ on: 'a', arka: 'b' }] }, sayac: { ad: 'Kahve' }, namaz: { sehir: 'Ankara' }, serbest: { bloklar: [{ tip: 'paragraf', metin: 'x' }] },
+    olcum: { ad: 'Kilo' }, ilac: { zamanlar: [{ ad: 'Vitamin', saat: '09:00' }] }, alarm: { zamanlar: [{ ad: 'Kalk', saat: '07:30' }] },
+    gun_sayaci: { tarih: '2026-10-01' }, kripto: { varliklar: ['bitcoin'] }, hava_kalitesi: { sehir: 'Ankara' }, gunes_ay: { sehir: 'Ankara' },
+    vikipedi: { konu: 'Mimar Sinan' }, harita: { sehir: 'Ankara' }, video: { url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' },
+    tarif: { malzemeler: [{ ad: 'un', miktar: 1, birim: 'kg' }], adimlar: ['Karıştır'] }
   };
   for (const tur of Object.keys(TURLER)) assert.ok(dogrula({ tur, ayar: ornek[tur] ?? {} }).ok, tur);
 });

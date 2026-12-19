@@ -5,6 +5,7 @@ import {
 } from './metin.js';
 import { sehirleriBul, paralariBul } from './sehirler.js';
 import { TURLER, GUN_KODLARI, SINIR, ORNEKLER, GORUNUMLER, YAZILAR } from './katalog.js';
+import { EK_KURALLAR, ekDoldur } from './niyet-ek.js';
 
 // ---------- Katman 0: giriş denetimi ----------
 const ENJEKSIYON = [
@@ -93,7 +94,7 @@ const KURALLAR = {
   grafik: [[/grafik|grafig|cubuk grafik|cizgi grafik|histogram|chart|gorsellestir/, 8], [/\bcizelge/, 4]],
   takvim: [[/takvim|ajanda|aylik gorunum/, 9]],
   hesap_makinesi: [[/hesap makine|calculator|hesaplayici/, 10], [/\bhesapla/, 3]],
-  zamanlayici: [[/zamanlayici|kronometre|timer|sure tut|geri sayac|alarm kur|yumurta haslama/, 9]],
+  zamanlayici: [[/zamanlayici|kronometre|timer|sure tut|geri sayac|yumurta haslama/, 9], [/alarm\w* \d+ (?:dakika|dk|saniye)|\d+ (?:dakika|dk)\w* (?:sonra|alarm)/, 6]],
   harcama: [[/harcama|masraf|gider|butce|cuzdan|para takib|harcadim/, 9]],
   sayac: [[/\bsayac|kac (?:kez|kere|tane)|tally|\bsay\b|saydir/, 7], [/\bkac [a-z]+ ic/, 3]],
   kelime_karti: [[/kelime kart|flash ?card|bilgi kart|ezber kart|calisma kart|soru kart|kelime ezber|kartlar/, 9]],
@@ -101,6 +102,7 @@ const KURALLAR = {
   namaz: [[/namaz|ezan|vakitleri|iftar|sahur|imsak|ikindi|yatsi/, 10]],
   deprem: [[/deprem|sarsinti|zelzele|afad|kandilli/, 10]]
 };
+Object.assign(KURALLAR, EK_KURALLAR);
 
 const POPULER = [
   [/google drive|\bdrive\b/, 'https://drive.google.com', 'Drive'], [/gmail/, 'https://mail.google.com', 'Gmail'],
@@ -429,8 +431,11 @@ function doldur(tur, ham, ctx, simdi) {
       t.baslik = t.ayar.bolge === 'dunya' ? 'Dünyada son depremler' : 'Son depremler';
       break;
     }
-    default:
-      return { belirsiz: 'Bu türü kural katmanı dolduramıyor.' };
+    default: {
+      const ek = ekDoldur(tur, ham, ctx, simdi, t, not, { kirp, SONRASI, parcala, urlleriBul, ciftleriBul });
+      if (ek === null) return { belirsiz: 'Bu türü kural katmanı dolduramıyor.' };
+      if (ek !== true) return ek;
+    }
   }
   if (/\bbuyuk\b|genis/.test(f)) { t.w = Math.min(12, t.w + 2); t.h = Math.min(12, t.h + 1); }
   return { tanim: t, notlar: not };

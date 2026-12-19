@@ -1,6 +1,7 @@
 // Kutu kataloğu: her kutu türünün alanları, sınırları, varsayılan boyutu ve rengi.
 // Hem doğrulayıcı (sema.js) hem yapay zekâ istemi (istem.js) hem de çizim bu tek kaynaktan beslenir.
 import { PARA_KODLARI } from './sehirler.js';
+import { EK_TURLER, EK_ORNEKLER } from './katalog-ek.js';
 
 export const RENKLER = {
   civit: 'Çivit',
@@ -243,6 +244,19 @@ export const ORNEKLER = {
   ders_programi: 'Ders programı: Pazartesi 09:00 Matematik', grafik: 'Grafik: Pazartesi 3, Salı 5, Çarşamba 2', baglantilar: 'GitHub ve YouTube linklerim',
   soz: 'Günün atasözü', serbest: 'Satranç açılışları kopya kâğıdı'
 };
+
+Object.assign(TURLER, EK_TURLER);
+Object.assign(ORNEKLER, EK_ORNEKLER);
+
+// "Yapabildiklerim" listesinde türler gruplanır.
+const GRUP = {
+  hava: 'Canlı veri', doviz: 'Canlı veri', saat: 'Canlı veri', namaz: 'Canlı veri', deprem: 'Canlı veri',
+  not: 'Düzen', liste: 'Düzen', takvim: 'Düzen', geri_sayim: 'Düzen', ders_programi: 'Düzen', baglantilar: 'Düzen', serbest: 'Düzen',
+  hesap_makinesi: 'Hesaplayıcılar', harcama: 'Takip', hedef: 'Takip', aliskanlik: 'Takip', su: 'Takip', sayac: 'Takip', grafik: 'Takip',
+  pomodoro: 'Odak', zamanlayici: 'Odak', kelime_karti: 'Eğlence', karar: 'Eğlence', soz: 'Eğlence'
+};
+for (const [tur, t] of Object.entries(TURLER)) t.grup ??= GRUP[tur] ?? 'Düzen';
+export const GRUPLAR = ['Düzen', 'Takip', 'Hesaplayıcılar', 'Canlı veri', 'Odak', 'Eğlence'];
 
 export const TUR_ADLARI = Object.keys(TURLER);
 export const SINIR = { niyet: 400, baslik: 50, kutu: 40, sutun: 12, satir: 12 };

@@ -98,6 +98,28 @@ await p.waitForTimeout(300);
 await p.screenshot({ path: 'docs/yonlendirme.png' });
 await p.context().close();
 
+// Ek türlerden bir seçki ve tasarım stüdyosu
+p = await oturum(t);
+await gir(p, 'Seçki');
+await doldur(p, ['Görev panosu: rapor yaz, slayt hazırla, e-posta at', 'Bitcoin ve Ethereum fiyatı', 'Not ortalaması: Matematik 6 BA, Fizik 5 BB, Kimya 4 CC',
+  '100 bin TL kredi 12 ay %3 faiz', 'İzmir güneş ne zaman batıyor', 'XOX oynayalım', 'Ruh hâli takibi', 'Gram altın kaç TL', 'Mercimek çorbası tarifi']);
+await p.getByRole('button', { name: 'Rapor yaz: Sürüyor sütununa taşı' }).click();
+await p.getByRole('button', { name: 'E-posta at: Sürüyor sütununa taşı' }).click();
+await p.getByRole('button', { name: 'E-posta at: Bitti sütununa taşı' }).click();
+await p.getByRole('radio', { name: 'İyi' }).click();
+for (const i of [4, 0]) await p.locator('.k-xox button:not([disabled])').nth(i).click();
+await p.clock.runFor(1500);
+await p.mouse.move(1, 1);
+await p.screenshot({ path: 'docs/cok-tur.png' });
+const kr = p.locator('.kutu', { hasText: 'Kredi hesaplama' });
+await kr.hover();
+await kr.locator('[data-eylem=tasarim]').click();
+await p.getByRole('button', { name: 'Okul defteri' }).click();
+await p.locator('.studyo-renk [title="Lavanta"]').click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'docs/tasarim-studyosu.png' });
+await p.context().close();
+
 p = await oturum(t, { tema: 'dark' });
 await gir(p, 'Gece');
 await doldur(p, ISTEKLER);

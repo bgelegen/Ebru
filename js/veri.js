@@ -116,3 +116,55 @@ export function havaKodu(kod) {
   if (kod >= 95) return ['Gök gürültülü', 'firtina'];
   return ['Bilinmiyor', 'bulut'];
 }
+
+// ---------- Yeni canlı veri kaynakları (hepsi anahtarsız, tarayıcıdan doğrudan erişilebilir) ----------
+
+// CoinGecko: kripto paralar ve altın. Altın için PAX Gold (1 PAXG = 1 ons altın) kullanılır;
+// gram altın = ons / 31,1035. Ücretsiz uç nokta dakikada ~30 istek kabul eder, 5 dk önbellek yeter.
+export const KRIPTO = {
+  bitcoin: ['Bitcoin', 'BTC'], ethereum: ['Ethereum', 'ETH'], tether: ['Tether', 'USDT'], binancecoin: ['BNB', 'BNB'],
+  solana: ['Solana', 'SOL'], ripple: ['XRP', 'XRP'], cardano: ['Cardano', 'ADA'], dogecoin: ['Dogecoin', 'DOGE'],
+  'avalanche-2': ['Avalanche', 'AVAX'], tron: ['TRON', 'TRX'], 'pax-gold': ['PAX Gold', 'PAXG']
+};
+export async function kriptoGetir(idler, karsi = 'try') {
+  const k = [...new Set(idler)].sort().join(',');
+  return onbellekli(`kripto:${k}:${karsi}`, 5 * 6e4, () =>
+    getir(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(k)}&vs_currencies=${karsi}&include_24hr_change=true`));
+}
+export const ONS_GRAM = 31.1034768;
+
+// Open-Meteo hava kalitesi: Avrupa hava kalitesi indeksi ve partiküller.
+export async function havaKalitesiGetir(ayar) {
+  const { enlem, boylam } = (await konumBul(ayar)).veri;
+  return onbellekli(`hk:${enlem.toFixed(2)},${boylam.toFixed(2)}`, 30 * 6e4, () =>
+    getir(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${enlem}&longitude=${boylam}&timezone=auto&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone,uv_index`));
+}
+
+// Gün doğumu / batımı (Open-Meteo); ay evresi yerelde hesaplanır.
+export async function gunesGetir(ayar) {
+  const { enlem, boylam } = (await konumBul(ayar)).veri;
+  return onbellekli(`gunes:${enlem.toFixed(2)},${boylam.toFixed(2)}:${new Date().toDateString()}`, 6 * 36e5, () =>
+    getir(`https://api.open-meteo.com/v1/forecast?latitude=${enlem}&longitude=${boylam}&timezone=auto&forecast_days=2&daily=sunrise,sunset,daylight_duration,uv_index_max`));
+}
+
+// Vikipedi özeti (Türkçe). Başlık bulunamazsa arama yapılıp ilk sonucun özeti alınır.
+export async function vikipediGetir(konu) {
+  const baslik = konu.trim().replace(/\s+/g, '_');
+  return onbellekli(`viki:${baslik.toLocaleLowerCase('tr')}`, 24 * 36e5, async () => {
+    const ozet = (b) => getir(`https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(b)}`);
+    try { const v = await ozet(baslik); if (v?.extract) return v; } catch { /* aramaya geç */ }
+    const a = await getir(`https://tr.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=1&search=${encodeURIComponent(konu)}`);
+    const ilk = a?.[1]?.[0];
+    if (!ilk) throw new Error('bulunamadi');
+    return ozet(ilk.replace(/\s+/g, '_'));
+  });
+}
+
+// Resmî tatiller (Nager.Date; Türkiye için dini bayramlar dahil).
+export async function tatilGetir(ulke = 'TR') {
+  const yil = new Date().getFullYear();
+  return onbellekli(`tatil:${ulke}:${yil}`, 7 * 864e5, async () => {
+    const [a, b] = await Promise.all([yil, yil + 1].map((y) => getir(`https://date.nager.at/api/v3/PublicHolidays/${y}/${ulke}`)));
+    return [...a, ...b];
+  });
+}

@@ -11,25 +11,9 @@ const rastgele = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a
 const gecenSure = (ms) => { const d = Math.max(0, Math.round(ms / 6e4)); if (d < 1) return 'az önce'; if (d < 60) return `${d} dk önce`; const sa = Math.round(d / 60); if (sa < 48) return `${sa} sa önce`; return `${Math.round(sa / 24)} gün önce`; };
 import { GUN_KODLARI } from './katalog.js';
 
-// ---------- küçük DOM yardımcısı ----------
-export function el(etiket, ozellik = {}, ...cocuklar) {
-  const e = document.createElement(etiket);
-  for (const [k, v] of Object.entries(ozellik)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === 'sinif') e.className = v;
-    else if (k === 'metin') e.textContent = v;
-    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'stil') Object.assign(e.style, v);
-    else e.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of cocuklar.flat()) if (c !== null && c !== undefined && c !== false) e.append(c);
-  return e;
-}
-
-// DOM append(null) "null" metni yazar; bu yardımcılar boş çocukları atar.
-const temiz = (c) => c.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false);
-export const ekle = (ebeveyn, ...c) => ebeveyn.append(...temiz(c));
-export const yenile = (ebeveyn, ...c) => ebeveyn.replaceChildren(...temiz(c));
+import { el, ekle, yenile } from './dom.js';
+import { EK_CIZICI } from './cizici-ek.js';
+export { el, ekle, yenile };
 
 const sayi = (n, basamak = 0) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: basamak, minimumFractionDigits: 0 }).format(n);
 const para = (n) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: n >= 100 ? 2 : 4, minimumFractionDigits: 2 }).format(n);
@@ -785,6 +769,8 @@ function grafikSvg(veriler, tur, birim, baslik, G = 320, Y = 160) {
 }
 
 // ---------- dış arayüz ----------
+Object.assign(CIZICI, EK_CIZICI);
+
 export function kutuIcerigi(kutu, secenek) {
   const govde = el('div', { sinif: `k-govde kg-${kutu.tur}` });
   const ciz = CIZICI[kutu.tur];

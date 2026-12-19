@@ -54,7 +54,28 @@ export async function disariyiSabitle(sayfa, { gemini = null, an = null } = {}) 
     if (/yok/i.test(ad)) return r.fulfill({ json: {} });
     r.fulfill({ json: { results: [{ name: ad, latitude: 38.42, longitude: 27.14, country_code: u.searchParams.get('countryCode') ?? 'TR' }] } });
   });
-  await sayfa.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: HAVA }));
+  await sayfa.route('https://api.open-meteo.com/**', (r) => {
+    if (!r.request().url().includes('sunrise')) return r.fulfill({ json: HAVA });
+    const g = (an ?? new Date()).toISOString().slice(0, 10);
+    r.fulfill({ json: { daily: { sunrise: [`${g}T08:14`], sunset: [`${g}T17:39`], daylight_duration: [33900], uv_index_max: [2.1] } } });
+  });
+  await sayfa.route('https://air-quality-api.open-meteo.com/**', (r) => r.fulfill({ json: { current: { european_aqi: 47, pm10: 31.2, pm2_5: 19.8, uv_index: 1.4 } } }));
+  await sayfa.route('https://api.coingecko.com/**', (r) => r.fulfill({ json: {
+    bitcoin: { try: 3012450, try_24h_change: 1.84, usd: 70120, usd_24h_change: 1.71 }, ethereum: { try: 112840, try_24h_change: -0.62, usd: 2627, usd_24h_change: -0.75 },
+    solana: { try: 6210, try_24h_change: 3.1, usd: 144.6, usd_24h_change: 3.0 }, 'pax-gold': { try: 116300, try_24h_change: 0.41 }
+  } }));
+  await sayfa.route('https://tr.wikipedia.org/**', (r) => {
+    if (r.request().url().includes('opensearch')) return r.fulfill({ json: ['x', ['Mimar Sinan']] });
+    r.fulfill({ json: { title: 'Mimar Sinan', description: 'Osmanlı mimarı (1488–1588)', extract: 'Mimar Sinan, Osmanlı İmparatorluğu’nun baş mimarı ve inşaat mühendisi. Süleymaniye ve Selimiye camileri başta olmak üzere 300’den fazla yapının mimarıdır.', content_urls: { desktop: { page: 'https://tr.wikipedia.org/wiki/Mimar_Sinan' } } } });
+  });
+  await sayfa.route('https://date.nager.at/**', (r) => {
+    const y = Number(r.request().url().match(/(\d{4})\/TR/)?.[1] ?? 2027);
+    r.fulfill({ json: [['01-01', 'Yılbaşı'], ['03-10', 'Ramazan Bayramı 1. Gün (Tentative Date)'], ['03-11', 'Ramazan Bayramı 2. Gün (Tentative Date)'], ['03-12', 'Ramazan Bayramı 3. Gün (Tentative Date)'], ['04-23', 'Ulusal Egemenlik ve Çocuk Bayramı'], ['05-01', 'İşçi Bayramı'], ['05-19', 'Atatürk’ü Anma, Gençlik ve Spor Bayramı'], ['10-29', 'Cumhuriyet Bayramı']].map(([g, ad]) => ({ date: `${y}-${g}`, localName: ad })) });
+  });
+  await sayfa.route('https://www.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#dfe9e4;font:14px sans-serif;display:grid;place-items:center;height:100vh">harita</body>' }));
+  await sayfa.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#111;color:#fff;font:14px sans-serif;display:grid;place-items:center;height:100vh">video</body>' }));
+  await sayfa.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 404 }));
+  await sayfa.route('https://upload.wikimedia.org/**', (r) => r.fulfill({ status: 404 }));
   await sayfa.route('https://api.frankfurter.dev/**', (r) => {
     const u = new URL(r.request().url());
     if (u.pathname.includes('..')) return r.fulfill({ json: seri(u.searchParams.get('base'), u.searchParams.get('symbols')) });

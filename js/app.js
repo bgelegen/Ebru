@@ -5,7 +5,7 @@ import { coz, duzenle, oneriBul, renkBul } from './niyet.js';
 import { dogrula } from './sema.js';
 import { sor, ZekaHatasi, hataMesaji } from './zeka.js';
 import { MODEL } from './istem.js';
-import { TURLER, RENKLER, ORNEKLER, GORUNUMLER, GORUNUM_TARIFLERI, YAZILAR } from './katalog.js';
+import { TURLER, RENKLER, ORNEKLER, GRUPLAR, GORUNUMLER, GORUNUM_TARIFLERI, YAZILAR } from './katalog.js';
 import { HAZIR_TEMALAR, TASARIM_SAYISI, karistir, temaAdi } from './tasarim.js';
 import { katla } from './metin.js';
 import { kutuIcerigi, el, ekle, yenile } from './kutular.js';
@@ -276,7 +276,9 @@ function kutuKabugu(k, { onizleme = false } = {}) {
     araclar);
   const { govde, temizle } = kutuIcerigi(k, {
     onizleme, kimlik: onizleme ? `on-${k.id}` : k.id,
-    degisti: (yama) => kutuGuncelle(k.id, yama)
+    degisti: (yama) => kutuGuncelle(k.id, yama),
+    // Yeniden çizmeden kaydet: yazarken odak ve imleç kaybolmasın (hesaplayıcılar, oyun skorları).
+    sessiz: onizleme ? () => {} : (yama) => kutuSessizGuncelle(k.id, yama)
   });
   ekle(kabuk, kenar, bas, govde);
   return { kabuk, temizle };
@@ -333,6 +335,16 @@ function bosDurum() {
 
 function kaydet() {
   S.depo?.kaydet(S.kutular);
+}
+
+const EN_COK_KUTU = 40;
+
+function kutuSessizGuncelle(id, yama) {
+  const i = S.kutular.findIndex((k) => k.id === id);
+  if (i < 0) return;
+  const k = S.kutular[i];
+  S.kutular[i] = { ...k, ...(yama.ayar ? { ayar: { ...k.ayar, ...yama.ayar } } : {}), ...(yama.durum ? { durum: { ...k.durum, ...yama.durum } } : {}), guncelleme: Date.now() };
+  kaydet();
 }
 
 function kutuGuncelle(id, yama) {
@@ -450,6 +462,11 @@ async function isle(niyet) {
   if (S.mesgul) return;
   const mevcut = S.duzenlenen ? S.kutular.find((k) => k.id === S.duzenlenen) : null;
   const simdi = new Date();
+  // Kayıt (yerel ve bulut) tuval başına en fazla EN_COK_KUTU kutu tutar; fazlası sessizce kaybolmasın.
+  if (!mevcut && S.kutular.length >= EN_COK_KUTU) {
+    istekDurumu(`Tuval dolu: en fazla ${EN_COK_KUTU} kutu sığar. Yeni kutu için birini sil ya da birleştir.`, 'hata');
+    return;
+  }
   const kural = mevcut ? duzenle(niyet, mevcut, { simdi }) : coz(niyet, { simdi });
 
   if (kural.durum === 'red') { istekDurumu(kural.mesaj, 'hata'); return; }
@@ -706,9 +723,14 @@ function onerIste(metin) {
 function katalogListesi(acik = false) {
   return el('details', { sinif: 'katalog', open: acik },
     el('summary', { metin: `Yapabildiklerim (${Object.keys(TURLER).length} kutu türü)` }),
-    el('ul', { sinif: 'katalog-liste' }, Object.entries(TURLER).map(([tur, t]) => el('li', {},
-      el('button', { type: 'button', sinif: 'katalog-oge', onclick: () => onerIste(ORNEKLER[tur]) },
-        el('strong', { metin: t.ad }), el('span', { metin: ORNEKLER[tur] }))))));
+    GRUPLAR.map((g) => {
+      const turler = Object.entries(TURLER).filter(([, t]) => t.grup === g);
+      return el('section', { sinif: 'katalog-grup', 'aria-label': g },
+        el('h4', { metin: `${g} · ${turler.length}` }),
+        el('ul', { sinif: 'katalog-liste' }, turler.map(([tur, t]) => el('li', {},
+          el('button', { type: 'button', sinif: 'katalog-oge', onclick: () => onerIste(ORNEKLER[tur]) },
+            el('strong', { metin: t.ad }), el('span', { metin: ORNEKLER[tur] }))))));
+    }));
 }
 
 function yonlendir({ niyet = '', neden, oneriler = [], baslik = 'Bunu bir kutuya çeviremedim.' }) {
@@ -762,6 +784,7 @@ function oneriyiSakla() {
   if (!o) return;
   const kaynak = o.iz.katman === 'gemini' ? 'gemini' : 'kural';
   const { aciklama, ...tanim } = o.secenekler?.[o.secili]?.tanim ?? o.tanim;
+  if (!o.onceki && S.kutular.length >= EN_COK_KUTU) { oneriKapat(); istekDurumu(`Tuval dolu: en fazla ${EN_COK_KUTU} kutu sığar.`, 'hata'); return; }
   if (o.onceki) {
     const id = o.onceki.id;
     const k = S.kutular.find((x) => x.id === id);

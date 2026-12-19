@@ -74,3 +74,10 @@ test('Sabitlenmiş kutu yenilemeden sonra sabitlemesi kaldırılınca sürüklen
   const once = await surukle(page, 'Su takibi', 400, 200);
   await expect.poll(() => konum(page, 'Su takibi')).not.toBe(once);
 });
+
+test('Arka plan teknesinde CSS süzgeci yok ve kendi katmanında (sürükleme kasmasın)', async ({ page }) => {
+  await girisYap(page, 'Katman');
+  const s = await page.evaluate(() => { const t = getComputedStyle(document.querySelector('#tekne')); return { filter: t.filter, willChange: t.willChange }; });
+  expect(s.filter).toBe('none');
+  expect(s.willChange).toContain('transform');
+});

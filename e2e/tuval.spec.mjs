@@ -250,7 +250,7 @@ test('Yönlendirme: tanınmayan istekte çalışan öneriler ve tüm türler', a
   await expect(panel).toContainText('Bunu bir kutuya çeviremedim.');
   await expect(panel.locator('.oneri')).toHaveCount(3);
   await panel.locator('.katalog summary').click();
-  await expect(panel.locator('.katalog-oge')).toHaveCount(24);
+  await expect(panel.locator('.katalog-oge')).toHaveCount(60);
   await panel.locator('.oneri', { hasText: 'Zar at' }).click();
   await expect(page.locator('.karar-soru')).toContainText('Saklayayım mı?');
   await page.click('#evet');

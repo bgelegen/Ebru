@@ -2,6 +2,7 @@
 // sunucu tarafındaki aracı (api/niyet.js) bu dosyayı kullanır; istem tek yerde durur.
 import { TURLER, RENK_ADLARI, GORUNUM_ADLARI, GORUNUM_TARIFLERI, YAZI_ADLARI, GUN_KODLARI } from './katalog.js';
 import { PARA_KODLARI } from './sehirler.js';
+import { OLCULER } from './katalog-ek.js';
 
 // Sabit model: aynı istek her seferinde aynı modele gider (belirlenimcilik). Ücretsiz katmanı var.
 export const MODEL = 'gemini-3.1-flash-lite';
@@ -28,7 +29,7 @@ export const YANIT_SEMASI = S('OBJECT', {
     ayar: S('OBJECT', {
       properties: {
         metin: S('STRING'),
-        maddeler: S('ARRAY', { items: S('OBJECT', { properties: { metin: S('STRING'), tamam: S('BOOLEAN') }, required: ['metin'] }) }),
+        maddeler: S('ARRAY', { items: S('OBJECT', { properties: { metin: S('STRING'), tamam: S('BOOLEAN'), asama: S('STRING', { enum: ['yapilacak', 'suruyor', 'bitti'] }) }, required: ['metin'] }) }),
         tarih: S('STRING'),
         etiket: S('STRING'),
         sehirler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), tz: S('STRING') }, required: ['ad', 'tz'] }) }),
@@ -49,7 +50,7 @@ export const YANIT_SEMASI = S('OBJECT', {
         mevcut: S('NUMBER'),
         birim: S('STRING'),
         ogeler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), url: S('STRING') }, required: ['ad', 'url'] }) }),
-        kip: S('STRING', { enum: ['gunluk', 'sabit', 'geri', 'ileri', 'secim', 'zar', 'yazitura'] }),
+        kip: S('STRING', { enum: ['gunluk', 'sabit', 'geri', 'ileri', 'secim', 'zar', 'yazitura', ...Object.keys(OLCULER), 'indirim', 'kdv', 'oran', 'artis', 'kolay', 'zor', 'dort_yedi_sekiz', 'kutu', 'derin', 'beyaz', 'pembe', 'kahverengi', 'yagmur', 'dalga'] }),
         kaynak: S('STRING'),
         dersler: S('ARRAY', { items: S('OBJECT', { properties: { gun: S('STRING', { enum: GUN_KODLARI }), saat: S('STRING'), ad: S('STRING'), yer: S('STRING') }, required: ['gun', 'saat', 'ad'] }) }),
         grafik_turu: S('STRING', { enum: ['cubuk', 'cizgi'] }),
@@ -58,7 +59,7 @@ export const YANIT_SEMASI = S('OBJECT', {
         dakika: S('INTEGER'),
         butce: S('NUMBER'),
         para: S('STRING'),
-        kalemler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), tutar: S('NUMBER') }, required: ['ad', 'tutar'] }) }),
+        kalemler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), tutar: S('NUMBER'), gun: S('INTEGER') }, required: ['ad', 'tutar'] }) }),
         adim: S('INTEGER'),
         hedef: S('INTEGER'),
         kartlar: S('ARRAY', { items: S('OBJECT', { properties: { on: S('STRING'), arka: S('STRING') }, required: ['on', 'arka'] }) }),
@@ -66,6 +67,18 @@ export const YANIT_SEMASI = S('OBJECT', {
         en_az: S('NUMBER'),
         adet: S('INTEGER'),
         bolge: S('STRING', { enum: ['turkiye', 'dunya'] }),
+        hedef_birim: S('STRING'),
+        boy: S('NUMBER'), kilo: S('NUMBER'),
+        faiz: S('NUMBER'), vade: S('INTEGER'), vergi: S('BOOLEAN'),
+        oran: S('NUMBER'), kisi: S('INTEGER'), uzunluk: S('INTEGER'), tempo: S('INTEGER'), yakinlik: S('INTEGER'),
+        ders_notlari: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), kredi: S('NUMBER'), harf: S('STRING', { enum: ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'] }) }, required: ['ad', 'kredi'] }) }),
+        zamanlar: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), saat: S('STRING') }, required: ['ad', 'saat'] }) }),
+        varliklar: S('ARRAY', { items: S('STRING') }),
+        konu: S('STRING'),
+        url: S('STRING'),
+        porsiyon: S('INTEGER'),
+        malzemeler: S('ARRAY', { items: S('OBJECT', { properties: { ad: S('STRING'), miktar: S('NUMBER'), birim: S('STRING') }, required: ['ad'] }) }),
+        adimlar: S('ARRAY', { items: S('STRING') }),
         bloklar: S('ARRAY', { items: S('OBJECT', { properties: {
           tip: S('STRING', { enum: ['baslik', 'paragraf', 'liste', 'numarali', 'yapilacak', 'sayi', 'ilerleme', 'alinti', 'etiketler', 'baglanti', 'ayrac'] }),
           metin: S('STRING'), maddeler: S('ARRAY', { items: S('STRING') }), deger: S('NUMBER'), hedef: S('NUMBER'), birim: S('STRING'), url: S('STRING')

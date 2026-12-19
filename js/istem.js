@@ -174,7 +174,12 @@ export function yanitSemasi(tur = null) {
   const properties = {
     ...diger,
     tur: S('STRING', { enum: [tur] }),
-    ...(Object.keys(ayar).length ? { ayar: S('OBJECT', { properties: ayar, ...(zorunlu.length ? { required: zorunlu } : {}) }) } : {})
+    // Sayılar en sona: küçük model bir sayıyla başlayınca "5.0000…" diye dejenere tekrara girebiliyordu.
+    ...(Object.keys(ayar).length ? { ayar: S('OBJECT', {
+      properties: ayar,
+      propertyOrdering: Object.keys(ayar).sort((x, y) => (['NUMBER', 'INTEGER'].includes(ayar[x].type) ? 1 : 0) - (['NUMBER', 'INTEGER'].includes(ayar[y].type) ? 1 : 0)),
+      ...(zorunlu.length ? { required: zorunlu } : {})
+    }) } : {})
   };
   return { ...YANIT_SEMASI, properties, propertyOrdering: YANIT_SEMASI.propertyOrdering.filter((a) => a in properties) };
 }

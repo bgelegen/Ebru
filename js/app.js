@@ -505,7 +505,15 @@ async function isle(niyet) {
   try {
     // Kural katmanı türü tanıyıp dolduramadıysa tür ipucu gider; model yalnızca o türün alanlarını görür.
     const turIpucu = !mevcut && kural.durum === 'belirsiz' && kural.tur ? kural.tur : null;
-    const r = await sor({ niyet, mevcut, simdi: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, tur: turIpucu }, yol, { sinyal: S.iptal.signal });
+    const girdi = { niyet, mevcut, simdi: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, tur: turIpucu };
+    let r;
+    try {
+      r = await sor(girdi, yol, { sinyal: S.iptal.signal });
+    } catch (e) {
+      // Daraltılmış şemada bozuk çıktı (ör. bitmeyen sayı) gelirse bir kez tam şemayla yeniden sor.
+      if (!turIpucu || !['bozuk-json', 'sema'].includes(e?.kod)) throw e;
+      r = await sor({ ...girdi, tur: null }, yol, { sinyal: S.iptal.signal });
+    }
     if (mevcut && r.tanim.tur === mevcut.tur) r.tanim.ayar = { ...mevcut.ayar, ...r.tanim.ayar };
     // Kurallar isteğin bir kısmını kesin olarak anladıysa ("haftalık" -> 7 gün), o alanları
     // modelin önerisinin üstüne yaz: iki katman birlikte karar verir.

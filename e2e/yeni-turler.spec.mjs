@@ -178,3 +178,22 @@ test('Tuval 40 kutuda dolar: 41. istek açık bir uyarıyla durur, hiçbir kutu 
   await expect(page.locator('#onizleme')).toBeHidden();
   await expect(page.locator('#izgara .kutu')).toHaveCount(40);
 });
+
+test('Tür ipucu: kural türü tanıyıp dolduramazsa daraltılmış şema gider; bozuk çıktıda tam şemayla bir kez yeniden sorulur', async ({ page }) => {
+  const semalar = [];
+  await disariyiSabitle(page, {
+    gemini: (govde) => {
+      const s = govde.generationConfig.responseSchema;
+      semalar.push(s.properties.tur.enum.length);
+      if (s.properties.tur.enum.length === 1) return '{"tur":"tarif","ayar":{"porsiyon":4.0000000000000000000000'; // kesik, bitmeyen sayı
+      return { anlasilmadi: false, aciklama: 'Tarif', tur: 'tarif', baslik: 'Lahmacun', renk: 'mercan', w: 4, h: 5, ayar: { porsiyon: 4, malzemeler: [{ ad: 'un', miktar: 500, birim: 'g' }], adimlar: ['Hamuru yoğur.', 'Harcı yay, pişir.'] } };
+    }
+  });
+  await page.addInitScript(() => localStorage.setItem('ebru:gemini-anahtar', 'test-anahtari'));
+  await girisYap(page, 'Ipucu');
+  await page.fill('#niyet', 'Lahmacun tarifi');
+  await page.press('#niyet', 'Enter');
+  await expect(page.locator('#onizleme .kutu[data-tur="tarif"]').first()).toContainText('500 g');
+  expect(semalar[0]).toBe(1);              // önce yalnızca tarif alanları
+  expect(semalar[1]).toBeGreaterThan(50);  // sonra tam şema
+});

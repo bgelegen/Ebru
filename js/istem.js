@@ -158,6 +158,17 @@ export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOStr
 // Kural katmanı türü tanıdı ama alanları dolduramadıysa ("Lahmacun tarifi"), modele yalnızca o
 // türün alanlarını içeren daraltılmış bir şema verilir. 60 türün alanlarını birleştiren tam şemada
 // küçük model türü doğru seçip yanlış alanları doldurabiliyordu (tarif için "zamanlar").
+// Ondalıklı sayılar daraltılmış şemada metin olarak istenir: küçük model NUMBER alanında "5.0000…"
+// diye bitmeyen bir sayıya girebiliyordu. Doğrulayıcı metni sayıya çevirir ve aralığını denetler.
+function sayilariMetinYap(s) {
+  if (!s || typeof s !== 'object') return s;
+  if (s.type === 'NUMBER') return S('STRING', { description: 'sayı, ör. 5 ya da 2.5' });
+  const y = { ...s };
+  if (s.properties) y.properties = Object.fromEntries(Object.entries(s.properties).map(([k, v]) => [k, sayilariMetinYap(v)]));
+  if (s.items) y.items = sayilariMetinYap(s.items);
+  return y;
+}
+
 export function yanitSemasi(tur = null) {
   const t = tur && Object.hasOwn(TURLER, tur) ? TURLER[tur] : null;
   if (!t) return YANIT_SEMASI;
@@ -165,9 +176,9 @@ export function yanitSemasi(tur = null) {
   const ayar = {};
   for (const [a, spec] of Object.entries(t.alanlar)) {
     if (!tam[a]) continue;
-    ayar[a] = spec.tip === 'secim' ? S('STRING', { enum: spec.secenekler }) : tam[a];
+    ayar[a] = spec.tip === 'secim' ? S('STRING', { enum: spec.secenekler }) : sayilariMetinYap(tam[a]);
     // Tarifte birimsiz miktar ("Un 500") anlamsız: daraltılmış şemada miktar ve birim de zorunlu.
-    if (tur === 'tarif' && a === 'malzemeler') ayar[a] = { ...tam[a], items: { ...tam[a].items, required: ['ad', 'miktar', 'birim'] } };
+    if (tur === 'tarif' && a === 'malzemeler') ayar[a] = { ...ayar[a], items: { ...ayar[a].items, required: ['ad', 'miktar', 'birim'] } };
   }
   const zorunlu = Object.entries(t.alanlar).filter(([a, spec]) => spec.zorunlu && ayar[a]).map(([a]) => a);
   const { ayar: _, tur: __, ...diger } = YANIT_SEMASI.properties;
@@ -177,7 +188,7 @@ export function yanitSemasi(tur = null) {
     // Sayılar en sona: küçük model bir sayıyla başlayınca "5.0000…" diye dejenere tekrara girebiliyordu.
     ...(Object.keys(ayar).length ? { ayar: S('OBJECT', {
       properties: ayar,
-      propertyOrdering: Object.keys(ayar).sort((x, y) => (['NUMBER', 'INTEGER'].includes(ayar[x].type) ? 1 : 0) - (['NUMBER', 'INTEGER'].includes(ayar[y].type) ? 1 : 0)),
+      propertyOrdering: Object.keys(ayar).sort((x, y) => (ayar[x].description || ayar[x].type === 'INTEGER' ? 1 : 0) - (ayar[y].description || ayar[y].type === 'INTEGER' ? 1 : 0)),
       ...(zorunlu.length ? { required: zorunlu } : {})
     }) } : {})
   };

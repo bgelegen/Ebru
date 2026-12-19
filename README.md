@@ -24,6 +24,10 @@ yayılır ve ortaya her seferinde başka bir desen çıkar. Bu sayfadaki fikir d
 - **Gerçek bir ebru benzetimi.** Giriş ekranındaki desen çizilmiş bir resim değil. Jaffer ve Lu’nun
   *Mathematical Marbling* (2012) çalışmasındaki damla ve tarak dönüşümleriyle tarayıcıda hesaplanır.
   Tekneye tıklayınca sen de damla atarsın.
+- **Kişiye özel logo.** Sol üstteki “ebru” yazısının içi, aynı benzetimle çizilmiş taraklı bir ebruyla dolar.
+  Desenin tohumu kullanıcının kimliğidir; her tuvalin logosu kendine özgüdür. Üstüne gelince desen suyun üstünde kayar.
+- **Teknedeki ilk damla.** Boş tuvalde, iç içe damlaların iğneyle alttan yukarı çekilmesiyle açılan klasik bir ebru
+  lalesi durur. O da kişiye göre değişir.
 - **Kenar ebrusu.** Eski kitap ciltlerinin kenarlarına ebru basılırdı. Her kutunun üst kenarında, kimliğinden
   türetilmiş küçük bir ebru şeridi vardır.
 - **Renkler ebru boyalarından.** Çivit, lahor, toprak yeşili, zerdeçal, kök boya, gül kurusu, lavanta, zeytin,

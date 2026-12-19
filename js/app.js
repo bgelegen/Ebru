@@ -10,7 +10,7 @@ import { HAZIR_TEMALAR, TASARIM_SAYISI, karistir, temaAdi } from './tasarim.js';
 import { katla } from './metin.js';
 import { kutuIcerigi, el, ekle, yenile } from './kutular.js';
 import { ikon } from './ikonlar.js';
-import { Tekne, tohumlu, ozet, kenarEbrusu } from './desen.js';
+import { Tekne, tohumlu, ozet, kenarEbrusu, logoEbrusu, damlaEbrusu } from './desen.js';
 import { sesBaslat } from './ses.js';
 import { secenekUret } from './secenekler.js';
 
@@ -34,6 +34,22 @@ function temaUygula(t) {
   try { localStorage.setItem('ebru:tema', t); } catch { /* yok */ }
   kutularinKenariniYenile();
   arkaPlaniCiz();
+  markaCiz();
+}
+
+// Logo ve boş tuvaldeki damla, ebru benzetimiyle çizilir. Tohum kişinin kimliğidir: her tuvalin
+// "ebru" yazısı kendi desenini taşır. Temaya göre boyalar yeniden seçilir.
+function markaCiz() {
+  const tohum = S.kullanici?.uid ?? 'ebru';
+  const url = logoEbrusu(tohum, ['civit', 'kokboya', 'zerdecal', 'lahor', 'gul'].map(pigment), pigment('civit'));
+  for (const m of document.querySelectorAll('.imza')) { m.style.backgroundImage = `url(${url})`; m.classList.add('ebrulu'); }
+  const d = $('#bos-damla');
+  if (d) {
+    // Zemin, suyun rengine karışan soluk boyalar; lale canlı boyalarla açar.
+    const solgun = ['civit', 'lahor', 'gul', 'toprak'].map((r) => `color-mix(in srgb, ${pigment(r)} 22%, ${pigment('su')})`);
+    const zemin = solgun.map((c) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = pigment('su'); k.fillStyle = c; return k.fillStyle; });
+    d.style.backgroundImage = `url(${damlaEbrusu(tohum, zemin, ['civit', 'kagit', 'kokboya', 'zerdecal', 'kagit', 'lahor'].map(pigment), pigment('su'))})`;
+  }
 }
 
 // ---------- Durum ----------
@@ -840,15 +856,34 @@ function sayacGuncelle() {
 }
 
 // ---------- Öneriler (boş tuval) ----------
-const BASLANGIC_ORNEKLERI = [
-  'İzmir’de hava nasıl?', 'Final sınavıma geri sayım: 12 Ocak 09:00', 'Alışveriş listesi: süt, ekmek, yumurta',
-  'Tokyo ve New York saatleri', 'Dolar ve euro kaç TL', 'Günde 8 bardak su takibi', '50/10 pomodoro',
-  'Bu yıl 24 kitap okuma hedefi', 'Günün atasözü'
-];
+// Her gruptan bir örnek: ilk bakışta uygulamanın genişliği görünsün. Gün değişince ya da
+// "Başka öneriler" ile yenilenir; nokta, türün kendi boyasıdır.
+let oneriTuru = 0;
 function onerileriCiz() {
-  const r = tohumlu(Math.floor(Date.now() / 864e5));
-  const secili = [...BASLANGIC_ORNEKLERI].sort(() => r() - 0.5).slice(0, 4);
-  $('#oneriler').replaceChildren(...secili.map((o) => el('li', {}, el('button', { type: 'button', sinif: 'oneri', metin: o, onclick: () => { $('#niyet').value = o; sayacGuncelle(); $('#niyet').focus(); } }))));
+  const r = tohumlu(Math.floor(Date.now() / 864e5) * 31 + oneriTuru * 7919);
+  const adaylar = Object.entries(ORNEKLER).filter(([tur, o]) => TURLER[tur] && tur !== 'serbest' && !/https?:/.test(o) && o.length <= 34);
+  const secili = [...GRUPLAR].sort(() => r() - 0.5).map((g) => {
+    const l = adaylar.filter(([t]) => TURLER[t].grup === g);
+    return l[Math.floor(r() * l.length)];
+  }).filter(Boolean);
+  $('#oneriler').replaceChildren(...secili.map(([tur, o]) => {
+    const b = el('button', { type: 'button', sinif: 'oneri', title: TURLER[tur].ad, onclick: () => { $('#niyet').value = o; sayacGuncelle(); $('#niyet').focus(); } }, o);
+    b.style.setProperty('--oneri-renk', `var(--${TURLER[tur].renk})`);
+    return el('li', {}, b);
+  }));
+  $('#bos-sayi').textContent = `${Object.keys(TURLER).length} kutu türü · ${TASARIM_SAYISI} tasarım · yaz ya da söyle`;
+}
+
+// Yer tutucu her birkaç saniyede başka bir türden örnek gösterir (alan boşken ve odak dışındayken).
+function yerTutucuDondur() {
+  const ornekler = Object.values(ORNEKLER).filter((o) => !/https?:/.test(o) && o.length < 46);
+  let i = Math.floor(Math.random() * ornekler.length);
+  setInterval(() => {
+    const g = $('#niyet');
+    if (!g || document.hidden || document.activeElement === g || g.value || $('#uygulama').hidden) return;
+    i = (i + 1) % ornekler.length;
+    g.placeholder = `Ne istersin? Örneğin “${ornekler[i]}”`;
+  }, 4200);
 }
 
 // ---------- Ayarlar penceresi ----------
@@ -898,6 +933,7 @@ async function oturumAc(k) {
   S.depo?.kapat();
   S.depo = depoOlustur(k.uid, kayitDurumu);
   onerileriCiz();
+  markaCiz();
   const ilk = await S.depo.ilkYukleme();
   if (S.kullanici?.uid !== k.uid) return;
   tuvaliKur(ilk.kutular);
@@ -910,6 +946,7 @@ function oturumKapat() {
   S.depo?.kapat();
   S.depo = null;
   S.kullanici = null;
+  markaCiz();
   oneriKapat(true);
   duzenlemeyiBirak();
   for (const c of S.cizilen.values()) c.temizle();
@@ -925,6 +962,9 @@ async function baslat() {
   document.documentElement.dataset.tema = kayitliTema ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik');
   temaUygula(document.documentElement.dataset.tema);
   $('#tema-dugme').addEventListener('click', () => temaUygula(tema() === 'koyu' ? 'acik' : 'koyu'));
+  $('#oneri-karistir').prepend(ikon('karistir', { boyut: 15 }));
+  $('#oneri-karistir').addEventListener('click', () => { oneriTuru++; onerileriCiz(); });
+  yerTutucuDondur();
   $('#duzenleme-iptal').replaceChildren(ikon('kapat', { boyut: 14 }));
   $('#duzenleme-iptal').addEventListener('click', duzenlemeyiBirak);
   girisBagla();

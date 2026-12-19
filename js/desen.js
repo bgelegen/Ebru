@@ -140,3 +140,44 @@ export function kenarEbrusu(tohumMetni, renkler, zemin, genislik = 360, yuksekli
   kenarOnbellek.set(anahtar, url);
   return url;
 }
+
+function tuvaleCiz(t, genislik, yukseklik, zemin, olcek = 2) {
+  const tuval = Object.assign(document.createElement('canvas'), { width: genislik * olcek, height: yukseklik * olcek });
+  t.ciz(tuval.getContext('2d'), { zemin, olcek, kontur: null });
+  return tuval.toDataURL('image/png');
+}
+
+// Logo dokusu: battal damlalar, ardından gelgit taraması ve bülbül yuvası kıvrımı. Tohum kişiye
+// göre değişir; böylece her tuvalin "ebru" yazısı kendi desenini taşır.
+const logoOnbellek = new Map();
+export function logoEbrusu(tohumMetni, renkler, zemin, genislik = 360, yukseklik = 120) {
+  const anahtar = `${tohumMetni}|${renkler.join(',')}|${zemin}|${genislik}`;
+  if (logoOnbellek.has(anahtar)) return logoOnbellek.get(anahtar);
+  const rnd = tohumlu(ozet(tohumMetni));
+  const t = new Tekne(genislik, yukseklik);
+  for (let i = 0; i < 120; i++) {
+    const x = rnd() * genislik, y = rnd() * yukseklik, r = 7 + rnd() * 9;
+    t.damla(x, y, r, renkler[i % renkler.length], 44);
+    if (i % 2 === 0) t.damla(x, y, r * 0.55, renkler[(i + 2) % renkler.length], 32); // battal halkası
+  }
+  for (let s = 0; s < 12; s++) t.tarak((s + 0.5) * (genislik / 12), 0, 0, s % 2 ? 1 : -1, 34, 7); // gelgit
+  for (let s = 0; s < 8; s++) t.tarak(0, (s + 0.5) * (yukseklik / 8), 1, 0, s % 2 ? 22 : -22, 5); // tarak
+  const url = tuvaleCiz(t, genislik, yukseklik, zemin);
+  logoOnbellek.set(anahtar, url);
+  return url;
+}
+
+// Boş tuvaldeki damla: teknenin yuvarlak bir penceresi. Zemin battal ebruyla örtülür, ortasına iç içe
+// damlalar atılır ve iğne alttan yukarı çekilerek klasik ebru lalesi açılır.
+export function damlaEbrusu(tohumMetni, zeminRenkleri, laleRenkleri, zemin, boyut = 220) {
+  const rnd = tohumlu(ozet(tohumMetni));
+  const t = new Tekne(boyut, boyut);
+  for (let i = 0; i < 70; i++) t.damla(rnd() * boyut, rnd() * boyut, 9 + rnd() * 12, zeminRenkleri[i % zeminRenkleri.length], 40);
+  for (let s = 0; s < 6; s++) t.tarak(0, (s + 0.5) * (boyut / 6), 1, 0, s % 2 ? 12 : -12, 10);
+  const c = boyut / 2;
+  for (let i = 0; i < laleRenkleri.length; i++) t.damla(c, c + 18, 34 - i * 5.5, laleRenkleri[i], 160);
+  t.tarak(c, 0, 0, -1, 46, 5);       // iğne: lalenin ucu
+  t.tarak(c - 9, 0, 0, -1, 14, 4);   // yan yapraklar
+  t.tarak(c + 9, 0, 0, -1, 14, 4);
+  return tuvaleCiz(t, boyut, boyut, zemin);
+}

@@ -1,6 +1,7 @@
 // Yapay zekâ katmanını altın set üzerinde ölçer: doğruluk, belirlenimcilik, gecikme, token ve maliyet.
 // Kullanım: GEMINI_API_KEY=... node scripts/llm-eval.mjs   (anahtar yalnızca ortam değişkeninden okunur)
-// Kural katmanı devre dışıdır: her niyet doğrudan Gemini'ye gider ki model tek başına ölçülsün.
+// Birinci geçişte kural katmanı devre dışıdır: her niyet doğrudan Gemini'ye gider ki model tek başına ölçülsün.
+// İkinci geçişte kutu örnekleri tür ipucuyla (daraltılmış şema) gönderilir.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { sor, maliyet } from '../js/zeka.js';
 import { MODEL, FIYAT } from '../js/istem.js';
@@ -58,6 +59,18 @@ for (const o of altin.ornekler) {
     satir.sonuc = a.tanim.tur !== o.beklenen.tur ? 'yanlis-tur' : fark.length ? 'kismi' : 'dogru';
     if (fark.length) satir.not = fark.slice(0, 3).join(' | ');
   }
+  // İkinci geçiş: kural katmanının tanıdığı tür ipucuyla (daraltılmış şema). Uygulamada kural katmanı
+  // türü bulup alanları dolduramadığında yapay zekâ bu yolla çağrılır.
+  if (o.beklenen) {
+    await bekle(4200);
+    try {
+      const r = await sor({ niyet: o.niyet, simdi: altin.simdi, tz: 'Europe/Istanbul', tur: o.beklenen.tur }, yol, { zamanAsimi: 15000 });
+      const fark = kismi(r.tanim, o.beklenen);
+      satir.ipuclu = { sonuc: r.tanim.tur !== o.beklenen.tur ? 'yanlis-tur' : fark.length ? 'kismi' : 'dogru', kullanim: r.kullanim, sure: r.sure, ...(fark.length ? { not: fark.slice(0, 3).join(' | ') } : {}) };
+    } catch (e) {
+      satir.ipuclu = { sonuc: 'hata', not: `${e.kod ?? 'hata'}: ${e.message}` };
+    }
+  }
   sonuclar.push(satir);
   console.log(`${satir.sonuc.padEnd(10)} ${satir.belirlenimci ? 'aynı ' : 'FARKLI'} ${String(satir.sure ?? '-').padStart(5)} ms  ${o.id}${satir.not ? `  — ${satir.not}` : ''}`);
 }
@@ -79,5 +92,14 @@ const ozet = {
   ortalamaToken: { girdi: Math.round(ort(kullanimlar.map((k) => k.girdi))), cikti: Math.round(ort(kullanimlar.map((k) => k.cikti))) },
 };
 ozet.sorguBasinaMaliyetUSD = maliyet({ girdi: ozet.ortalamaToken.girdi, cikti: ozet.ortalamaToken.cikti });
+const ipuclu = sonuclar.map((x) => x.ipuclu).filter(Boolean);
+const ipucluKullanim = ipuclu.map((x) => x.kullanim).filter(Boolean);
+const ipucluSure = ipuclu.map((x) => x.sure).filter(Number.isFinite).sort((a, b) => a - b);
+ozet.ipuclu = {
+  ornek: ipuclu.length, tamDogru: ipuclu.filter((x) => x.sonuc === 'dogru').length, kismi: ipuclu.filter((x) => x.sonuc === 'kismi').length,
+  hata: ipuclu.filter((x) => x.sonuc === 'hata').length, gecikmeMedyanMs: ipucluSure[Math.floor(ipucluSure.length / 2)] ?? null,
+  ortalamaToken: { girdi: Math.round(ort(ipucluKullanim.map((k) => k.girdi))), cikti: Math.round(ort(ipucluKullanim.map((k) => k.cikti))) }
+};
+ozet.ipuclu.sorguBasinaMaliyetUSD = maliyet(ozet.ipuclu.ortalamaToken);
 writeFileSync(new URL('../tests/llm-sonuc.json', import.meta.url), JSON.stringify({ ozet, sonuclar }, null, 2));
 console.log('\n', ozet);

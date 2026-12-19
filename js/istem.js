@@ -129,7 +129,14 @@ Kurallar:
    - harcama: her "ad tutar" çiftini kalemler'e yaz (ad büyük harfle başlar), "bütçe" sayısını butce'ye; para "TL" gibi kısa yazılır.
    - kelime_karti yalnızca dil öğrenmek için kelime ve anlamı (ön/arka) kartlarıdır. Kopya kâğıdı, açılışlar, formüller, özetler serbest'tir.
    - ders_programi yalnızca saatli ders ya da etkinlik programıdır, saat "HH:MM" zorunlu. Saatsiz haftalık planlar (yemek, antrenman, okuma) serbest'tir.
-   - sayac'ta ad kısa bir isimdir ("Kahve"), cümle değil.`;
+   - sayac'ta ad kısa bir isimdir ("Kahve"), cümle değil.
+   - tarif: malzemeler (her birinde ad, miktar, birim) ve adimlar (kısa cümleler) ZORUNLUDUR; bilinen yemekleri genel bilgiyle eksiksiz yaz, porsiyon kişi sayısıdır.
+   - vikipedi: konu yalnızca aranacak madde adıdır ("Mimar Sinan"), soru cümlesi değil.
+   - kripto: varliklar CoinGecko kimlikleridir (bitcoin, ethereum, solana, ripple, dogecoin…); karsi TRY ya da USD.
+   - ilac ve alarm: zamanlar[].saat "HH:MM"; "sabah" 09:00, "öğle" 13:00, "akşam" 20:00 kabul et.
+   - dogum_gunleri: notlar[].tarih "YYYY-MM-DD"; yıl bilinmiyorsa 1900 yaz.
+   - olcum: kullanıcının söylediği geçmiş ölçümler ayara yazılmaz; yalnızca ad, birim ve hedef_deger.
+   - Hesaplayıcılarda (birim_cevirici, kredi, yuzde, hesap_bolme, vki) istekteki sayıları ilgili alanlara yaz; söylenmeyeni boş bırak.`;
 
 export function istemOlustur({ niyet, mevcut = null, simdi = new Date().toISOString(), tz = 'Europe/Istanbul' }) {
   const GUN = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];

@@ -166,6 +166,8 @@ export function yanitSemasi(tur = null) {
   for (const [a, spec] of Object.entries(t.alanlar)) {
     if (!tam[a]) continue;
     ayar[a] = spec.tip === 'secim' ? S('STRING', { enum: spec.secenekler }) : tam[a];
+    // Tarifte birimsiz miktar ("Un 500") anlamsız: daraltılmış şemada miktar ve birim de zorunlu.
+    if (tur === 'tarif' && a === 'malzemeler') ayar[a] = { ...tam[a], items: { ...tam[a].items, required: ['ad', 'miktar', 'birim'] } };
   }
   const zorunlu = Object.entries(t.alanlar).filter(([a, spec]) => spec.zorunlu && ayar[a]).map(([a]) => a);
   const { ayar: _, tur: __, ...diger } = YANIT_SEMASI.properties;
